@@ -149,6 +149,26 @@ namespace WorkOSTests
         }
 
         [Fact]
+        public async Task TestListRegistrationsAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/list_agent_registration.json");
+            this.httpMock.MockResponse(HttpMethod.Get, "/agents/registrations", HttpStatusCode.OK, fixture);
+            var result = await this.service.ListRegistrationsAsync(new AgentsListRegistrationsOptions());
+            Assert.NotNull(result);
+            Assert.NotEmpty(result.Data);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/agents/registrations");
+        }
+
+        [Fact]
+        public async Task TestListRegistrationsAsyncEmpty()
+        {
+            this.httpMock.MockResponse(HttpMethod.Get, "/agents/registrations", HttpStatusCode.OK, "{\"data\":[],\"list_metadata\":{\"before\":null,\"after\":null}}");
+            var result = await this.service.ListRegistrationsAsync(new AgentsListRegistrationsOptions());
+            Assert.NotNull(result);
+            Assert.Empty(result.Data);
+        }
+
+        [Fact]
         public async Task TestGetRegistrationAsync()
         {
             var fixture = System.IO.File.ReadAllText("testdata/agent_registration.json");
@@ -282,6 +302,38 @@ namespace WorkOSTests
 
             var items = new List<AgentBlueprint>();
             await foreach (var item in this.service.ListBlueprintsAutoPagingAsync(new AgentsListBlueprintsOptions()))
+            {
+                items.Add(item);
+            }
+
+            Assert.Empty(items);
+        }
+
+        [Fact]
+        public async Task TestListRegistrationsAutoPagingAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/agent_registration.json");
+            var page1 = "{\"data\":[" + fixture + "],\"list_metadata\":{\"before\":null,\"after\":\"cursor_123\"}}";
+            var page2 = "{\"data\":[" + fixture + "],\"list_metadata\":{\"before\":null,\"after\":null}}";
+            this.httpMock.MockSequentialResponses(HttpMethod.Get, "/agents/registrations", HttpStatusCode.OK, new[] { page1, page2 });
+
+            var items = new List<AgentRegistration>();
+            await foreach (var item in this.service.ListRegistrationsAutoPagingAsync(new AgentsListRegistrationsOptions()))
+            {
+                items.Add(item);
+            }
+
+            Assert.Equal(2, items.Count);
+        }
+
+        [Fact]
+        public async Task TestListRegistrationsAutoPagingAsyncEmpty()
+        {
+            var empty = "{\"data\":[],\"list_metadata\":{\"before\":null,\"after\":null}}";
+            this.httpMock.MockSequentialResponses(HttpMethod.Get, "/agents/registrations", HttpStatusCode.OK, new[] { empty });
+
+            var items = new List<AgentRegistration>();
+            await foreach (var item in this.service.ListRegistrationsAutoPagingAsync(new AgentsListRegistrationsOptions()))
             {
                 items.Add(item);
             }
