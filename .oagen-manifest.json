@@ -358,6 +358,7 @@
     "src/WorkOS.net/Entities/InvalidMetadataErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidOneTimeCodeErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidOrganizationIdErrorBody.cs",
+    "src/WorkOS.net/Entities/InvalidOrganizationMembershipErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidPasswordHashErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidPendingAuthenticationTokenErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidProfileOAuthErrorBody.cs",
@@ -498,6 +499,7 @@
     "src/WorkOS.net/Entities/RadarDetectionStaleAccountDetails.cs",
     "src/WorkOS.net/Entities/RadarDetectionUnrecognizedDeviceDetails.cs",
     "src/WorkOS.net/Entities/RadarEmailChallengeCodeSessionAuthenticateRequest.cs",
+    "src/WorkOS.net/Entities/RadarEmailChallengeErrorBody.cs",
     "src/WorkOS.net/Entities/RadarListEntryAlreadyPresentResponse.cs",
     "src/WorkOS.net/Entities/RadarSignUpChallengeErrorBody.cs",
     "src/WorkOS.net/Entities/RadarSmsChallengeCodeSessionAuthenticateRequest.cs",
@@ -1595,6 +1597,7 @@
     "test/WorkOSTests/testdata/invalid_metadata_error_body.json",
     "test/WorkOSTests/testdata/invalid_one_time_code_error_body.json",
     "test/WorkOSTests/testdata/invalid_organization_id_error_body.json",
+    "test/WorkOSTests/testdata/invalid_organization_membership_error_body.json",
     "test/WorkOSTests/testdata/invalid_password_hash_error_body.json",
     "test/WorkOSTests/testdata/invalid_pending_authentication_token_error_body.json",
     "test/WorkOSTests/testdata/invalid_profile_oauth_error_body.json",
@@ -1644,6 +1647,7 @@
     "test/WorkOSTests/testdata/list_agent_blueprint.json",
     "test/WorkOSTests/testdata/list_agent_instance.json",
     "test/WorkOSTests/testdata/list_agent_instance_session.json",
+    "test/WorkOSTests/testdata/list_agent_registration.json",
     "test/WorkOSTests/testdata/list_audit_log_action.json",
     "test/WorkOSTests/testdata/list_audit_log_schema.json",
     "test/WorkOSTests/testdata/list_authentication_factor.json",
@@ -1662,6 +1666,7 @@
     "test/WorkOSTests/testdata/list_empty_agent_blueprint.json",
     "test/WorkOSTests/testdata/list_empty_agent_instance.json",
     "test/WorkOSTests/testdata/list_empty_agent_instance_session.json",
+    "test/WorkOSTests/testdata/list_empty_agent_registration.json",
     "test/WorkOSTests/testdata/list_empty_audit_log_action.json",
     "test/WorkOSTests/testdata/list_empty_audit_log_schema.json",
     "test/WorkOSTests/testdata/list_empty_authentication_factor.json",
@@ -1956,6 +1961,7 @@
     "test/WorkOSTests/testdata/radar_detection_unrecognized_device_details_nulls.json",
     "test/WorkOSTests/testdata/radar_email_challenge_code_session_authenticate_request.json",
     "test/WorkOSTests/testdata/radar_email_challenge_code_session_authenticate_request_nulls.json",
+    "test/WorkOSTests/testdata/radar_email_challenge_error_body.json",
     "test/WorkOSTests/testdata/radar_list_entry_already_present_response.json",
     "test/WorkOSTests/testdata/radar_sign_up_challenge_error_body.json",
     "test/WorkOSTests/testdata/radar_sms_challenge_code_session_authenticate_request.json",
@@ -3347,6 +3353,14 @@
     "GET /directory_users/{id}": {
       "sdkMethod": "GetUserAsync",
       "service": "directory_sync"
+    },
+    "GET /agents/registrations": {
+      "sdkMethod": "ListRegistrationsAsync",
+      "service": "agents"
+    },
+    "GET /user_management/users/identities/{provider}/{idp_id}": {
+      "sdkMethod": "GetIdentityAsync",
+      "service": "user_management"
     }
   }
 }

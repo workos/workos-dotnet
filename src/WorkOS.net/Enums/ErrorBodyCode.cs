@@ -196,6 +196,8 @@ namespace WorkOS
         InvalidOrganization,
         [EnumMember(Value = "invalid_organization_id")]
         InvalidOrganizationId,
+        [EnumMember(Value = "invalid_organization_membership")]
+        InvalidOrganizationMembership,
         [EnumMember(Value = "invalid_password_hash")]
         InvalidPasswordHash,
         [EnumMember(Value = "invalid_pending_authentication_token")]
@@ -306,6 +308,8 @@ namespace WorkOS
         ProductionFeatureRequiresBilling,
         [EnumMember(Value = "radar_challenge")]
         RadarChallenge,
+        [EnumMember(Value = "radar_email_challenge")]
+        RadarEmailChallenge,
         [EnumMember(Value = "radar_sign_up_challenge")]
         RadarSignUpChallenge,
         [EnumMember(Value = "radar_sms_challenge")]

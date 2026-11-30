@@ -19,6 +19,9 @@ namespace WorkOS
         /// <summary>Array of [User Consent Options](https://workos.com/docs/reference/workos-connect/standalone/user-consent-options) to store with the session.</summary>
         public List<UserConsentOption>? UserConsentOptions { get; set; }
 
+        /// <summary>The ID of the organization to bind the authorization to. The user must be an active member of it, and the organization picker is not shown.</summary>
+        public string? OrganizationId { get; set; }
+
     }
 
     /// <summary>Request options for <see cref="ConnectService.ListApplicationsAsync"/>: List Connect Applications</summary>

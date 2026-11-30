@@ -207,6 +207,35 @@ namespace WorkOS
             return this.CreateValidateAsync(options, requestOptions, cancellationToken);
         }
 
+        /// <summary>List agent registrations</summary>
+        /// <remarks>
+        /// List the agent registrations in the environment of the API key used to authenticate the request, optionally filtered by organization or user.
+        /// </remarks>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>A page of <see cref="AgentRegistration"/> results.</returns>
+        public virtual async Task<WorkOSList<AgentRegistration>> ListRegistrationsAsync(AgentsListRegistrationsOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.GetAsync<WorkOSList<AgentRegistration>>("/agents/registrations", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="ListRegistrationsAsync"/>.</summary>
+        public virtual Task<WorkOSList<AgentRegistration>> ListRegistrations(AgentsListRegistrationsOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.ListRegistrationsAsync(options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Auto-paging variant of <see cref="ListRegistrationsAsync"/>. Yields individual items across all pages.</summary>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>An async sequence of <see cref="AgentRegistration"/> items.</returns>
+        public virtual IAsyncEnumerable<AgentRegistration> ListRegistrationsAutoPagingAsync(AgentsListRegistrationsOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.ListAutoPagingAsync<AgentRegistration>("/agents/registrations", options, requestOptions, cancellationToken);
+        }
+
         /// <summary>Get an agent registration</summary>
         /// <remarks>
         /// Retrieve the details of an agent registration by ID. The registration is scoped to the environment of the API key used to authenticate the request.

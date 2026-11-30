@@ -124,6 +124,17 @@ namespace WorkOS
 
     }
 
+    /// <summary>Request options for <see cref="AgentsService.ListRegistrationsAsync"/>: List agent registrations</summary>
+    public class AgentsListRegistrationsOptions : ListOptions
+    {
+        /// <summary>Only return registrations whose agent identity is bound to this user.</summary>
+        public string? UserId { get; set; }
+
+        /// <summary>Only return registrations belonging to this organization.</summary>
+        public string? OrganizationId { get; set; }
+
+    }
+
     /// <summary>Request options for <see cref="AgentsService.ListInstancesAsync"/>: List agent instances</summary>
     public class AgentsListInstancesOptions : ListOptions
     {

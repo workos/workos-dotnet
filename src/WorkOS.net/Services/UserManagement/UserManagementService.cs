@@ -649,6 +649,26 @@ namespace WorkOS
             return this.GetByExternalIdAsync(externalId, requestOptions, cancellationToken);
         }
 
+        /// <summary>Get a user by identity</summary>
+        /// <remarks>
+        /// Get the user that holds an identity, by the identity's provider and its ID in that provider, as returned by [Get user identities](https://workos.com/docs/reference/authkit/identity/list).
+        /// </remarks>
+        /// <param name="provider">The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](https://workos.com/docs/reference/authkit/authentication/get-authorization-url) (case-insensitive).</param>
+        /// <param name="idpId">The unique ID of the user in the external identity provider.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="User"/> result.</returns>
+        public virtual async Task<User> GetIdentityAsync(string provider, string idpId, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.GetAsync<User>($"/user_management/users/identities/{Uri.EscapeDataString(provider)}/{Uri.EscapeDataString(idpId)}", null, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="GetIdentityAsync"/>.</summary>
+        public virtual Task<User> GetIdentity(string provider, string idpId, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.GetIdentityAsync(provider, idpId, requestOptions, cancellationToken);
+        }
+
         /// <summary>Get a user</summary>
         /// <remarks>
         /// Get the details of an existing user.
