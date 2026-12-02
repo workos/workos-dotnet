@@ -4,7 +4,7 @@ namespace WorkOSTests
     using System;
     using System.Collections.Concurrent;
     using System.Collections.Generic;
-    using System.Diagnostics;
+    using System.IO;
     using System.Linq;
     using System.Security.Cryptography;
     using System.Security.Cryptography.X509Certificates;
@@ -13,7 +13,6 @@ namespace WorkOSTests
     using System.Threading;
     using System.Threading.Tasks;
     using Microsoft.IdentityModel.Protocols;
-    using Microsoft.IdentityModel.Protocols.OpenIdConnect;
     using Microsoft.IdentityModel.Tokens;
     using WorkOS;
     using Xunit;
@@ -388,6 +387,30 @@ namespace WorkOSTests
         }
 
         [Theory]
+        [InlineData("RS256", "ec-members")]
+        [InlineData("ES256", "rsa-members")]
+        [InlineData("ES256", "no-crv")]
+        [InlineData("RS256", "kid-number")]
+        [InlineData("ES256", "kid-number")]
+        [InlineData("RS256", "n-number")]
+        [InlineData("ES256", "x-number")]
+        [InlineData("ES256", "crv-number")]
+        [InlineData("RS256", "use-boolean")]
+        [InlineData("RS256", "x5c-string")]
+        [InlineData("ES256", "x5c-string")]
+        public async Task AuthenticateAsync_WrongTypedJwksEntry_StopsOnlyTokensThatNameIt(string algorithm, string defect)
+        {
+            var other = algorithm == "RS256" ? "ES256" : "RS256";
+            var entry = WrongTypedJwk(algorithm, defect);
+
+            var named = await AuthenticateAsync(CreateToken(algorithm), entry, Jwk(other));
+            var unaffected = await AuthenticateAsync(CreateToken(other), entry, Jwk(other));
+
+            AssertInvalidJwt(named);
+            Assert.True(unaffected.Authenticated);
+        }
+
+        [Theory]
         [InlineData("ES384", true)]
         [InlineData("ES256", false)]
         [InlineData("RS256", false)]
@@ -413,28 +436,128 @@ namespace WorkOSTests
             AssertInvalidJwt(result);
         }
 
-        [Fact]
-        public async Task AuthenticateAsync_UnknownKid_ReadsJwksAgain()
+        [Theory]
+        [InlineData("RS256", "ES256")]
+        [InlineData("ES256", "RS256")]
+        public async Task AuthenticateAsync_KeyAddedByRotation_AuthenticatesFirstToken(string before, string after)
         {
-            var document = new JwksDocument(Jwks(RsaJwk()));
+            var document = new JwksDocument(Jwks(Jwk(before)));
             var session = CreateSession(document);
-
-            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+            Assert.True((await AuthenticateAsync(session, CreateToken(before))).Authenticated);
             Assert.Equal(1, document.Reads);
 
-            // A key rotation adds a key to the JWKS. The manager reads the
-            // JWKS again in a background task. Then a subsequent call
-            // authenticates the token.
-            document.Json = Jwks(RsaJwk(), EcJwk());
-            var result = await AuthenticateUntilAsync(session, CreateToken("ES256"));
+            // A key rotation adds a key to the JWKS. The first token that
+            // names the new key starts a JWKS read and waits for it.
+            document.Json = Jwks(Jwk(before), Jwk(after));
+            var result = await AuthenticateAsync(session, CreateToken(after));
 
             Assert.True(result.Authenticated);
             Assert.Equal(2, document.Reads);
+            Assert.True((await AuthenticateAsync(session, CreateToken(before))).Authenticated);
+            Assert.Equal(2, document.Reads);
+        }
 
-            // A second unknown `kid` in the refresh interval starts no read.
-            var unknown = CreateToken("RS256", "unknown-1", Signer("RS256"));
-            AssertInvalidJwt(await AuthenticateAsync(session, unknown));
-            await Task.Delay(250);
+        [Fact]
+        public async Task AuthenticateAsync_UnknownKidInCooldown_DoesNotReadJwksAgain()
+        {
+            var document = new JwksDocument(Jwks(RsaJwk()));
+            var session = CreateSession(document);
+            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+
+            // The first unknown `kid` starts a read. The JWKS does not have
+            // the key.
+            AssertInvalidJwt(await AuthenticateAsync(session, CreateToken("ES256")));
+            Assert.Equal(2, document.Reads);
+
+            // The JWKS now has the key, but the cooldown period after the
+            // read has not passed. A known key authenticates without a read.
+            document.Json = Jwks(RsaJwk(), EcJwk());
+            AssertInvalidJwt(await AuthenticateAsync(session, CreateToken("ES256")));
+            AssertInvalidJwt(await AuthenticateAsync(session, CreateToken("RS256", "unknown-1", Signer("RS256"))));
+            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+            Assert.Equal(2, document.Reads);
+        }
+
+        [Fact]
+        public async Task AuthenticateAsync_UnknownKidAfterCooldown_ReadsJwksAgain()
+        {
+            var document = new JwksDocument(Jwks(RsaJwk()));
+            var session = CreateSession(document, cooldown: TimeSpan.Zero);
+            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+            AssertInvalidJwt(await AuthenticateAsync(session, CreateToken("ES256")));
+            Assert.Equal(2, document.Reads);
+
+            document.Json = Jwks(RsaJwk(), EcJwk());
+            var result = await AuthenticateAsync(session, CreateToken("ES256"));
+
+            Assert.True(result.Authenticated);
+            Assert.Equal(3, document.Reads);
+        }
+
+        [Fact]
+        public async Task AuthenticateAsync_ConcurrentTokensWithUnknownKid_WaitForOneJwksRead()
+        {
+            var document = new JwksDocument(Jwks(RsaJwk()));
+            var session = CreateSession(document);
+            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+
+            // The next read completes when the test permits. Each call with
+            // the new `kid` waits for that read. No call gets a rejection.
+            var started = new TaskCompletionSource();
+            var permitted = new TaskCompletionSource();
+            document.Json = Jwks(RsaJwk(), EcJwk());
+            document.Delay = () =>
+            {
+                started.TrySetResult();
+                return permitted.Task;
+            };
+            var token = CreateToken("ES256");
+            var calls = Enumerable.Range(0, 8).Select(_ => AuthenticateAsync(session, token)).ToArray();
+
+            await started.Task;
+            Assert.DoesNotContain(calls, call => call.IsCompleted);
+            permitted.SetResult();
+            var results = await Task.WhenAll(calls);
+
+            Assert.All(results, result => Assert.True(result.Authenticated));
+            Assert.Equal(2, document.Reads);
+        }
+
+        [Fact]
+        public async Task AuthenticateAsync_JwksReadFails_KeepsKeys()
+        {
+            var document = new JwksDocument(Jwks(RsaJwk()));
+            var session = CreateSession(document, cooldown: TimeSpan.Zero);
+            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+
+            // The read that an unknown `kid` starts fails. The SDK keeps the
+            // keys that it holds.
+            document.Error = new IOException("The JWKS endpoint is not available.");
+            AssertInvalidJwt(await AuthenticateAsync(session, CreateToken("ES256")));
+            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+            Assert.Equal(2, document.Reads);
+
+            // The JWKS endpoint is available again.
+            document.Error = null;
+            document.Json = Jwks(RsaJwk(), EcJwk());
+            Assert.True((await AuthenticateAsync(session, CreateToken("ES256"))).Authenticated);
+            Assert.Equal(3, document.Reads);
+        }
+
+        [Fact]
+        public async Task AuthenticateAsync_FirstJwksReadFails_ReadsAgainOnNextCall()
+        {
+            var document = new JwksDocument(Jwks(RsaJwk()))
+            {
+                Error = new IOException("The JWKS endpoint is not available."),
+            };
+            var session = CreateSession(document);
+
+            AssertInvalidJwt(await AuthenticateAsync(session, CreateToken("RS256")));
+            document.Error = null;
+            var result = await AuthenticateAsync(session, CreateToken("RS256"));
+
+            Assert.True(result.Authenticated);
             Assert.Equal(2, document.Reads);
         }
 
@@ -446,7 +569,6 @@ namespace WorkOSTests
 
             AssertInvalidJwt(await AuthenticateAsync(session, CreateToken("RS256")));
             AssertInvalidJwt(await AuthenticateAsync(session, CreateToken("ES256", RsaKid, Signer("ES256"))));
-            await Task.Delay(250);
 
             Assert.Equal(1, document.Reads);
         }
@@ -478,14 +600,14 @@ namespace WorkOSTests
                 ? RsaJwk(current)
                 : Without(RsaJwk(current), "x5c", "x5t#S256"));
             AssertInvalidJwt(await AuthenticateAsync(session, CreateToken("RS256", "unknown-1", Signer("RS256"))));
-
-            Assert.True((await AuthenticateUntilAsync(session, Token(current))).Authenticated);
             Assert.Equal(2, document.Reads);
+
+            Assert.True((await AuthenticateAsync(session, Token(current))).Authenticated);
             AssertInvalidJwt(await AuthenticateAsync(session, Token(replaced)));
         }
 
         [Fact]
-        public void CreateJwksManager_LimitsJwksReadsForUnknownKid()
+        public void CreateJwksCache_LimitsJwksReadsForUnknownKid()
         {
             var client = new WorkOSClient(new WorkOSOptions
             {
@@ -493,10 +615,10 @@ namespace WorkOSTests
                 ClientId = ClientId,
             });
 
-            var manager = client.Session.CreateJwksManager();
+            var cache = client.Session.CreateJwksCache();
 
-            Assert.Equal(JwksUrl, manager.MetadataAddress);
-            Assert.Equal(TimeSpan.FromSeconds(30), manager.RefreshInterval);
+            Assert.Equal(JwksUrl, cache.Address);
+            Assert.Equal(TimeSpan.FromSeconds(30), cache.Cooldown);
         }
 
         [Fact]
@@ -513,6 +635,31 @@ namespace WorkOSTests
             Assert.All(config.SigningKeys, key => Assert.IsType<JsonWebKey>(key));
         }
 
+        [Fact]
+        public async Task JwksConfigurationRetriever_SkipsEntriesThatAreNotValidJwks()
+        {
+            var document = new JwksDocument(JsonSerializer.Serialize(new
+            {
+                keys = new object[]
+                {
+                    "not-a-key",
+                    WrongTypedJwk("RS256", "kid-number"),
+                    RsaJwk(OtherRsa, "rsa-2"),
+                    null,
+                    WrongTypedJwk("ES256", "x5c-string"),
+                    1,
+                    EcJwk(OtherEc, "ec-2"),
+                },
+            }));
+
+            var config = await new JwksConfigurationRetriever().GetConfigurationAsync(
+                JwksUrl,
+                document,
+                CancellationToken.None);
+
+            Assert.Equal(new[] { "rsa-2", "ec-2" }, config.SigningKeys.Select(key => key.KeyId));
+        }
+
         private static void AssertInvalidJwt(SessionAuthResult result)
         {
             Assert.False(result.Authenticated);
@@ -521,7 +668,8 @@ namespace WorkOSTests
             Assert.Null(result.AccessToken);
         }
 
-        private static SessionService CreateSession(IDocumentRetriever document)
+        // The cooldown is the one of the SDK unless the test gives another.
+        private static SessionService CreateSession(IDocumentRetriever document, TimeSpan? cooldown = null)
         {
             var client = new WorkOSClient(new WorkOSOptions
             {
@@ -529,10 +677,11 @@ namespace WorkOSTests
                 ClientId = ClientId,
             });
             var session = client.Session;
-            session.SetJwksManagerForTesting(new ConfigurationManager<OpenIdConnectConfiguration>(
+            session.SetJwksCacheForTesting(new JwksCache(
                 JwksUrl,
                 new JwksConfigurationRetriever(),
-                document));
+                document,
+                cooldown ?? TimeSpan.FromSeconds(30)));
             return session;
         }
 
@@ -550,25 +699,63 @@ namespace WorkOSTests
             return session.AuthenticateAsync(sealedSession, CookiePassword);
         }
 
-        // Authenticates again until the SDK accepts the token, for a maximum
-        // of 10 seconds. The JWKS read after an unknown `kid` is a
-        // background task of the configuration manager.
-        private static async Task<SessionAuthResult> AuthenticateUntilAsync(SessionService session, string token)
-        {
-            var clock = Stopwatch.StartNew();
-            var result = await AuthenticateAsync(session, token);
-            while (!result.Authenticated && clock.Elapsed < TimeSpan.FromSeconds(10))
-            {
-                await Task.Delay(20);
-                result = await AuthenticateAsync(session, token);
-            }
-
-            return result;
-        }
-
         private static string Jwks(params Dictionary<string, object>[] keys)
         {
             return JsonSerializer.Serialize(new { keys });
+        }
+
+        // The JWK of the key that CreateToken uses for the algorithm.
+        private static Dictionary<string, object> Jwk(string algorithm)
+        {
+            return algorithm == "ES256" ? EcJwk() : RsaJwk();
+        }
+
+        // A JWKS entry whose members do not agree with its `kty`, or whose
+        // member has a JSON type that RFC 7517 does not permit.
+        private static Dictionary<string, object> WrongTypedJwk(string algorithm, string defect)
+        {
+            var jwk = Jwk(algorithm);
+            switch (defect)
+            {
+                case "ec-members":
+                    var ec = EcJwk();
+                    Without(jwk, "n", "e", "x5c", "x5t#S256");
+                    jwk["crv"] = ec["crv"];
+                    jwk["x"] = ec["x"];
+                    jwk["y"] = ec["y"];
+                    break;
+                case "rsa-members":
+                    var rsa = RsaJwk();
+                    Without(jwk, "x", "y", "x5c", "x5t#S256");
+                    jwk["n"] = rsa["n"];
+                    jwk["e"] = rsa["e"];
+                    break;
+                case "no-crv":
+                    Without(jwk, "crv");
+                    break;
+                case "kid-number":
+                    jwk["kid"] = 1;
+                    break;
+                case "n-number":
+                    jwk["n"] = 65537;
+                    break;
+                case "x-number":
+                    jwk["x"] = 1;
+                    break;
+                case "crv-number":
+                    jwk["crv"] = 256;
+                    break;
+                case "use-boolean":
+                    jwk["use"] = true;
+                    break;
+                case "x5c-string":
+                    jwk["x5c"] = ((string[])jwk["x5c"])[0];
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(defect));
+            }
+
+            return jwk;
         }
 
         // An RSA key with all the members that the WorkOS JWKS has.
@@ -779,12 +966,29 @@ namespace WorkOSTests
 
             public string Json { get; set; }
 
+            // The exception that each read throws. Null: each read gives the
+            // JSON.
+            public Exception Error { get; set; }
+
+            // A task that each read awaits before it completes.
+            public Func<Task> Delay { get; set; }
+
             public int Reads => Volatile.Read(ref this.reads);
 
-            public Task<string> GetDocumentAsync(string address, CancellationToken cancel)
+            public async Task<string> GetDocumentAsync(string address, CancellationToken cancel)
             {
                 Interlocked.Increment(ref this.reads);
-                return Task.FromResult(this.Json);
+                if (this.Delay != null)
+                {
+                    await this.Delay();
+                }
+
+                if (this.Error != null)
+                {
+                    throw this.Error;
+                }
+
+                return this.Json;
             }
         }
     }

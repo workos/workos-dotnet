@@ -52,9 +52,9 @@ namespace WorkOS
             };
 
         // The minimum time between two JWKS reads that an unknown key ID starts.
-        private static readonly TimeSpan JwksRefreshInterval = TimeSpan.FromSeconds(30);
+        private static readonly TimeSpan JwksRefreshCooldown = TimeSpan.FromSeconds(30);
 
-        private ConfigurationManager<OpenIdConnectConfiguration>? jwksManager;
+        private JwksCache? jwksCache;
 
         public SessionService(WorkOSClient client)
             : base(client)
@@ -257,20 +257,18 @@ namespace WorkOS
             return JsonConvert.DeserializeObject<Dictionary<string, object>>(json)!;
         }
 
-        internal void SetJwksManagerForTesting(ConfigurationManager<OpenIdConnectConfiguration> manager)
+        internal void SetJwksCacheForTesting(JwksCache cache)
         {
-            this.jwksManager = manager;
+            this.jwksCache = cache;
         }
 
-        internal ConfigurationManager<OpenIdConnectConfiguration> CreateJwksManager()
+        internal JwksCache CreateJwksCache()
         {
-            return new ConfigurationManager<OpenIdConnectConfiguration>(
+            return new JwksCache(
                 this.GetJwksUrl(),
                 new JwksConfigurationRetriever(),
-                new HttpDocumentRetriever())
-            {
-                RefreshInterval = JwksRefreshInterval,
-            };
+                new HttpDocumentRetriever(),
+                JwksRefreshCooldown);
         }
 
         private static byte[] DeriveKey(string password, byte[] salt)
@@ -314,23 +312,14 @@ namespace WorkOS
         // the token, and the algorithm of the token must be able to use it.
         private async Task<JsonWebKey> GetKeyAsync(string keyId, string algorithm, CancellationToken cancellationToken)
         {
-            this.jwksManager ??= this.CreateJwksManager();
-            var config = await this.jwksManager.GetConfigurationAsync(cancellationToken);
-            var keys = FindKeys(config, keyId);
-            if (keys.Count == 0)
-            {
-                // The JWKS that the SDK holds does not have the key that the
-                // token names. This occurs after a key rotation. Ask the
-                // manager for a new JWKS read. The manager starts no more
-                // than one such read in each refresh interval, and it keeps
-                // its keys if the read fails. By default the read is a
-                // background task. Then a subsequent call gets the new keys.
-                this.jwksManager.RequestRefresh();
-                config = await this.jwksManager.GetConfigurationAsync(cancellationToken);
-                keys = FindKeys(config, keyId);
-            }
+            this.jwksCache ??= this.CreateJwksCache();
 
-            return keys.FirstOrDefault(key => IsKeyForAlgorithm(key, algorithm))
+            // The cache reads the JWKS again if it has no key with this key
+            // ID. This occurs after a key rotation. The call waits for the
+            // read. Thus the first token that names the new key
+            // authenticates.
+            var jwks = await this.jwksCache.GetAsync(keyId, cancellationToken);
+            return FindKeys(jwks, keyId).FirstOrDefault(key => IsKeyForAlgorithm(key, algorithm))
                 ?? throw new SecurityTokenSignatureKeyNotFoundException("The JWKS has no key for the token.");
         }
 

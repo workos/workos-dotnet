@@ -1,6 +1,8 @@
 // @oagen-ignore-file
 namespace WorkOS
 {
+    using System;
+    using System.Text.Json;
     using System.Threading;
     using System.Threading.Tasks;
     using Microsoft.IdentityModel.Protocols;
@@ -17,10 +19,11 @@ namespace WorkOS
     /// <see cref="JsonWebKey"/>. Then <see cref="SessionService"/> can examine
     /// the <c>kty</c>, <c>crv</c>, <c>alg</c>, and <c>use</c> members of the
     /// key that a token names. The retriever skips each key of a different
-    /// type. As a result, a new key type in the JWKS does not stop
-    /// verification with the other keys. The JWT library does not keep a
-    /// signature verifier for the keys of this retriever. It makes a new
-    /// verifier for each token.
+    /// type. It also skips each entry that is not a valid JWK, for example
+    /// an entry with a member of an incorrect JSON type. As a result, such an
+    /// entry does not stop verification with the other keys. The JWT library
+    /// does not keep a signature verifier for the keys of this retriever. It
+    /// makes a new verifier for each token.
     /// </remarks>
     internal sealed class JwksConfigurationRetriever : IConfigurationRetriever<OpenIdConnectConfiguration>
     {
@@ -43,11 +46,28 @@ namespace WorkOS
             CancellationToken cancel)
         {
             var jwksJson = await retriever.GetDocumentAsync(address, cancel).ConfigureAwait(false);
-            var jwks = new JsonWebKeySet(jwksJson);
             var config = new OpenIdConnectConfiguration();
-            foreach (var key in jwks.Keys)
+            using var jwks = JsonDocument.Parse(jwksJson);
+            if (jwks.RootElement.ValueKind != JsonValueKind.Object)
             {
-                if (key.Kty == JsonWebAlgorithmsKeyTypes.RSA || key.Kty == JsonWebAlgorithmsKeyTypes.EllipticCurve)
+                throw new ArgumentException("The JWKS is not a JSON object.");
+            }
+
+            if (!jwks.RootElement.TryGetProperty("keys", out var entries))
+            {
+                return config;
+            }
+
+            if (entries.ValueKind != JsonValueKind.Array)
+            {
+                throw new ArgumentException("The keys member of the JWKS is not an array.");
+            }
+
+            foreach (var entry in entries.EnumerateArray())
+            {
+                var key = ParseKey(entry);
+                if (key != null
+                    && (key.Kty == JsonWebAlgorithmsKeyTypes.RSA || key.Kty == JsonWebAlgorithmsKeyTypes.EllipticCurve))
                 {
                     key.CryptoProviderFactory = UncachedProviders;
                     config.SigningKeys.Add(key);
@@ -55,6 +75,24 @@ namespace WorkOS
             }
 
             return config;
+        }
+
+        // Gives null for an entry that is not a valid JWK.
+        private static JsonWebKey? ParseKey(JsonElement entry)
+        {
+            if (entry.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
+
+            try
+            {
+                return new JsonWebKey(entry.GetRawText());
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
         }
     }
 }
