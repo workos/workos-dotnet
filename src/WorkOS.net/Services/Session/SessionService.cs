@@ -5,6 +5,7 @@ namespace WorkOS
     using System.Collections.Generic;
     using System.IdentityModel.Tokens.Jwt;
     using System.IO;
+    using System.Linq;
     using System.Security.Cryptography;
     using System.Text;
     using System.Threading;
@@ -19,7 +20,45 @@ namespace WorkOS
     {
         private const int SealVersion = 2;
         private const string VersionDelimiter = "~";
-        private ConfigurationManager<OpenIdConnectConfiguration>? jwksManager;
+
+        // The signature algorithms that the SDK accepts when ValidAlgorithms is
+        // not set. The token header and the JWKS cannot add to this list.
+        private static readonly IList<string> DefaultAlgorithms = Array.AsReadOnly(new[]
+        {
+            SecurityAlgorithms.RsaSha256,
+            SecurityAlgorithms.EcdsaSha256,
+        });
+
+        // The RSA algorithms. Each one verifies only with an RSA key.
+        private static readonly HashSet<string> RsaAlgorithms = new HashSet<string>(StringComparer.Ordinal)
+        {
+            SecurityAlgorithms.RsaSha256,
+            SecurityAlgorithms.RsaSha384,
+            SecurityAlgorithms.RsaSha512,
+            SecurityAlgorithms.RsaSsaPssSha256,
+            SecurityAlgorithms.RsaSsaPssSha384,
+            SecurityAlgorithms.RsaSsaPssSha512,
+        };
+
+        // The ECDSA algorithms. Each one verifies only with an EC key on its
+        // curve. Its signature is `r || s` and has a fixed size in bytes
+        // (RFC 7518 section 3.4).
+        private static readonly Dictionary<string, (string Curve, int SignatureSize)> EcdsaAlgorithms =
+            new Dictionary<string, (string Curve, int SignatureSize)>(StringComparer.Ordinal)
+            {
+                [SecurityAlgorithms.EcdsaSha256] = (JsonWebKeyECTypes.P256, 64),
+                [SecurityAlgorithms.EcdsaSha384] = (JsonWebKeyECTypes.P384, 96),
+                [SecurityAlgorithms.EcdsaSha512] = (JsonWebKeyECTypes.P521, 132),
+            };
+
+        // The minimum time between two JWKS reads after the SDK holds keys.
+        private static readonly TimeSpan JwksRefreshCooldown = TimeSpan.FromSeconds(30);
+
+        // The age of the JWKS keys after which the SDK reads the JWKS again.
+        // Then a key that the JWKS removed stops verifying.
+        private static readonly TimeSpan JwksMaxAge = TimeSpan.FromMinutes(5);
+
+        private JwksCache? jwksCache;
 
         public SessionService(WorkOSClient client)
             : base(client)
@@ -42,7 +81,10 @@ namespace WorkOS
 
         /// <summary>
         /// Optional override for the JWT signing algorithms accepted during
-        /// access-token validation. Defaults to <c>RS256</c>.
+        /// access-token validation. Defaults to <c>RS256</c> and <c>ES256</c>.
+        /// An RSA algorithm verifies only with an RSA key. An ECDSA algorithm
+        /// verifies only with an EC key on the curve of that algorithm. The
+        /// SDK rejects all other algorithms, for example the HMAC algorithms.
         /// </summary>
         public IList<string>? ValidAlgorithms { get; set; }
 
@@ -219,9 +261,19 @@ namespace WorkOS
             return JsonConvert.DeserializeObject<Dictionary<string, object>>(json)!;
         }
 
-        internal void SetJwksManagerForTesting(ConfigurationManager<OpenIdConnectConfiguration> manager)
+        internal void SetJwksCacheForTesting(JwksCache cache)
         {
-            this.jwksManager = manager;
+            this.jwksCache = cache;
+        }
+
+        internal JwksCache CreateJwksCache()
+        {
+            return new JwksCache(
+                this.GetJwksUrl(),
+                new JwksConfigurationRetriever(),
+                new HttpDocumentRetriever(),
+                JwksRefreshCooldown,
+                JwksMaxAge);
         }
 
         private static byte[] DeriveKey(string password, byte[] salt)
@@ -234,19 +286,61 @@ namespace WorkOS
             return pbkdf2.GetBytes(32); // 256-bit key for AES-256
         }
 
-        private async Task<Dictionary<string, object>> ValidateJwt(string token, CancellationToken cancellationToken)
+        // Binds an algorithm to the keys that it can use. The `kty` of the key
+        // (and the `crv` for ECDSA) must be the one that the algorithm
+        // requires. If the key has an `alg` member, it must be the algorithm
+        // of the token. If the key has a `use` member, it must be `sig`. The
+        // SDK does these checks itself because the JWT library does not do
+        // all of them.
+        private static bool IsKeyForAlgorithm(JsonWebKey key, string algorithm)
         {
-            if (this.jwksManager == null)
+            if ((key.Use != null && key.Use != JsonWebKeyUseNames.Sig)
+                || (key.Alg != null && key.Alg != algorithm))
             {
-                var jwksUrl = this.GetJwksUrl();
-                this.jwksManager = new ConfigurationManager<OpenIdConnectConfiguration>(
-                    jwksUrl,
-                    new JwksConfigurationRetriever(),
-                    new HttpDocumentRetriever());
+                return false;
             }
 
-            var config = await this.jwksManager.GetConfigurationAsync(cancellationToken);
+            if (EcdsaAlgorithms.TryGetValue(algorithm, out var ecdsa))
+            {
+                return key.Kty == JsonWebAlgorithmsKeyTypes.EllipticCurve && key.Crv == ecdsa.Curve;
+            }
+
+            return RsaAlgorithms.Contains(algorithm) && key.Kty == JsonWebAlgorithmsKeyTypes.RSA;
+        }
+
+        private static List<JsonWebKey> FindKeys(OpenIdConnectConfiguration config, string keyId)
+        {
+            return config.SigningKeys.OfType<JsonWebKey>().Where(key => key.Kid == keyId).ToList();
+        }
+
+        // Gets the key that a token names. The key must have the key ID of
+        // the token, and the algorithm of the token must be able to use it.
+        private async Task<JsonWebKey> GetKeyAsync(string keyId, string algorithm, CancellationToken cancellationToken)
+        {
+            this.jwksCache ??= this.CreateJwksCache();
+
+            // The cache reads the JWKS again if it has no key with this key
+            // ID, for example after a key rotation, or if its keys are older
+            // than the maximum age. The call waits for the read when it
+            // needs the key. Thus the first token that names a new key
+            // authenticates.
+            var jwks = await this.jwksCache.GetAsync(keyId, cancellationToken);
+            return FindKeys(jwks, keyId).FirstOrDefault(key => IsKeyForAlgorithm(key, algorithm))
+                ?? throw new SecurityTokenSignatureKeyNotFoundException("The JWKS has no key for the token.");
+        }
+
+        private async Task<Dictionary<string, object>> ValidateJwt(string token, CancellationToken cancellationToken)
+        {
             var handler = new JwtSecurityTokenHandler();
+            var jwt = handler.ReadJwtToken(token);
+
+            // A `crit` header names extensions that the recipient must
+            // understand (RFC 7515 section 4.1.11). The SDK implements no
+            // extension, and the JWT library does not examine this header.
+            if (jwt.Header.ContainsKey("crit"))
+            {
+                throw new SecurityTokenValidationException("The token has a critical header.");
+            }
 
             // Issuer and audience validation are opt-in via ValidIssuer /
             // ValidAudience. The canonical WorkOS `iss` and `aud` claim
@@ -258,7 +352,32 @@ namespace WorkOS
             // canonical strings for their deployment are confirmed.
             var effectiveAlgorithms = this.ValidAlgorithms is { Count: > 0 }
                 ? this.ValidAlgorithms
-                : new[] { "RS256" };
+                : DefaultAlgorithms;
+
+            // The token header selects one algorithm from the allow-list and
+            // one key from the JWKS by its key ID. It cannot supply an
+            // algorithm or a key.
+            if (!jwt.Header.TryGetValue(JwtHeaderParameterNames.Alg, out var alg)
+                || alg is not string algorithm
+                || !effectiveAlgorithms.Contains(algorithm, StringComparer.Ordinal))
+            {
+                throw new SecurityTokenInvalidAlgorithmException("The token algorithm is not in the allow-list.");
+            }
+
+            if (!jwt.Header.TryGetValue(JwtHeaderParameterNames.Kid, out var kid)
+                || kid is not string keyId
+                || keyId.Length == 0)
+            {
+                throw new SecurityTokenSignatureKeyNotFoundException("The token does not name a signing key.");
+            }
+
+            var key = await this.GetKeyAsync(keyId, algorithm, cancellationToken);
+
+            if (EcdsaAlgorithms.TryGetValue(algorithm, out var ecdsa)
+                && Base64UrlEncoder.DecodeBytes(jwt.RawSignature).Length != ecdsa.SignatureSize)
+            {
+                throw new SecurityTokenInvalidSignatureException("The ECDSA signature does not have the correct size.");
+            }
 
             var validationParameters = new TokenValidationParameters
             {
@@ -268,12 +387,14 @@ namespace WorkOS
                 ValidAudience = this.ValidAudience,
                 ValidateLifetime = true,
                 ValidAlgorithms = effectiveAlgorithms,
-                IssuerSigningKeys = config.SigningKeys,
+
+                // The handler verifies with the selected key only.
+                IssuerSigningKey = key,
+                TryAllIssuerSigningKeys = false,
             };
 
             handler.ValidateToken(token, validationParameters, out _);
 
-            var jwt = handler.ReadJwtToken(token);
             if (!IsUserAccessToken(jwt.Payload))
             {
                 throw new SecurityTokenValidationException("Token is not a user access token.");
