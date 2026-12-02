@@ -51,8 +51,12 @@ namespace WorkOS
                 [SecurityAlgorithms.EcdsaSha512] = (JsonWebKeyECTypes.P521, 132),
             };
 
-        // The minimum time between two JWKS reads that an unknown key ID starts.
+        // The minimum time between two JWKS reads after the SDK holds keys.
         private static readonly TimeSpan JwksRefreshCooldown = TimeSpan.FromSeconds(30);
+
+        // The age of the JWKS keys after which the SDK reads the JWKS again.
+        // Then a key that the JWKS removed stops verifying.
+        private static readonly TimeSpan JwksMaxAge = TimeSpan.FromMinutes(5);
 
         private JwksCache? jwksCache;
 
@@ -268,7 +272,8 @@ namespace WorkOS
                 this.GetJwksUrl(),
                 new JwksConfigurationRetriever(),
                 new HttpDocumentRetriever(),
-                JwksRefreshCooldown);
+                JwksRefreshCooldown,
+                JwksMaxAge);
         }
 
         private static byte[] DeriveKey(string password, byte[] salt)
@@ -315,8 +320,9 @@ namespace WorkOS
             this.jwksCache ??= this.CreateJwksCache();
 
             // The cache reads the JWKS again if it has no key with this key
-            // ID. This occurs after a key rotation. The call waits for the
-            // read. Thus the first token that names the new key
+            // ID, for example after a key rotation, or if its keys are older
+            // than the maximum age. The call waits for the read when it
+            // needs the key. Thus the first token that names a new key
             // authenticates.
             var jwks = await this.jwksCache.GetAsync(keyId, cancellationToken);
             return FindKeys(jwks, keyId).FirstOrDefault(key => IsKeyForAlgorithm(key, algorithm))

@@ -78,7 +78,8 @@ namespace WorkOSTests
                 $"https://api.workos.com/sso/jwks/{ClientId}",
                 new JwksConfigurationRetriever(),
                 new StaticDocumentRetriever(jwksJson),
-                TimeSpan.FromSeconds(30)));
+                TimeSpan.FromSeconds(30),
+                TimeSpan.FromMinutes(5)));
 
             var result = await sessionService.AuthenticateAsync(
                 sealedSession,
@@ -151,7 +152,8 @@ namespace WorkOSTests
                 $"https://api.workos.com/sso/jwks/{ClientId}",
                 new JwksConfigurationRetriever(),
                 new StaticDocumentRetriever(jwksJson),
-                TimeSpan.FromSeconds(30)));
+                TimeSpan.FromSeconds(30),
+                TimeSpan.FromMinutes(5)));
 
             var result = await sessionService.AuthenticateAsync(sealedSession, CookiePassword);
 
@@ -216,7 +218,8 @@ namespace WorkOSTests
                 $"https://api.workos.com/sso/jwks/{ClientId}",
                 new JwksConfigurationRetriever(),
                 new StaticDocumentRetriever(jwksJson),
-                TimeSpan.FromSeconds(30)));
+                TimeSpan.FromSeconds(30),
+                TimeSpan.FromMinutes(5)));
 
             var result = await sessionService.AuthenticateAsync(sealedSession, CookiePassword);
 

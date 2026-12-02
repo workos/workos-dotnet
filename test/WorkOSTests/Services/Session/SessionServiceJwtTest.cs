@@ -562,6 +562,97 @@ namespace WorkOSTests
         }
 
         [Fact]
+        public async Task AuthenticateAsync_KeyRemovedAfterMaxAge_ReturnsInvalidJwt()
+        {
+            var document = new JwksDocument(Jwks(RsaJwk(), EcJwk()));
+            var session = CreateSession(document, maxAge: TimeSpan.Zero);
+            Assert.True((await AuthenticateAsync(session, CreateToken("ES256"))).Authenticated);
+            Assert.Equal(1, document.Reads);
+
+            // The keys are older than the maximum age. A token with a known
+            // `kid` starts a read and waits for it. The JWKS removed the key.
+            document.Json = Jwks(RsaJwk());
+            var result = await AuthenticateAsync(session, CreateToken("ES256"));
+
+            AssertInvalidJwt(result);
+            Assert.Equal(2, document.Reads);
+        }
+
+        [Fact]
+        public async Task AuthenticateAsync_ReadAfterMaxAgeFails_KeepsKeys()
+        {
+            var document = new JwksDocument(Jwks(RsaJwk()));
+            var session = CreateSession(document, maxAge: TimeSpan.Zero);
+            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+
+            // The keys are older than the maximum age, and the read fails.
+            // The SDK keeps the keys. The next token in the cooldown period
+            // starts no read.
+            document.Error = new IOException("The JWKS endpoint is not available.");
+            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+            Assert.Equal(2, document.Reads);
+        }
+
+        [Fact]
+        public async Task AuthenticateAsync_KnownKidDuringJwksRead_DoesNotWait()
+        {
+            var document = new JwksDocument(Jwks(RsaJwk()));
+            var session = CreateSession(document, maxAge: TimeSpan.Zero);
+            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+
+            // The keys are older than the maximum age. The first token starts
+            // a read and waits for it. The second token uses the keys that
+            // the SDK holds.
+            var started = new TaskCompletionSource();
+            var permitted = new TaskCompletionSource();
+            document.Delay = () =>
+            {
+                started.TrySetResult();
+                return permitted.Task;
+            };
+            var first = AuthenticateAsync(session, CreateToken("RS256"));
+            await started.Task;
+            var second = AuthenticateAsync(session, CreateToken("RS256"));
+
+            Assert.Same(second, await Task.WhenAny(second, Task.Delay(TimeSpan.FromSeconds(10))));
+            Assert.True((await second).Authenticated);
+            Assert.False(first.IsCompleted);
+            permitted.SetResult();
+            Assert.True((await first).Authenticated);
+            Assert.Equal(2, document.Reads);
+        }
+
+        [Fact]
+        public async Task AuthenticateAsync_CanceledDuringJwksRead_StopsWaiting()
+        {
+            var document = new JwksDocument(Jwks(RsaJwk()));
+            var session = CreateSession(document);
+            Assert.True((await AuthenticateAsync(session, CreateToken("RS256"))).Authenticated);
+
+            // A token with an unknown `kid` starts a read. The caller cancels
+            // its wait. The read continues, and a subsequent call uses its
+            // keys.
+            var started = new TaskCompletionSource();
+            var permitted = new TaskCompletionSource();
+            document.Json = Jwks(RsaJwk(), EcJwk());
+            document.Delay = () =>
+            {
+                started.TrySetResult();
+                return permitted.Task;
+            };
+            using var cancellation = new CancellationTokenSource();
+            var canceled = AuthenticateAsync(session, CreateToken("ES256"), cancellation.Token);
+            await started.Task;
+            cancellation.Cancel();
+
+            AssertInvalidJwt(await canceled);
+            permitted.SetResult();
+            Assert.True((await AuthenticateAsync(session, CreateToken("ES256"))).Authenticated);
+            Assert.Equal(2, document.Reads);
+        }
+
+        [Fact]
         public async Task AuthenticateAsync_KnownKidWithInvalidSignature_DoesNotReadJwksAgain()
         {
             var document = new JwksDocument(Jwks(RsaJwk(OtherRsa, RsaKid), EcJwk()));
@@ -607,7 +698,7 @@ namespace WorkOSTests
         }
 
         [Fact]
-        public void CreateJwksCache_LimitsJwksReadsForUnknownKid()
+        public void CreateJwksCache_SetsCooldownAndMaxAge()
         {
             var client = new WorkOSClient(new WorkOSOptions
             {
@@ -619,6 +710,7 @@ namespace WorkOSTests
 
             Assert.Equal(JwksUrl, cache.Address);
             Assert.Equal(TimeSpan.FromSeconds(30), cache.Cooldown);
+            Assert.Equal(TimeSpan.FromMinutes(5), cache.MaxAge);
         }
 
         [Fact]
@@ -668,8 +760,12 @@ namespace WorkOSTests
             Assert.Null(result.AccessToken);
         }
 
-        // The cooldown is the one of the SDK unless the test gives another.
-        private static SessionService CreateSession(IDocumentRetriever document, TimeSpan? cooldown = null)
+        // The cooldown and the maximum age are the ones of the SDK unless
+        // the test gives others.
+        private static SessionService CreateSession(
+            IDocumentRetriever document,
+            TimeSpan? cooldown = null,
+            TimeSpan? maxAge = null)
         {
             var client = new WorkOSClient(new WorkOSOptions
             {
@@ -681,7 +777,8 @@ namespace WorkOSTests
                 JwksUrl,
                 new JwksConfigurationRetriever(),
                 document,
-                cooldown ?? TimeSpan.FromSeconds(30)));
+                cooldown ?? TimeSpan.FromSeconds(30),
+                maxAge ?? TimeSpan.FromMinutes(5)));
             return session;
         }
 
@@ -690,13 +787,16 @@ namespace WorkOSTests
             return AuthenticateAsync(CreateSession(new JwksDocument(Jwks(keys))), token);
         }
 
-        private static Task<SessionAuthResult> AuthenticateAsync(SessionService session, string token)
+        private static Task<SessionAuthResult> AuthenticateAsync(
+            SessionService session,
+            string token,
+            CancellationToken cancellationToken = default)
         {
             var sealedSession = SessionService.SealSessionFromAuthResponse(
                 token,
                 "refresh_token_value",
                 CookiePassword);
-            return session.AuthenticateAsync(sealedSession, CookiePassword);
+            return session.AuthenticateAsync(sealedSession, CookiePassword, cancellationToken);
         }
 
         private static string Jwks(params Dictionary<string, object>[] keys)
