@@ -1,5 +1,26 @@
 # Changelog
 
+## [6.9.0](https://github.com/workos/workos-dotnet/compare/v6.8.0...v6.9.0) (2026-12-03)
+
+
+### Features
+
+* **agents:** Add endpoint `GET /agents/registrations` ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+* **agents:** Change agents API surface ([#340](https://github.com/workos/workos-dotnet/issues/340)) ([a5e9ffc](https://github.com/workos/workos-dotnet/commit/a5e9ffcb52fa54a48cb3f57120fd55ab508f8449))
+* **connect:** Add Connect API surface ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+* **organizations:** Add organization API surface ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+* **sso:** Add SSO API surface ([#340](https://github.com/workos/workos-dotnet/issues/340)) ([a5e9ffc](https://github.com/workos/workos-dotnet/commit/a5e9ffcb52fa54a48cb3f57120fd55ab508f8449))
+* **user_management:** Add user management API surface ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+* **webhooks:** Add webhook API surface ([#340](https://github.com/workos/workos-dotnet/issues/340)) ([a5e9ffc](https://github.com/workos/workos-dotnet/commit/a5e9ffcb52fa54a48cb3f57120fd55ab508f8449))
+
+
+### Bug Fixes
+
+* **connect:** Change errors for endpoint `POST /authkit/oauth2/complete` ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+* **events:** Updated model `EventSchema` ([#340](https://github.com/workos/workos-dotnet/issues/340)) ([a5e9ffc](https://github.com/workos/workos-dotnet/commit/a5e9ffcb52fa54a48cb3f57120fd55ab508f8449))
+* **session:** accept ES256 access tokens and ignore unknown JWKS keys ([#343](https://github.com/workos/workos-dotnet/issues/343)) ([e75da40](https://github.com/workos/workos-dotnet/commit/e75da4078bd7dd60d9c5389bba7cda43a402dcd6))
+* **user_management:** Change errors for endpoint `POST /user_management/authenticate` ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+
 ## [6.8.0](https://github.com/workos/workos-dotnet/compare/v6.7.1...v6.8.0) (2026-11-13)
 
 * [#334](https://github.com/workos/workos-dotnet/pull/334) feat(generated)!: regenerate from spec (2 changes)
