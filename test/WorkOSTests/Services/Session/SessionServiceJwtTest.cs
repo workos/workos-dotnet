@@ -6,6 +6,7 @@ namespace WorkOSTests
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Reflection;
     using System.Security.Cryptography;
     using System.Security.Cryptography.X509Certificates;
     using System.Text;
@@ -429,12 +430,8 @@ namespace WorkOSTests
             var token = CreateMacToken(algorithm, kid, OctSecret);
 
             var result = await AuthenticateAsync(token, keys);
-            var session = CreateSession(new JwksDocument(Jwks(keys)));
-            session.ValidAlgorithms = new[] { algorithm };
-            var permitted = await AuthenticateAsync(session, token);
 
             AssertInvalidJwt(result);
-            AssertInvalidJwt(permitted);
         }
 
         [Theory]
@@ -584,9 +581,10 @@ namespace WorkOSTests
         {
             // The key of `keyAlgorithm` signs with the hash of the header
             // algorithm. The JWT library verifies such a signature. The keys
-            // have no `alg` member. Thus only the curve of the key can
-            // reject the token. The last rows use the names that the JWT
-            // library also accepts for the ECDSA algorithms.
+            // have no `alg` member. Thus only the checks that the SDK does
+            // for the curve of the key can reject the token. The last rows
+            // use the names that the JWT library also accepts for the ECDSA
+            // algorithms.
             var key = EcKey(keyAlgorithm);
             var hash = headerAlgorithm.EndsWith("256") ? HashAlgorithmName.SHA256
                 : headerAlgorithm.EndsWith("384") ? HashAlgorithmName.SHA384
@@ -598,12 +596,46 @@ namespace WorkOSTests
             var keys = new[] { Without(EcJwk(), "alg"), Without(P384Jwk(), "alg"), Without(P521Jwk(), "alg") };
 
             var result = await AuthenticateAsync(token, keys);
-            var session = CreateSession(new JwksDocument(Jwks(keys)));
-            session.ValidAlgorithms = new[] { headerAlgorithm };
-            var permitted = await AuthenticateAsync(session, token);
 
             AssertInvalidJwt(result);
-            AssertInvalidJwt(permitted);
+        }
+
+        [Theory]
+        [InlineData("http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha256", "ES256", "P-256")]
+        [InlineData("http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha384", "ES384", "P-384")]
+        [InlineData("http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha512", "ES512", "P-521")]
+        [InlineData("http://www.w3.org/2001/04/xmldsig-more#ecdsa-sha512", "ES512", "P-512")]
+        public async Task AuthenticateAsync_SecondNameOfAlgorithmThatCurveOfKeyFixes_ReturnsInvalidJwt(
+            string headerAlgorithm,
+            string keyAlgorithm,
+            string curveName)
+        {
+            // The JWT library accepts a second name for each ECDSA
+            // algorithm. It replaces that name when it writes a token
+            // header. The private key of the JWKS entry signs each token
+            // with the hash that the curve fixes. The token with the second
+            // name does not verify if the entry has no `alg` member. It does
+            // not verify if the `alg` member is the first name or the second
+            // name. The token with the first name verifies.
+            var key = EcKey(keyAlgorithm);
+            var hash = keyAlgorithm == "ES256" ? HashAlgorithmName.SHA256
+                : keyAlgorithm == "ES384" ? HashAlgorithmName.SHA384
+                : HashAlgorithmName.SHA512;
+            Func<Dictionary<string, object>> jwk = () => With(Jwk(keyAlgorithm), "crv", curveName);
+            var kid = jwk()["kid"].ToString();
+            var token = CreateToken(headerAlgorithm, kid, input => key.SignData(input, hash));
+            var control = CreateToken(keyAlgorithm, kid, input => key.SignData(input, hash));
+
+            var withoutAlg = await AuthenticateAsync(token, Without(jwk(), "alg"));
+            var withFirstName = await AuthenticateAsync(token, With(jwk(), "alg", keyAlgorithm));
+            var withSecondName = await AuthenticateAsync(token, With(jwk(), "alg", headerAlgorithm));
+            var withFirstNameInToken = await AuthenticateAsync(control, Without(jwk(), "alg"));
+
+            AssertInvalidJwt(withoutAlg);
+            AssertInvalidJwt(withFirstName);
+            AssertInvalidJwt(withSecondName);
+            Assert.True(withFirstNameInToken.Authenticated);
+            Assert.Null(withFirstNameInToken.Reason);
         }
 
         [Theory]
@@ -929,11 +961,8 @@ namespace WorkOSTests
             // point signs each token.
             var first = CreateToken(algorithm, EcKid, input => key.SignData(input, hash));
             var second = CreateToken(pointAlgorithm, EcKid, Signer(pointAlgorithm));
-            var session = CreateSession(new JwksDocument(Jwks(jwk)));
-            session.ValidAlgorithms = new[] { algorithm };
 
             AssertInvalidJwt(await AuthenticateAsync(first, jwk));
-            AssertInvalidJwt(await AuthenticateAsync(session, first));
             AssertInvalidJwt(await AuthenticateAsync(second, jwk));
         }
 
@@ -1128,52 +1157,63 @@ namespace WorkOSTests
             Assert.True(unaffected.Authenticated);
         }
 
-        [Theory]
-        [InlineData("ES384", true)]
-        [InlineData("ES256", false)]
-        [InlineData("RS256", false)]
-        public async Task AuthenticateAsync_ValidAlgorithms_RestrictsAlgorithms(string algorithm, bool expectedAuthenticated)
+        [Fact]
+        public void SessionService_HasNoMemberThatRestrictsAlgorithms()
         {
-            var session = CreateSession(new JwksDocument(Jwks(RsaJwk(), EcJwk(), P384Jwk())));
-            session.ValidAlgorithms = new[] { "ES384" };
+            // An application cannot give algorithm names to the SDK. The
+            // property `ValidAlgorithms` does not exist. No public member of
+            // the service has a name or a parameter for algorithms.
+            const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+            var members = typeof(SessionService).GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static);
+            var parameters = members.OfType<MethodBase>().SelectMany(method => method.GetParameters());
 
-            var result = await AuthenticateAsync(session, CreateToken(algorithm));
-
-            Assert.Equal(expectedAuthenticated, result.Authenticated);
-            Assert.Equal(expectedAuthenticated ? null : SessionFailureReason.InvalidJwt, result.Reason);
+            Assert.Empty(typeof(SessionService).GetMember("ValidAlgorithms", all));
+            Assert.DoesNotContain(members, member => member.Name.Contains("Algorithm", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(parameters, parameter => parameter.Name.Contains("Algorithm", StringComparison.OrdinalIgnoreCase));
         }
 
         [Theory]
-        [InlineData("RS256", true)]
-        [InlineData("ES256", true)]
-        [InlineData("ES384", false)]
-        [InlineData("ES512", false)]
-        [InlineData("PS256", false)]
-        [InlineData("RS384", false)]
-        public async Task AuthenticateAsync_ValidAlgorithmsWithRs256AndEs256_RejectsOtherAlgorithmsBeforeJwksRead(
-            string algorithm,
-            bool expectedAuthenticated)
+        [InlineData("ES384")]
+        [InlineData("ES256")]
+        [InlineData("RS256")]
+        public async Task AuthenticateAsync_NoRestrictionOfAlgorithms_ReturnsAuthenticated(string algorithm)
         {
-            // Without the restriction, the keys permit each of these
-            // algorithms. The restriction of the caller stays in effect.
+            // The SDK has no option that restricts the algorithms. The key
+            // that the token names permits the algorithm of each token.
+            var session = CreateSession(new JwksDocument(Jwks(RsaJwk(), EcJwk(), P384Jwk())));
+
+            var result = await AuthenticateAsync(session, CreateToken(algorithm));
+
+            Assert.True(result.Authenticated);
+            Assert.Null(result.Reason);
+        }
+
+        [Theory]
+        [InlineData("RS256")]
+        [InlineData("ES256")]
+        [InlineData("ES384")]
+        [InlineData("ES512")]
+        [InlineData("PS256")]
+        [InlineData("RS384")]
+        public async Task AuthenticateAsync_AlgorithmThatKeyPermits_ReadsJwksOnce(string algorithm)
+        {
+            // The SDK has no option that restricts the algorithms. The keys
+            // permit each of these algorithms. Thus the SDK reads the JWKS
+            // one time for each token.
             var document = new JwksDocument(Jwks(Without(RsaJwk(), "alg"), EcJwk(), P384Jwk(), P521Jwk()));
             var session = CreateSession(document);
-            session.ValidAlgorithms = new[] { "RS256", "ES256" };
 
             var result = await AuthenticateAsync(session, CreateToken(algorithm));
 
-            Assert.Equal(expectedAuthenticated, result.Authenticated);
-            Assert.Equal(expectedAuthenticated ? null : SessionFailureReason.InvalidJwt, result.Reason);
-            Assert.Equal(expectedAuthenticated ? 1 : 0, document.Reads);
+            Assert.True(result.Authenticated);
+            Assert.Null(result.Reason);
+            Assert.Equal(1, document.Reads);
         }
 
-        [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
-        public async Task AuthenticateAsync_ValidAlgorithmsNullOrEmpty_KeyDecidesAlgorithm(bool empty)
+        [Fact]
+        public async Task AuthenticateAsync_NoRestrictionOfAlgorithms_KeyDecidesAlgorithm()
         {
             var session = CreateSession(new JwksDocument(Jwks(Without(RsaJwk(), "alg"), EcJwk(), P384Jwk())));
-            session.ValidAlgorithms = empty ? Array.Empty<string>() : null;
 
             Assert.True((await AuthenticateAsync(session, CreateToken("ES384"))).Authenticated);
             Assert.True((await AuthenticateAsync(session, CreateToken("PS512"))).Authenticated);
@@ -1184,13 +1224,12 @@ namespace WorkOSTests
         [InlineData("ES384", "RS256")]
         [InlineData("PS256", "ES256")]
         [InlineData("ES256", "ES384")]
-        public async Task AuthenticateAsync_ValidAlgorithms_CannotAddAlgorithmThatKeyDoesNotPermit(string algorithm, string keyAlgorithm)
+        public async Task AuthenticateAsync_AlgorithmThatKeyThatTokenNamesDoesNotPermit_ReturnsInvalidJwt(string algorithm, string keyAlgorithm)
         {
-            // The caller permits the algorithm of the token, but the key
-            // that the token names does not.
+            // A different key of the JWKS permits the algorithm of the
+            // token, but the key that the token names does not.
             var kid = Jwk(keyAlgorithm)["kid"].ToString();
             var session = CreateSession(new JwksDocument(Jwks(Without(RsaJwk(), "alg"), Without(EcJwk(), "alg"), Without(P384Jwk(), "alg"))));
-            session.ValidAlgorithms = new[] { algorithm };
 
             var result = await AuthenticateAsync(session, CreateToken(algorithm, kid, Signer(keyAlgorithm)));
 
@@ -1198,10 +1237,9 @@ namespace WorkOSTests
         }
 
         [Fact]
-        public async Task AuthenticateAsync_ValidAlgorithmsWithHs256_DoesNotVerifyWithPublicKey()
+        public async Task AuthenticateAsync_Hs256TokenThatNamesRsaKeyWithoutAlg_DoesNotVerifyWithPublicKey()
         {
             var session = CreateSession(new JwksDocument(Jwks(Without(RsaJwk(), "alg"), EcJwk())));
-            session.ValidAlgorithms = new[] { "RS256", "HS256" };
 
             var result = await AuthenticateAsync(session, CreateHs256Token(RsaKid, pem: false));
 
