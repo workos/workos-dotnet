@@ -15,15 +15,20 @@ namespace WorkOS
     /// from an OIDC discovery document.
     /// </summary>
     /// <remarks>
-    /// The retriever keeps each RSA key and each EC key as a
-    /// <see cref="JsonWebKey"/>. Then <see cref="SessionService"/> can examine
-    /// the <c>kty</c>, <c>crv</c>, <c>alg</c>, and <c>use</c> members of the
-    /// key that a token names. The retriever skips each key of a different
-    /// type. It also skips each entry that is not a valid JWK, for example
-    /// an entry with a member of an incorrect JSON type. As a result, such an
-    /// entry does not stop verification with the other keys. The JWT library
-    /// does not keep a signature verifier for the keys of this retriever. It
-    /// makes a new verifier for each token.
+    /// The retriever gives each entry to the JWT library by itself. It keeps
+    /// an entry as a <see cref="JsonWebKey"/> if the library can import the
+    /// entry as an asymmetric key. The retriever has no list of key types.
+    /// Then <see cref="SessionService"/> can examine the <c>kty</c>,
+    /// <c>crv</c>, <c>alg</c>, and <c>use</c> members of the key that a token
+    /// names. The retriever skips each entry that the library cannot
+    /// import, for example a key of a type that the library does not
+    /// support. It skips each symmetric key, because a symmetric key is
+    /// never a verification key for a WorkOS token. It also skips each
+    /// entry that is not a valid JWK, for example an entry with a member of
+    /// an incorrect JSON type. As a result, such an entry does not stop
+    /// verification with the other keys. The JWT library does not keep a
+    /// signature verifier for the keys of this retriever. It makes a new
+    /// verifier for each token.
     /// </remarks>
     internal sealed class JwksConfigurationRetriever : IConfigurationRetriever<OpenIdConnectConfiguration>
     {
@@ -47,6 +52,10 @@ namespace WorkOS
         {
             var jwksJson = await retriever.GetDocumentAsync(address, cancel).ConfigureAwait(false);
             var config = new OpenIdConnectConfiguration();
+
+            // The JSON reader of the runtime reads the full JWKS. It permits
+            // 64 levels of JSON. If an entry makes the JWKS deeper, the read
+            // fails. Then the retriever gives no keys.
             using var jwks = JsonDocument.Parse(jwksJson);
             if (jwks.RootElement.ValueKind != JsonValueKind.Object)
             {
@@ -66,8 +75,7 @@ namespace WorkOS
             foreach (var entry in entries.EnumerateArray())
             {
                 var key = ParseKey(entry);
-                if (key != null
-                    && (key.Kty == JsonWebAlgorithmsKeyTypes.RSA || key.Kty == JsonWebAlgorithmsKeyTypes.EllipticCurve))
+                if (key != null && IsVerificationKey(key))
                 {
                     key.CryptoProviderFactory = UncachedProviders;
                     config.SigningKeys.Add(key);
@@ -93,6 +101,16 @@ namespace WorkOS
             {
                 return null;
             }
+        }
+
+        // The JWT library decides which entries it can import. The SDK has
+        // no list of key types. The library can also import a symmetric
+        // key, and it verifies a MAC token with that key. The SDK never
+        // uses a symmetric key.
+        private static bool IsVerificationKey(JsonWebKey key)
+        {
+            return JsonWebKeyConverter.TryConvertToSecurityKey(key, out var imported)
+                && imported is AsymmetricSecurityKey;
         }
     }
 }
