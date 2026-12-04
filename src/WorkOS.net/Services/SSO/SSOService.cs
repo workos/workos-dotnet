@@ -442,7 +442,7 @@ namespace WorkOS
         {
             options.GrantType = "authorization_code";
             options.ClientId = this.Client.RequireClientId();
-            options.ClientSecret = this.Client.ApiKey ?? string.Empty;
+            options.ClientSecret = this.Client.GetClientSecret();
             return await this.PostAsync<SSOTokenResponse>("/sso/token", options, requestOptions, cancellationToken);
         }
 

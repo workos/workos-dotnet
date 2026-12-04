@@ -53,7 +53,7 @@ namespace WorkOS
         {
             options.GrantType = "password";
             options.ClientId = this.Client.RequireClientId();
-            options.ClientSecret = this.Client.ApiKey ?? string.Empty;
+            options.ClientSecret = this.Client.GetClientSecret();
             return await this.PostAsync<AuthenticateResponse>("/user_management/authenticate", options, requestOptions, cancellationToken);
         }
 
@@ -72,7 +72,7 @@ namespace WorkOS
         {
             options.GrantType = "authorization_code";
             options.ClientId = this.Client.RequireClientId();
-            options.ClientSecret = this.Client.ApiKey ?? string.Empty;
+            options.ClientSecret = this.Client.GetClientSecret();
             return await this.PostAsync<AuthenticateResponse>("/user_management/authenticate", options, requestOptions, cancellationToken);
         }
 
@@ -91,7 +91,7 @@ namespace WorkOS
         {
             options.GrantType = "refresh_token";
             options.ClientId = this.Client.RequireClientId();
-            options.ClientSecret = this.Client.ApiKey ?? string.Empty;
+            options.ClientSecret = this.Client.GetClientSecret();
             return await this.PostAsync<AuthenticateResponse>("/user_management/authenticate", options, requestOptions, cancellationToken);
         }
 
@@ -110,7 +110,7 @@ namespace WorkOS
         {
             options.GrantType = "urn:workos:oauth:grant-type:magic-auth:code";
             options.ClientId = this.Client.RequireClientId();
-            options.ClientSecret = this.Client.ApiKey ?? string.Empty;
+            options.ClientSecret = this.Client.GetClientSecret();
             return await this.PostAsync<AuthenticateResponse>("/user_management/authenticate", options, requestOptions, cancellationToken);
         }
 
@@ -129,7 +129,7 @@ namespace WorkOS
         {
             options.GrantType = "urn:workos:oauth:grant-type:email-verification:code";
             options.ClientId = this.Client.RequireClientId();
-            options.ClientSecret = this.Client.ApiKey ?? string.Empty;
+            options.ClientSecret = this.Client.GetClientSecret();
             return await this.PostAsync<AuthenticateResponse>("/user_management/authenticate", options, requestOptions, cancellationToken);
         }
 
@@ -148,7 +148,7 @@ namespace WorkOS
         {
             options.GrantType = "urn:workos:oauth:grant-type:mfa-totp";
             options.ClientId = this.Client.RequireClientId();
-            options.ClientSecret = this.Client.ApiKey ?? string.Empty;
+            options.ClientSecret = this.Client.GetClientSecret();
             return await this.PostAsync<AuthenticateResponse>("/user_management/authenticate", options, requestOptions, cancellationToken);
         }
 
@@ -167,7 +167,7 @@ namespace WorkOS
         {
             options.GrantType = "urn:workos:oauth:grant-type:organization-selection";
             options.ClientId = this.Client.RequireClientId();
-            options.ClientSecret = this.Client.ApiKey ?? string.Empty;
+            options.ClientSecret = this.Client.GetClientSecret();
             return await this.PostAsync<AuthenticateResponse>("/user_management/authenticate", options, requestOptions, cancellationToken);
         }
 
@@ -204,7 +204,7 @@ namespace WorkOS
         {
             options.GrantType = "urn:workos:oauth:grant-type:radar-email-challenge:code";
             options.ClientId = this.Client.RequireClientId();
-            options.ClientSecret = this.Client.ApiKey ?? string.Empty;
+            options.ClientSecret = this.Client.GetClientSecret();
             return await this.PostAsync<AuthenticateResponse>("/user_management/authenticate", options, requestOptions, cancellationToken);
         }
 
@@ -223,7 +223,7 @@ namespace WorkOS
         {
             options.GrantType = "urn:workos:oauth:grant-type:radar-sms-challenge:code";
             options.ClientId = this.Client.RequireClientId();
-            options.ClientSecret = this.Client.ApiKey ?? string.Empty;
+            options.ClientSecret = this.Client.GetClientSecret();
             return await this.PostAsync<AuthenticateResponse>("/user_management/authenticate", options, requestOptions, cancellationToken);
         }
 

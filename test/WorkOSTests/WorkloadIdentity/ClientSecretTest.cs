@@ -66,6 +66,38 @@ namespace WorkOSTests
             Assert.Equal(0, token.ExchangeCount);
         }
 
+        // The generated sign-in methods and the SSO token exchange get the secret from
+        // GetClientSecret, so the refusal comes before the provider, the token endpoint, or
+        // the API is reached.
+        [Fact]
+        public async Task TheSignInMethodsRefuseAWorkloadIdentityClientBeforeAnyRequestOrExchange()
+        {
+            var token = new TokenEndpoint();
+            var api = Wif.Api();
+            var provider = new CountingProvider("assertion-1");
+            using var credentials = Wif.Credentials(Wif.Options(provider), token);
+            using var client = new WorkOSClient(new WorkOSOptions
+            {
+                Credentials = credentials,
+                ClientId = "client_01",
+                HttpClient = new HttpClient(api),
+            });
+            var passwordOptions = new AuthenticateWithPasswordOptions { Email = "user@example.com", Password = "password" };
+            var tokenOptions = new SSOGetProfileAndTokenOptions { Code = "code_123" };
+
+            var error = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => client.UserManagement.AuthenticateWithPasswordAsync(passwordOptions));
+            Assert.StartsWith("AuthenticateWithPasswordAsync needs an API key: ", error.Message);
+
+            error = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => client.SSO.GetProfileAndTokenAsync(tokenOptions));
+            Assert.StartsWith("GetProfileAndTokenAsync needs an API key: ", error.Message);
+
+            Assert.Equal(0, api.Count);
+            Assert.Equal(0, token.ExchangeCount);
+            Assert.Equal(0, provider.Count);
+        }
+
         [Fact]
         public void APublicClientStillBuildsAPkceAuthorizationUrlWithoutAnApiKey()
         {
