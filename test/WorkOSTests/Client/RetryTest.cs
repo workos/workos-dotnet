@@ -151,6 +151,22 @@ namespace WorkOSTests
         }
 
         [Fact]
+        public void RetryAfterDelayIsCappedAtSixtySeconds()
+        {
+            using var longDelta = new HttpResponseMessage((HttpStatusCode)503);
+            longDelta.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(System.TimeSpan.FromHours(1));
+            Assert.Equal(System.TimeSpan.FromSeconds(60), WorkOSClient.ComputeRetryDelay(1, longDelta));
+
+            using var longDate = new HttpResponseMessage((HttpStatusCode)429);
+            longDate.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(System.DateTimeOffset.UtcNow.AddDays(1));
+            Assert.Equal(System.TimeSpan.FromSeconds(60), WorkOSClient.ComputeRetryDelay(1, longDate));
+
+            using var shortDelta = new HttpResponseMessage((HttpStatusCode)429);
+            shortDelta.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(System.TimeSpan.FromSeconds(30));
+            Assert.Equal(System.TimeSpan.FromSeconds(30), WorkOSClient.ComputeRetryDelay(1, shortDelta));
+        }
+
+        [Fact]
         public async Task PerRequestMaxRetriesOverride()
         {
             var httpMock = new HttpMock();
