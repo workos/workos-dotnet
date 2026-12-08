@@ -74,9 +74,10 @@ jobs:
         env:
           DOTNET_ROLL_FORWARD: Major
       # Packing otherwise runs only at release time. Pack with a stand-in lower bound
-      # and check that the WorkOS.net dependency comes out as a capped range.
-      - name: Check the packed dependency range
+      # that no WorkOS.net release has. Check that the WorkOS.net dependency has that
+      # bound, and not the version in this checkout.
+      - name: Check the packed dependency version
         run: |
           dotnet pack -c Release "$PROVIDER_PROJECT" --no-build -o "$RUNNER_TEMP/pack" -p:WorkOSSdkMinVersion=0.0.0
           unzip -p "$RUNNER_TEMP"/pack/*.nupkg '*.nuspec' \
-            | grep -E '<dependency id="WorkOS\.net" version="\[0\.0\.0, [0-9][^)"]*\)"'
+            | grep -F '<dependency id="WorkOS.net" version="0.0.0"'

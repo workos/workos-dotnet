@@ -22,18 +22,12 @@
   </PropertyGroup>
 
   <!--
-    The WorkOS.net versions this package accepts. In the repo the SDK is a ProjectReference;
-    when packed it becomes a NuGet dependency with this range.
+    The lowest WorkOS.net version this package accepts. In the repo the SDK is a
+    ProjectReference; when packed it becomes a NuGet dependency on this version or later.
   -->
   <PropertyGroup>
-    <!--
-      WIF-PLACEHOLDER: set this to the first released WorkOS.net version that contains
-      IIdentityTokenProvider. release-please had not assigned that version when this was
-      written. "dotnet pack" fails on purpose until it is replaced.
-    -->
-    <WorkOSSdkMinVersion>WIF-PLACEHOLDER</WorkOSSdkMinVersion>
-    <!-- The next WorkOS.net major, excluded. Raise it on every WorkOS.net major release. -->
-    <WorkOSSdkMaxVersionExclusive>7.0.0</WorkOSSdkMaxVersionExclusive>
+    <!-- The first WorkOS.net version that contains IIdentityTokenProvider. -->
+    <WorkOSSdkMinVersion>7.0.0</WorkOSSdkMinVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -67,17 +61,14 @@
   </ItemGroup>
 
   <!--
-    A ProjectReference packs as "WorkOS.net >= the version in this checkout", with no upper
-    bound. Replace that with the range above, so a new SDK major cannot be paired with a
-    provider built against the old interface.
+    A ProjectReference packs as "WorkOS.net >= the version in this checkout". Replace that
+    with the version above, so a provider release does not raise the lowest SDK version
+    that the provider accepts.
   -->
   <Target Name="SetWorkOSSdkVersionRange" BeforeTargets="GenerateNuspec">
-    <Error
-      Condition="'$(WorkOSSdkMinVersion)' == 'WIF-PLACEHOLDER'"
-      Text="WorkOSSdkMinVersion is still the placeholder. Set it in $(MSBuildProjectFile) to the first released WorkOS.net version that contains IIdentityTokenProvider." />
     <ItemGroup>
       <_ProjectReferencesWithVersions Condition="'%(_ProjectReferencesWithVersions.Filename)' == 'WorkOS.net'">
-        <ProjectVersion>[$(WorkOSSdkMinVersion), $(WorkOSSdkMaxVersionExclusive))</ProjectVersion>
+        <ProjectVersion>$(WorkOSSdkMinVersion)</ProjectVersion>
       </_ProjectReferencesWithVersions>
     </ItemGroup>
   </Target>

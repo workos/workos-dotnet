@@ -86,13 +86,15 @@ jobs:
       - name: Build
         run: dotnet pack -c Release src/WorkOS.WorkloadIdentity.GitHubActions/WorkOS.WorkloadIdentity.GitHubActions.csproj
 
-      # The capped range comes from an MSBuild target that rewrites one of NuGet's
-      # own items. If a future SDK renames that item, the package would quietly
-      # depend on "WorkOS.net >= x" with no cap, so check before anything is pushed.
-      - name: Verify the WorkOS.net dependency range
+      # The lowest WorkOS.net version comes from an MSBuild target that rewrites one
+      # of NuGet's own items. If a future SDK renames that item, the package would
+      # quietly depend on the WorkOS.net version in this checkout, so check before
+      # anything is pushed.
+      - name: Verify the WorkOS.net dependency version
         run: |
+          min="$(dotnet msbuild src/WorkOS.WorkloadIdentity.GitHubActions/WorkOS.WorkloadIdentity.GitHubActions.csproj -getProperty:WorkOSSdkMinVersion)"
           unzip -p src/WorkOS.WorkloadIdentity.GitHubActions/bin/Release/WorkOS.WorkloadIdentity.GitHubActions.*.nupkg '*.nuspec' \
-            | grep -E '<dependency id="WorkOS\.net" version="\[[0-9][^,"]*, [0-9][^)"]*\)"'
+            | grep -F "<dependency id=\"WorkOS.net\" version=\"${min}\""
 
       - name: NuGet login (trusted publishing)
         id: login
@@ -125,13 +127,15 @@ jobs:
       - name: Build
         run: dotnet pack -c Release src/WorkOS.WorkloadIdentity.Gcp/WorkOS.WorkloadIdentity.Gcp.csproj
 
-      # The capped range comes from an MSBuild target that rewrites one of NuGet's
-      # own items. If a future SDK renames that item, the package would quietly
-      # depend on "WorkOS.net >= x" with no cap, so check before anything is pushed.
-      - name: Verify the WorkOS.net dependency range
+      # The lowest WorkOS.net version comes from an MSBuild target that rewrites one
+      # of NuGet's own items. If a future SDK renames that item, the package would
+      # quietly depend on the WorkOS.net version in this checkout, so check before
+      # anything is pushed.
+      - name: Verify the WorkOS.net dependency version
         run: |
+          min="$(dotnet msbuild src/WorkOS.WorkloadIdentity.Gcp/WorkOS.WorkloadIdentity.Gcp.csproj -getProperty:WorkOSSdkMinVersion)"
           unzip -p src/WorkOS.WorkloadIdentity.Gcp/bin/Release/WorkOS.WorkloadIdentity.Gcp.*.nupkg '*.nuspec' \
-            | grep -E '<dependency id="WorkOS\.net" version="\[[0-9][^,"]*, [0-9][^)"]*\)"'
+            | grep -F "<dependency id=\"WorkOS.net\" version=\"${min}\""
 
       - name: NuGet login (trusted publishing)
         id: login
@@ -164,13 +168,15 @@ jobs:
       - name: Build
         run: dotnet pack -c Release src/WorkOS.WorkloadIdentity.Aws/WorkOS.WorkloadIdentity.Aws.csproj
 
-      # The capped range comes from an MSBuild target that rewrites one of NuGet's
-      # own items. If a future SDK renames that item, the package would quietly
-      # depend on "WorkOS.net >= x" with no cap, so check before anything is pushed.
-      - name: Verify the WorkOS.net dependency range
+      # The lowest WorkOS.net version comes from an MSBuild target that rewrites one
+      # of NuGet's own items. If a future SDK renames that item, the package would
+      # quietly depend on the WorkOS.net version in this checkout, so check before
+      # anything is pushed.
+      - name: Verify the WorkOS.net dependency version
         run: |
+          min="$(dotnet msbuild src/WorkOS.WorkloadIdentity.Aws/WorkOS.WorkloadIdentity.Aws.csproj -getProperty:WorkOSSdkMinVersion)"
           unzip -p src/WorkOS.WorkloadIdentity.Aws/bin/Release/WorkOS.WorkloadIdentity.Aws.*.nupkg '*.nuspec' \
-            | grep -E '<dependency id="WorkOS\.net" version="\[[0-9][^,"]*, [0-9][^)"]*\)"'
+            | grep -F "<dependency id=\"WorkOS.net\" version=\"${min}\""
 
       - name: NuGet login (trusted publishing)
         id: login
