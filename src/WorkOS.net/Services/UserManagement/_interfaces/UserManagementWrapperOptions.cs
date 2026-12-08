@@ -18,7 +18,7 @@ namespace WorkOS
         public string? InvitationToken { get; set; }
 
         /// <summary>The IP address of the user's request. Required when Radar is in Decision mode.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>A unique identifier for the device.</summary>
         public string? DeviceId { get; set; }
@@ -52,7 +52,7 @@ namespace WorkOS
         public string? InvitationToken { get; set; }
 
         /// <summary>The IP address of the user's request. Required when Radar is in Decision mode.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>A unique identifier for the device.</summary>
         public string? DeviceId { get; set; }
@@ -80,7 +80,7 @@ namespace WorkOS
         public string? OrganizationId { get; set; }
 
         /// <summary>The IP address of the user's request.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>A unique identifier for the device.</summary>
         public string? DeviceId { get; set; }
@@ -108,7 +108,7 @@ namespace WorkOS
         public string? InvitationToken { get; set; }
 
         /// <summary>The IP address of the user's request.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>A unique identifier for the device.</summary>
         public string? DeviceId { get; set; }
@@ -136,7 +136,7 @@ namespace WorkOS
         public string PendingAuthenticationToken { get; set; } = default!;
 
         /// <summary>The IP address of the user's request.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>A unique identifier for the device.</summary>
         public string? DeviceId { get; set; }
@@ -160,7 +160,7 @@ namespace WorkOS
 
         public string AuthenticationChallengeId { get; set; } = default!;
 
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         public string? DeviceId { get; set; }
 
@@ -183,7 +183,7 @@ namespace WorkOS
         public string OrganizationId { get; set; } = default!;
 
         /// <summary>The IP address of the user's request.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>A unique identifier for the device.</summary>
         public string? DeviceId { get; set; }
@@ -205,7 +205,7 @@ namespace WorkOS
         public string DeviceCode { get; set; } = default!;
 
         /// <summary>The IP address of the user's request.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>A unique identifier for the device.</summary>
         public string? DeviceId { get; set; }
@@ -231,7 +231,7 @@ namespace WorkOS
         public string PendingAuthenticationToken { get; set; } = default!;
 
         /// <summary>The IP address of the user's request.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>A unique identifier for the device.</summary>
         public string? DeviceId { get; set; }
@@ -262,7 +262,7 @@ namespace WorkOS
         public string PendingAuthenticationToken { get; set; } = default!;
 
         /// <summary>The IP address of the user's request.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>A unique identifier for the device.</summary>
         public string? DeviceId { get; set; }

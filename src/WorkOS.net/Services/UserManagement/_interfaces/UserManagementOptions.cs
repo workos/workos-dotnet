@@ -82,7 +82,7 @@ namespace WorkOS
         public string PhoneNumber { get; set; } = default!;
 
         /// <summary>The IP address of the user's request.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>The user agent string from the user's request.</summary>
         public string? UserAgent { get; set; }
@@ -199,7 +199,7 @@ namespace WorkOS
         public string? ExternalId { get; set; }
 
         /// <summary>The IP address of the user's request. Required when Radar is in Decision mode.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>The user agent string from the user's request.</summary>
         public string? UserAgent { get; set; }
@@ -346,11 +346,24 @@ namespace WorkOS
 
     }
 
-    /// <summary>Request options for <see cref="UserManagementService.UpdateJWTTemplateAsync"/>: Update JWT template</summary>
-    public class UserManagementUpdateJWTTemplateOptions : BaseOptions
+    /// <summary>Request options for <see cref="UserManagementService.UpdateJwtTemplateAsync"/>: Update JWT template</summary>
+    public class UserManagementUpdateJwtTemplateOptions : BaseOptions
     {
         /// <summary>The JWT template content as a Liquid template string.</summary>
         public string Content { get; set; } = default!;
+
+    }
+
+    /// <summary>Request options for <see cref="UserManagementService.ListLogoutUrisAsync"/>: List logout URIs</summary>
+    public class UserManagementListLogoutUrisOptions : ListOptions
+    {
+    }
+
+    /// <summary>Request options for <see cref="UserManagementService.CreateLogoutUrisAsync"/>: Create a logout URI</summary>
+    public class UserManagementCreateLogoutUrisOptions : BaseOptions
+    {
+        /// <summary>The logout URI to create.</summary>
+        public string Uri { get; set; } = default!;
 
     }
 
@@ -364,7 +377,7 @@ namespace WorkOS
         public string? InvitationToken { get; set; }
 
         /// <summary>The IP address of the user's request. Required when Radar is in Decision mode.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>The user agent string from the user's request.</summary>
         public string? UserAgent { get; set; }
@@ -390,6 +403,14 @@ namespace WorkOS
     {
         /// <summary>The redirect URI to create.</summary>
         public string Uri { get; set; } = default!;
+
+    }
+
+    /// <summary>Request options for <see cref="UserManagementService.UpdateRedirectUrisAsync"/>: Update a redirect URI</summary>
+    public class UserManagementUpdateRedirectUrisOptions : BaseOptions
+    {
+        /// <summary>Whether this is the application's default redirect URI. Setting it to `true` replaces the previous default.</summary>
+        public bool? Default { get; set; }
 
     }
 
