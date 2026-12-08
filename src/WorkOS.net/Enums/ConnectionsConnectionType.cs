@@ -21,29 +21,29 @@ namespace WorkOS
         [EnumMember(Value = "AppleOAuth")]
         AppleOAuth,
         [EnumMember(Value = "Auth0SAML")]
-        Auth0SAML,
+        Auth0Saml,
         [EnumMember(Value = "AzureSAML")]
-        AzureSAML,
+        AzureSaml,
         [EnumMember(Value = "BitbucketOAuth")]
         BitbucketOAuth,
         [EnumMember(Value = "CasSAML")]
-        CasSAML,
+        CasSaml,
         [EnumMember(Value = "CloudflareSAML")]
-        CloudflareSAML,
+        CloudflareSaml,
         [EnumMember(Value = "ClassLinkSAML")]
-        ClassLinkSAML,
+        ClassLinkSaml,
         [EnumMember(Value = "CleverOIDC")]
         CleverOidc,
         [EnumMember(Value = "CyberArkSAML")]
-        CyberArkSAML,
+        CyberArkSaml,
         [EnumMember(Value = "DuoSAML")]
-        DuoSAML,
+        DuoSaml,
         [EnumMember(Value = "EntraIdOIDC")]
         EntraIdOidc,
         [EnumMember(Value = "GenericOIDC")]
         GenericOidc,
         [EnumMember(Value = "GenericSAML")]
-        GenericSAML,
+        GenericSaml,
         [EnumMember(Value = "GithubOAuth")]
         GithubOAuth,
         [EnumMember(Value = "GitLabOAuth")]
@@ -53,15 +53,15 @@ namespace WorkOS
         [EnumMember(Value = "GoogleOIDC")]
         GoogleOidc,
         [EnumMember(Value = "GoogleSAML")]
-        GoogleSAML,
+        GoogleSaml,
         [EnumMember(Value = "IntuitOAuth")]
         IntuitOAuth,
         [EnumMember(Value = "JumpCloudSAML")]
-        JumpCloudSAML,
+        JumpCloudSaml,
         [EnumMember(Value = "KeycloakSAML")]
-        KeycloakSAML,
+        KeycloakSaml,
         [EnumMember(Value = "LastPassSAML")]
-        LastPassSAML,
+        LastPassSaml,
         [EnumMember(Value = "LinkedInOAuth")]
         LinkedInOAuth,
         [EnumMember(Value = "LoginGovOidc")]
@@ -71,31 +71,31 @@ namespace WorkOS
         [EnumMember(Value = "MicrosoftOAuth")]
         MicrosoftOAuth,
         [EnumMember(Value = "MiniOrangeSAML")]
-        MiniOrangeSAML,
+        MiniOrangeSaml,
         [EnumMember(Value = "NetIqSAML")]
-        NetIqSAML,
+        NetIqSaml,
         [EnumMember(Value = "OktaOIDC")]
         OktaOidc,
         [EnumMember(Value = "OktaSAML")]
-        OktaSAML,
+        OktaSaml,
         [EnumMember(Value = "OneLoginSAML")]
-        OneLoginSAML,
+        OneLoginSaml,
         [EnumMember(Value = "OracleSAML")]
-        OracleSAML,
+        OracleSaml,
         [EnumMember(Value = "PingFederateSAML")]
-        PingFederateSAML,
+        PingFederateSaml,
         [EnumMember(Value = "PingOneSAML")]
-        PingOneSAML,
+        PingOneSaml,
         [EnumMember(Value = "RipplingSAML")]
-        RipplingSAML,
+        RipplingSaml,
         [EnumMember(Value = "SalesforceSAML")]
-        SalesforceSAML,
+        SalesforceSaml,
         [EnumMember(Value = "ShibbolethGenericSAML")]
-        ShibbolethGenericSAML,
+        ShibbolethGenericSaml,
         [EnumMember(Value = "ShibbolethSAML")]
-        ShibbolethSAML,
+        ShibbolethSaml,
         [EnumMember(Value = "SimpleSamlPhpSAML")]
-        SimpleSAMLPhpSAML,
+        SimpleSamlPhpSaml,
         [EnumMember(Value = "SalesforceOAuth")]
         SalesforceOAuth,
         [EnumMember(Value = "SlackOAuth")]
@@ -105,7 +105,7 @@ namespace WorkOS
         [EnumMember(Value = "VercelOAuth")]
         VercelOAuth,
         [EnumMember(Value = "VMwareSAML")]
-        VMwareSAML,
+        VMwareSaml,
         [EnumMember(Value = "XeroOAuth")]
         XeroOAuth,
     }

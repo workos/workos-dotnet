@@ -26,7 +26,7 @@ namespace WorkOS
         public CreateConnectionOidcOptionsTokenAuthenticationMethod? TokenAuthenticationMethod { get; set; }
 
         /// <summary>A key pair for WorkOS to sign `private_key_jwt` client assertions with. Only accepted when `token_authentication_method` is `private_key_jwt`; when omitted, WorkOS generates one and returns its certificate in `oidc_options.jwt_signing_certs`.</summary>
-        public CreateConnectionKeyPair? JWTSigningKeyPair { get; set; }
+        public CreateConnectionKeyPair? JwtSigningKeyPair { get; set; }
 
         /// <summary>The ID-token signing algorithm.</summary>
         public CreateConnectionOidcOptionsIdTokenSignatureAlgorithm? IdTokenSignatureAlgorithm { get; set; }
