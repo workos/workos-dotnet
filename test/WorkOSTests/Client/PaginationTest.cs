@@ -82,6 +82,49 @@ namespace WorkOSTests
         }
 
         [Fact]
+        public async Task ListAutoPagingAsyncWithoutOptionsSendsTheCursor()
+        {
+            var page1 = @"{
+                ""data"": [
+                    {""object"":""organization"",""id"":""org_1"",""name"":""Org 1"",""domains"":[],""metadata"":{},""created_at"":""2026-01-01T00:00:00Z"",""updated_at"":""2026-01-01T00:00:00Z""}
+                ],
+                ""list_metadata"": {""before"":null,""after"":""cursor_abc""}
+            }";
+            var page2 = @"{
+                ""data"": [
+                    {""object"":""organization"",""id"":""org_2"",""name"":""Org 2"",""domains"":[],""metadata"":{},""created_at"":""2026-01-01T00:00:00Z"",""updated_at"":""2026-01-01T00:00:00Z""}
+                ],
+                ""list_metadata"": {""before"":null,""after"":null}
+            }";
+
+            this.httpMock.MockSequentialResponses(
+                HttpMethod.Get,
+                "/organizations",
+                HttpStatusCode.OK,
+                new[] { page1, page2 });
+
+            var items = new List<Organization>();
+            await foreach (var org in this.service.ListAutoPagingAsync())
+            {
+                items.Add(org);
+            }
+
+            Assert.Equal(2, items.Count);
+            Assert.Equal(2, this.httpMock.CapturedRequests.Count);
+
+            // The first request has no options, so it has no query parameters.
+            Assert.Equal(string.Empty, this.httpMock.CapturedRequests[0].RequestUri!.Query);
+
+            // The second request must ask for the page after the cursor. If it
+            // does not, the API returns the first page again and the loop does
+            // not end.
+            var second = System.Web.HttpUtility.ParseQueryString(this.httpMock.CapturedRequests[1].RequestUri!.Query);
+            Assert.Equal("cursor_abc", second["after"]);
+            Assert.Null(second["before"]);
+            Assert.Null(second["order"]);
+        }
+
+        [Fact]
         public async Task ListAutoPagingAsyncEmptyFirstPage()
         {
             var emptyPage = "{\"data\":[],\"list_metadata\":{\"before\":null,\"after\":null}}";
