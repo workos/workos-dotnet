@@ -26,7 +26,7 @@ namespace WorkOS
         public string Email { get; set; } = default!;
 
         /// <summary>The IP address of the request.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>The user agent of the request.</summary>
         public string? UserAgent { get; set; }

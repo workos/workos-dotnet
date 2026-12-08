@@ -15,7 +15,7 @@ namespace WorkOS
         Unknown,
 
         [EnumMember(Value = "SSO")]
-        SSO,
+        Sso,
         [EnumMember(Value = "Password")]
         Password,
         [EnumMember(Value = "Passkey")]

@@ -20,7 +20,7 @@ namespace WorkOS
         public AuthenticateResponseImpersonator? Impersonator { get; set; }
 
         /// <summary>The IP address from which the session was created.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>The ID of the organization this session is associated with.</summary>
         public string? OrganizationId { get; set; }

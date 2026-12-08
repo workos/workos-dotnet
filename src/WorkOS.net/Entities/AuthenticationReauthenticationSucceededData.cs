@@ -10,7 +10,7 @@ namespace WorkOS
         public string Status { get; internal set; } = "succeeded";
 
         /// <summary>The IP address of the request.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>The user agent of the request.</summary>
         public string? UserAgent { get; set; }

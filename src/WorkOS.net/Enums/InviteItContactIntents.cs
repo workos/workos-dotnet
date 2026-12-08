@@ -15,7 +15,7 @@ namespace WorkOS
         Unknown,
 
         [EnumMember(Value = "sso")]
-        SSO,
+        Sso,
         [EnumMember(Value = "directory_sync")]
         DirectorySync,
         [EnumMember(Value = "log_streams")]

@@ -31,6 +31,6 @@ namespace WorkOS
         [EnumMember(Value = "password")]
         Password,
         [EnumMember(Value = "sso")]
-        SSO,
+        Sso,
     }
 }
