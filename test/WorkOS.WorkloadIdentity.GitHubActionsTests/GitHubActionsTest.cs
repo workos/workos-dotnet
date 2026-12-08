@@ -18,7 +18,7 @@ namespace WorkOS.WorkloadIdentity.GitHubActionsTests
     {
         private const string UrlVariable = "ACTIONS_ID_TOKEN_REQUEST_URL";
         private const string TokenVariable = "ACTIONS_ID_TOKEN_REQUEST_TOKEN";
-        private const string Audience = "https://api.workos.com";
+        private const string Audience = "urn:workos:client:client_123";
 
         private readonly string? originalUrl = Environment.GetEnvironmentVariable(UrlVariable);
         private readonly string? originalToken = Environment.GetEnvironmentVariable(TokenVariable);
@@ -52,7 +52,7 @@ namespace WorkOS.WorkloadIdentity.GitHubActionsTests
             Assert.Equal("/token", request.Path);
 
             // The existing query string is kept and the encoded audience is added to it.
-            Assert.Equal("api-version=2.0&audience=https%3A%2F%2Fapi.workos.com", request.Query);
+            Assert.Equal("api-version=2.0&audience=urn%3Aworkos%3Aclient%3Aclient_123", request.Query);
             Assert.Equal("Bearer gha-request-token", request.Headers["Authorization"]);
             Assert.Equal("application/json", request.Headers["Accept"]);
         }

@@ -16,7 +16,7 @@ namespace WorkOS
         /// Returns the identity token.
         /// </summary>
         /// <param name="cancellationToken">Canceled when the exchange runs out of time.</param>
-        /// <returns>The JWT. An empty value counts as a failure.</returns>
+        /// <returns>The JWT. The SDK trims surrounding whitespace; an empty value counts as a failure.</returns>
         Task<string> GetTokenAsync(CancellationToken cancellationToken);
     }
 }

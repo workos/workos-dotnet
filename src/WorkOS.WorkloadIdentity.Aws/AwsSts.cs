@@ -31,8 +31,8 @@ namespace WorkOS.WorkloadIdentity
         /// The STS client is built once, here, from the AWS SDK's default credential chain.
         /// </summary>
         /// <param name="audience">
-        /// The <c>aud</c> claim to request. It must match the audience of the trust rule;
-        /// the conventional value is <c>https://api.workos.com</c>.
+        /// The <c>aud</c> claim to request: the audience of the client,
+        /// <c>urn:workos:client:&lt;client_id&gt;</c>, which WorkOS sets from the client ID.
         /// </param>
         /// <param name="region">
         /// The AWS region whose STS endpoint to call, for example <c>us-east-1</c>. When

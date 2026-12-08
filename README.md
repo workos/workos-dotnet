@@ -99,7 +99,7 @@ var credentials = new WorkloadIdentityCredentials(
         ClientId = "client_01H...",
         TokenUrl = "<the token endpoint for your environment>",
         EnvironmentId = "environment_01H...", // Optional; see below.
-        IdentityTokenProvider = GitHubActions.Create("https://api.workos.com"),
+        IdentityTokenProvider = GitHubActions.Create("urn:workos:client:client_01H..."),
     });
 
 var client = new WorkOSClient(new WorkOSOptions { Credentials = credentials });
@@ -121,7 +121,8 @@ package selects nothing.
 `TokenUrl` has no built-in default, and it must be an absolute `https` URL. The request
 to it carries the workload's identity token and the response carries the access token,
 so the constructor rejects any other URL, `http://localhost` included, with a
-`WorkloadIdentityException` whose code is `invalid_configuration`.
+`WorkloadIdentityException` whose code is `invalid_configuration`. A URL that carries a
+user name or a password is rejected too.
 
 `EnvironmentId` is optional, and it is set in code only: no environment variable fills
 it. The server binds a workload identity client to exactly one environment and takes
@@ -138,19 +139,20 @@ API key as a client secret, so they need a client built with an API key.
 
 ### Providers
 
-Each provider package has one factory. Its argument is the audience to request, which
-must match the audience of the trust rule.
+Each provider package has one factory. Its argument is the audience to request. That
+is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from
+the client ID.
 
 ```c#
 // GitHub Actions. The workflow or job needs `permissions: id-token: write`.
-IdentityTokenProvider = GitHubActions.Create("https://api.workos.com"),
+IdentityTokenProvider = GitHubActions.Create("urn:workos:client:client_01H..."),
 
 // Google Cloud: Compute Engine, GKE, Cloud Run and anywhere else the metadata server answers.
-IdentityTokenProvider = GcpMetadata.Create("https://api.workos.com"),
+IdentityTokenProvider = GcpMetadata.Create("urn:workos:client:client_01H..."),
 
 // AWS. The IAM principal needs `sts:GetWebIdentityToken`. The region is optional when
 // the AWS SDK can resolve one.
-IdentityTokenProvider = AwsSts.Create("https://api.workos.com", region: "us-east-1"),
+IdentityTokenProvider = AwsSts.Create("urn:workos:client:client_01H...", region: "us-east-1"),
 ```
 
 ### Your own identity token
@@ -171,8 +173,8 @@ IdentityTokenCallback = async cancellationToken => await FetchIdentityTokenAsync
 ```
 
 The server accepts an identity token for one exchange. `TokenFile` and `TokenEnv` return
-whatever the file or variable holds, and the SDK exchanges again about every four
-minutes. If the file or variable still holds the same token then, that exchange fails
+whatever the file or variable holds, without surrounding whitespace, and the SDK
+exchanges again about every four minutes. If the file or variable still holds the same token then, that exchange fails
 with `invalid_grant`. So use these two for a source that something rewrites before each
 exchange, or for a job shorter than four minutes. The platform providers (GitHub
 Actions, GCP, AWS) fetch a new token every time.

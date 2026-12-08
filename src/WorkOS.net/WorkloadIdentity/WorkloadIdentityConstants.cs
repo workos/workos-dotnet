@@ -34,5 +34,11 @@ namespace WorkOS
 
         /// <summary>The time allowed for one whole exchange, including its retries and backoff.</summary>
         internal static readonly TimeSpan ExchangeDeadline = TimeSpan.FromSeconds(30);
+
+        /// <summary>
+        /// The time allowed for one exchange POST, so that an attempt that stalls leaves time
+        /// for a retry inside the deadline. The provider packages use the same limit.
+        /// </summary>
+        internal static readonly TimeSpan ExchangeAttemptTimeout = TimeSpan.FromSeconds(10);
     }
 }

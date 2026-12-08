@@ -22,7 +22,7 @@ namespace WorkOS.WorkloadIdentity.AwsTests
     /// </summary>
     public class AwsStsTest
     {
-        private const string Audience = "https://api.workos.com";
+        private const string Audience = "urn:workos:client:client_123";
 
         [Fact]
         public async Task WIF_AWS_01_CallsGetWebIdentityTokenWithTheAudienceAndRs256OnARegionalEndpoint()

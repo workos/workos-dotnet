@@ -21,12 +21,12 @@ var credentials = new WorkloadIdentityCredentials(new WorkloadIdentityCredential
     ClientId = "client_123",
     TokenUrl = "<the token endpoint for your environment>",
     EnvironmentId = "environment_123", // Optional.
-    IdentityTokenProvider = GitHubActions.Create("https://api.workos.com"),
+    IdentityTokenProvider = GitHubActions.Create("urn:workos:client:client_123"),
 });
 
 var client = new WorkOSClient(new WorkOSOptions { Credentials = credentials });
 ```
 
-The audience passed to `GitHubActions.Create` must match the audience of the trust rule. The provider reads `ACTIONS_ID_TOKEN_REQUEST_URL` and `ACTIONS_ID_TOKEN_REQUEST_TOKEN`, which GitHub sets for the job.
+The audience passed to `GitHubActions.Create` is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. The provider reads `ACTIONS_ID_TOKEN_REQUEST_URL` and `ACTIONS_ID_TOKEN_REQUEST_TOKEN`, which GitHub sets for the job.
 
 See "Workload identity" in the [SDK README](https://github.com/workos/workos-dotnet#workload-identity) for the settings.

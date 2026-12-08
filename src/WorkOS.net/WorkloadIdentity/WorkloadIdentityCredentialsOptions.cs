@@ -25,7 +25,8 @@ namespace WorkOS
         /// It must be an absolute <c>https</c> URL. The request to it carries the workload's
         /// identity token and the response carries the access token, so any other URL,
         /// <c>http://localhost</c> included, is rejected when the credentials are constructed,
-        /// with code <c>invalid_configuration</c>.
+        /// with code <c>invalid_configuration</c>. A URL that carries a user name or a
+        /// password is rejected too.
         /// </para>
         /// </summary>
         public string? TokenUrl { get; set; }

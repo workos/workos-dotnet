@@ -34,8 +34,8 @@ namespace WorkOS.WorkloadIdentity
         /// given audience.
         /// </summary>
         /// <param name="audience">
-        /// The <c>aud</c> claim to request. It must match the audience of the trust rule;
-        /// the conventional value is <c>https://api.workos.com</c>.
+        /// The <c>aud</c> claim to request: the audience of the client,
+        /// <c>urn:workos:client:&lt;client_id&gt;</c>, which WorkOS sets from the client ID.
         /// </param>
         /// <returns>A provider that fetches a token on every call. It neither caches nor retries; the SDK does both.</returns>
         public static IIdentityTokenProvider Create(string audience)

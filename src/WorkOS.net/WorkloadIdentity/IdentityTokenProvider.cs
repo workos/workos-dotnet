@@ -32,7 +32,8 @@ namespace WorkOS
 
         /// <summary>
         /// Reads the identity token from an environment variable. The variable is read again
-        /// on every exchange; an unset or empty variable is a failure.
+        /// on every exchange. Surrounding whitespace is trimmed; an unset or empty variable
+        /// is a failure.
         /// </summary>
         /// <param name="name">The name of the environment variable that holds the JWT.</param>
         /// <returns>A provider that reads the variable on every call.</returns>
@@ -83,7 +84,9 @@ namespace WorkOS
 
             public Task<string> GetTokenAsync(CancellationToken cancellationToken)
             {
-                var token = Environment.GetEnvironmentVariable(this.name);
+                // Trimmed like the token file: a variable set from a file or a command often
+                // ends in a newline, which the token endpoint refuses.
+                var token = Environment.GetEnvironmentVariable(this.name)?.Trim();
                 if (string.IsNullOrEmpty(token))
                 {
                     throw new InvalidOperationException($"The environment variable {this.name} is not set or is empty.");

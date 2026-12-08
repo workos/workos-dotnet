@@ -32,12 +32,23 @@ namespace WorkOS
         private readonly TimeProvider clock;
         private readonly Func<TimeSpan, CancellationToken, Task> sleeper;
 
+        // Canceled by Dispose, which stops an exchange in progress. The token is kept apart
+        // from its source, so it stays readable after the source is disposed.
+        private readonly CancellationTokenSource disposal = new CancellationTokenSource();
+        private readonly CancellationToken disposalToken;
+
         // The cache, guarded by gate. Generation 0 has no token. Nothing here is static:
         // two instances never share a token, even with identical settings.
         private CredentialSnapshot? snapshot;
-        private DateTimeOffset expiresAt;
         private TimeSpan lifetime;
         private long generation;
+
+        // When the cached token was stored, as a timestamp of the clock. A timestamp is
+        // monotonic, so a jump of the wall clock moves no expiry.
+        private long acquiredAt;
+
+        // Set when the API rejected the cached token: it is not fresh, whatever its age.
+        private bool rejected;
 
         // The one exchange in progress, or null. Guarded by gate.
         private Task<CredentialSnapshot>? inflight;
@@ -49,7 +60,8 @@ namespace WorkOS
         /// <param name="options">The settings. They come only from this object; no environment variable is read for them.</param>
         /// <exception cref="WorkloadIdentityException">
         /// A required setting is missing, or <see cref="WorkloadIdentityCredentialsOptions.TokenUrl"/>
-        /// is not an absolute <c>https</c> URL, with code <c>invalid_configuration</c>.
+        /// is not an absolute <c>https</c> URL or carries a user name or a password, with code
+        /// <c>invalid_configuration</c>.
         /// </exception>
         public WorkloadIdentityCredentials(WorkloadIdentityCredentialsOptions options)
             : this(options, handler: null, clock: null, sleeper: null)
@@ -98,6 +110,15 @@ namespace WorkOS
                     $"{nameof(options.TokenUrl)} must be an absolute https URL");
             }
 
+            // The exchange sends no client secret and no Authorization header, so a user name
+            // or a password in the URL has no use. The error does not quote the URL.
+            if (parsedUrl.UserInfo.Length != 0)
+            {
+                throw new WorkloadIdentityException(
+                    WorkloadIdentityException.InvalidConfiguration,
+                    $"{nameof(options.TokenUrl)} must not contain a user name or password");
+            }
+
             this.tokenUrl = parsedUrl;
 
             if (options.IdentityTokenProvider != null && options.IdentityTokenCallback != null)
@@ -124,13 +145,16 @@ namespace WorkOS
 
             this.clock = clock ?? TimeProvider.System;
             this.sleeper = sleeper ?? ((delay, token) => Task.Delay(delay, this.clock, token));
+            this.disposalToken = this.disposal.Token;
 
             // The exchange has its own HTTP client. Redirects can only be switched off on the
             // handler, and the client's own HttpClient may carry the caller's handlers, which
             // must never see the identity token.
             this.httpClient = new HttpClient(handler ?? new HttpClientHandler { AllowAutoRedirect = false }, disposeHandler: true)
             {
-                Timeout = WorkOSClient.DefaultTimeout,
+                // Each attempt has its own time limit on the clock (see ExchangeAsync), and
+                // the whole exchange has the deadline. A third limit here would only hide them.
+                Timeout = Timeout.InfiniteTimeSpan,
             };
         }
 
@@ -141,6 +165,7 @@ namespace WorkOS
         /// <param name="cancellationToken">Stops this caller's wait. The shared exchange keeps running for the others.</param>
         /// <returns>The <c>Authorization</c> header, the environment header when an environment ID is set, and their generation.</returns>
         /// <exception cref="WorkloadIdentityException">The exchange failed. A failure is not cached; the next call tries again.</exception>
+        /// <exception cref="ObjectDisposedException">The credentials were disposed, before the call or while it waited for the exchange.</exception>
         public Task<CredentialSnapshot> ResolveAsync(CancellationToken cancellationToken)
         {
             Task<CredentialSnapshot> call;
@@ -179,13 +204,14 @@ namespace WorkOS
             {
                 if (this.generation == generation)
                 {
-                    this.expiresAt = DateTimeOffset.MinValue;
+                    this.rejected = true;
                 }
             }
         }
 
         /// <summary>
-        /// Releases the HTTP client used for the exchange.
+        /// Stops an exchange in progress and releases the HTTP client used for the exchange.
+        /// A call that waits for that exchange fails with <see cref="ObjectDisposedException"/>.
         /// </summary>
         public void Dispose()
         {
@@ -199,7 +225,18 @@ namespace WorkOS
                 this.disposed = true;
             }
 
-            this.httpClient.Dispose();
+            // Cancel first, outside the gate. An exchange in progress then stops as disposed.
+            // Without the cancel, the exchange sees a failed attempt, and its retry spends one
+            // more single-use identity token before it finds that the HTTP client is gone.
+            try
+            {
+                this.disposal.Cancel();
+            }
+            finally
+            {
+                this.httpClient.Dispose();
+                this.disposal.Dispose();
+            }
         }
 
         private static string Require(string? value, string field)
@@ -258,10 +295,12 @@ namespace WorkOS
                 TaskScheduler.Default);
         }
 
-        // Called with the gate held.
+        // Called with the gate held. The token's age comes from the clock's timestamp, which
+        // is monotonic: a wall clock that is set back or forward changes nothing here.
         private bool IsFresh()
         {
-            return this.expiresAt - this.clock.GetUtcNow() >= RefreshThreshold(this.lifetime);
+            var remaining = this.lifetime - this.clock.GetElapsedTime(this.acquiredAt);
+            return !this.rejected && remaining >= RefreshThreshold(this.lifetime);
         }
 
         // Starts the shared exchange on the thread pool without the starting caller's
@@ -283,10 +322,12 @@ namespace WorkOS
         {
             try
             {
+                // The exchange stops at its deadline, or at once when the credentials are disposed.
                 TokenBody token;
                 using (var deadline = new CancellationTokenSource(WorkloadIdentityConstants.ExchangeDeadline, this.clock))
+                using (var stop = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token, this.disposalToken))
                 {
-                    token = await this.ExchangeAsync(deadline.Token).ConfigureAwait(false);
+                    token = await this.ExchangeAsync(stop.Token).ConfigureAwait(false);
                 }
 
                 var headers = new Dictionary<string, string>
@@ -307,7 +348,8 @@ namespace WorkOS
                 {
                     this.generation++;
                     this.lifetime = token.Lifetime;
-                    this.expiresAt = this.clock.GetUtcNow() + token.Lifetime;
+                    this.acquiredAt = this.clock.GetTimestamp();
+                    this.rejected = false;
                     this.snapshot = new CredentialSnapshot(headers, this.generation, recoverable: true);
                     this.inflight = null;
                     return this.snapshot;
@@ -327,13 +369,18 @@ namespace WorkOS
                     throw;
                 }
 
+                // Disposed while the exchange ran: the waiters get the same error as a call
+                // made after Dispose, whichever step the disposal interrupted.
+                ObjectDisposedException.ThrowIf(this.disposalToken.IsCancellationRequested, this);
+
                 throw new WorkloadIdentityException(WorkloadIdentityException.ExchangeFailed, description: null, innerException: ex);
             }
         }
 
         // One exchange: the provider call and the POST, retried on provider failures, transport
-        // failures, 429 and 5xx with the client's own retry count and backoff.
-        private async Task<TokenBody> ExchangeAsync(CancellationToken deadline)
+        // failures, 429 and 5xx with the client's own retry count and backoff. The stop token
+        // is canceled at the deadline, and when the credentials are disposed.
+        private async Task<TokenBody> ExchangeAsync(CancellationToken stop)
         {
             // What to report if the exchange stops now: the most recent failure.
             var failureCode = WorkloadIdentityException.ProviderFailed;
@@ -350,7 +397,7 @@ namespace WorkOS
                     if (attempt > 0)
                     {
                         var delay = WorkOSClient.ComputeRetryDelay(attempt, retryResponse);
-                        await this.sleeper(delay, deadline).ConfigureAwait(false);
+                        await this.sleeper(delay, stop).ConfigureAwait(false);
                     }
 
                     retryResponse?.Dispose();
@@ -361,23 +408,26 @@ namespace WorkOS
                     failureDescription = null;
                     failureCause = null;
 
-                    string assertion;
+                    string? provided;
                     try
                     {
                         // The provider is the caller's code. Run it off this thread and stop
                         // waiting at the deadline, so a provider that ignores its token, or
                         // blocks, cannot keep the exchange (and every waiter) from ending.
-                        var providerCall = Task.Run(() => this.provider.GetTokenAsync(deadline), deadline);
+                        var providerCall = Task.Run(() => this.provider.GetTokenAsync(stop), stop);
                         Observe(providerCall);
-                        assertion = await providerCall.WaitAsync(deadline).ConfigureAwait(false);
+                        provided = await providerCall.WaitAsync(stop).ConfigureAwait(false);
                     }
-                    catch (Exception ex) when (!(ex is OperationCanceledException) || !deadline.IsCancellationRequested)
+                    catch (Exception ex) when (!(ex is OperationCanceledException) || !stop.IsCancellationRequested)
                     {
                         failureCause = ex;
                         continue;
                     }
 
-                    if (string.IsNullOrWhiteSpace(assertion))
+                    // Trimmed once, here. The form carries the trimmed token, and the redaction
+                    // of an error looks for the string that the form carried.
+                    var assertion = provided?.Trim() ?? string.Empty;
+                    if (assertion.Length == 0)
                     {
                         failureDescription = "The identity token provider returned an empty token.";
                         continue;
@@ -388,17 +438,23 @@ namespace WorkOS
                     HttpResponseMessage response;
                     try
                     {
+                        // One attempt gets at most its own limit, so an attempt that stalls
+                        // leaves time for a retry inside the deadline.
+                        using var attemptLimit = new CancellationTokenSource(WorkloadIdentityConstants.ExchangeAttemptTimeout, this.clock);
+                        using var attemptStop = CancellationTokenSource.CreateLinkedTokenSource(stop, attemptLimit.Token);
                         using var request = this.BuildExchangeRequest(assertion);
-                        response = await this.httpClient.SendAsync(request, deadline).ConfigureAwait(false);
+                        response = await this.httpClient.SendAsync(request, attemptStop.Token).ConfigureAwait(false);
                     }
                     catch (HttpRequestException ex)
                     {
                         failureCause = ex;
                         continue;
                     }
-                    catch (OperationCanceledException ex) when (!deadline.IsCancellationRequested)
+                    catch (OperationCanceledException ex) when (!stop.IsCancellationRequested)
                     {
-                        // The HTTP client's own timeout, not the deadline: a transport failure.
+                        // The attempt's own limit, not the deadline: a transport failure.
+                        var seconds = (int)WorkloadIdentityConstants.ExchangeAttemptTimeout.TotalSeconds;
+                        failureDescription = $"The token endpoint did not answer within {seconds} seconds.";
                         failureCause = ex;
                         continue;
                     }
@@ -406,7 +462,7 @@ namespace WorkOS
                     // The status is checked before the body: a 429 or 5xx is retried even
                     // when its body carries an OAuth error.
                     var status = (int)response.StatusCode;
-                    var body = TokenBody.Parse(await response.Content.ReadAsStringAsync(deadline).ConfigureAwait(false), assertion);
+                    var body = TokenBody.Parse(await response.Content.ReadAsStringAsync(stop).ConfigureAwait(false), assertion);
 
                     if (status == 429 || status >= 500)
                     {
@@ -455,8 +511,9 @@ namespace WorkOS
                     return body;
                 }
             }
-            catch (OperationCanceledException ex) when (deadline.IsCancellationRequested)
+            catch (OperationCanceledException ex) when (stop.IsCancellationRequested && !this.disposalToken.IsCancellationRequested)
             {
+                // The deadline. A disposal is not caught here: the caller reports it.
                 var seconds = (int)WorkloadIdentityConstants.ExchangeDeadline.TotalSeconds;
                 throw new WorkloadIdentityException(
                     failureCode,

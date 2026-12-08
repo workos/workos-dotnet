@@ -16,7 +16,7 @@ namespace WorkOS.WorkloadIdentity.GcpTests
     /// </summary>
     public class GcpMetadataTest
     {
-        private const string Audience = "https://api.workos.com";
+        private const string Audience = "urn:workos:client:client_123";
 
         [Fact]
         public async Task WIF_GCP_01_GetsTheIdentityUrlWithTheAudienceAndTheMetadataHeaderAndReturnsTheBody()
@@ -29,7 +29,7 @@ namespace WorkOS.WorkloadIdentity.GcpTests
             var request = Assert.Single(server.Requests);
             Assert.Equal("GET", request.Method);
             Assert.Equal("/computeMetadata/v1/instance/service-accounts/default/identity", request.Path);
-            Assert.Equal("audience=https%3A%2F%2Fapi.workos.com&format=full", request.Query);
+            Assert.Equal("audience=urn%3Aworkos%3Aclient%3Aclient_123&format=full", request.Query);
             Assert.Equal("Google", request.Headers["Metadata-Flavor"]);
         }
 
