@@ -21,35 +21,30 @@ namespace WorkOS
         private const int SealVersion = 2;
         private const string VersionDelimiter = "~";
 
-        // The signature algorithms that the SDK accepts when ValidAlgorithms is
-        // not set. The token header and the JWKS cannot add to this list.
-        private static readonly IList<string> DefaultAlgorithms = Array.AsReadOnly(new[]
-        {
-            SecurityAlgorithms.RsaSha256,
-            SecurityAlgorithms.EcdsaSha256,
-        });
-
-        // The RSA algorithms. Each one verifies only with an RSA key.
-        private static readonly HashSet<string> RsaAlgorithms = new HashSet<string>(StringComparer.Ordinal)
-        {
-            SecurityAlgorithms.RsaSha256,
-            SecurityAlgorithms.RsaSha384,
-            SecurityAlgorithms.RsaSha512,
-            SecurityAlgorithms.RsaSsaPssSha256,
-            SecurityAlgorithms.RsaSsaPssSha384,
-            SecurityAlgorithms.RsaSsaPssSha512,
-        };
-
-        // The ECDSA algorithms. Each one verifies only with an EC key on its
-        // curve. Its signature is `r || s` and has a fixed size in bytes
-        // (RFC 7518 section 3.4).
-        private static readonly Dictionary<string, (string Curve, int SignatureSize)> EcdsaAlgorithms =
-            new Dictionary<string, (string Curve, int SignatureSize)>(StringComparer.Ordinal)
+        // The size of the hash and the size of the signature, in bytes, that
+        // RFC 7518 section 3.4 fixes for each curve. The JWT library does
+        // not bind the hash of an algorithm to the curve of the key. It
+        // reads the curve name `P-512` as P-521. Some runtimes do not bind
+        // the key to its `crv` member. This table closes those gaps only.
+        // It names no algorithm, and the SDK has no list of the algorithms
+        // that it permits.
+        private static readonly Dictionary<string, (int HashSize, int SignatureSize)> CurveSizes =
+            new Dictionary<string, (int HashSize, int SignatureSize)>(StringComparer.Ordinal)
             {
-                [SecurityAlgorithms.EcdsaSha256] = (JsonWebKeyECTypes.P256, 64),
-                [SecurityAlgorithms.EcdsaSha384] = (JsonWebKeyECTypes.P384, 96),
-                [SecurityAlgorithms.EcdsaSha512] = (JsonWebKeyECTypes.P521, 132),
+                [JsonWebKeyECTypes.P256] = (32, 64),
+                [JsonWebKeyECTypes.P384] = (48, 96),
+                [JsonWebKeyECTypes.P521] = (64, 132),
+                [JsonWebKeyECTypes.P512] = (64, 132),
             };
+
+        // A symmetric key type with no key material. It cannot verify a
+        // token. The SDK uses it only to ask the JWT library if an algorithm
+        // is a symmetric algorithm, for example a MAC.
+        private static readonly JsonWebKey SymmetricKeyType = new JsonWebKey
+        {
+            Kty = JsonWebAlgorithmsKeyTypes.Octet,
+            CryptoProviderFactory = new CryptoProviderFactory(),
+        };
 
         // The minimum time between two JWKS reads after the SDK holds keys.
         private static readonly TimeSpan JwksRefreshCooldown = TimeSpan.FromSeconds(30);
@@ -78,15 +73,6 @@ namespace WorkOS
         /// value to enable audience validation.
         /// </summary>
         public string? ValidAudience { get; set; }
-
-        /// <summary>
-        /// Optional override for the JWT signing algorithms accepted during
-        /// access-token validation. Defaults to <c>RS256</c> and <c>ES256</c>.
-        /// An RSA algorithm verifies only with an RSA key. An ECDSA algorithm
-        /// verifies only with an EC key on the curve of that algorithm. The
-        /// SDK rejects all other algorithms, for example the HMAC algorithms.
-        /// </summary>
-        public IList<string>? ValidAlgorithms { get; set; }
 
         /// <summary>Get the JWKS URL for the current client.</summary>
         /// <param name="clientId">Optional client ID override.</param>
@@ -286,26 +272,49 @@ namespace WorkOS
             return pbkdf2.GetBytes(32); // 256-bit key for AES-256
         }
 
-        // Binds an algorithm to the keys that it can use. The `kty` of the key
-        // (and the `crv` for ECDSA) must be the one that the algorithm
-        // requires. If the key has an `alg` member, it must be the algorithm
-        // of the token. If the key has a `use` member, it must be `sig`. The
-        // SDK does these checks itself because the JWT library does not do
-        // all of them.
+        // The key decides the algorithm. The JWT library tells the SDK if it
+        // supports the algorithm for the type of the key. The SDK has no
+        // list of algorithm names for that decision. The SDK does four
+        // checks itself because the JWT library does not do them. If the key
+        // has a `use` member, it must be `sig`. If the key has an `alg`
+        // member, it must be the algorithm of the token. For an EC key on a
+        // curve of RFC 7518, the hash of the algorithm must have the size
+        // that the curve fixes. For such a key, the algorithm must also be
+        // the name that the JWT library writes to a token header. The JWT
+        // library has a table of the names that it replaces in a header. The
+        // SDK reads that table and names no algorithm.
         private static bool IsKeyForAlgorithm(JsonWebKey key, string algorithm)
         {
             if ((key.Use != null && key.Use != JsonWebKeyUseNames.Sig)
-                || (key.Alg != null && key.Alg != algorithm))
+                || (key.Alg != null && key.Alg != algorithm)
+                || !key.IsSupportedAlgorithm(algorithm))
             {
                 return false;
             }
 
-            if (EcdsaAlgorithms.TryGetValue(algorithm, out var ecdsa))
-            {
-                return key.Kty == JsonWebAlgorithmsKeyTypes.EllipticCurve && key.Crv == ecdsa.Curve;
-            }
+            return !TryGetCurve(key, out var curve)
+                || (GetHashSize(key, algorithm) == curve.HashSize
+                    && !JwtSecurityTokenHandler.DefaultOutboundAlgorithmMap.ContainsKey(algorithm));
+        }
 
-            return RsaAlgorithms.Contains(algorithm) && key.Kty == JsonWebAlgorithmsKeyTypes.RSA;
+        // Gets the row of the curve table for an EC key on a curve of RFC
+        // 7518.
+        private static bool TryGetCurve(JsonWebKey key, out (int HashSize, int SignatureSize) curve)
+        {
+            curve = default;
+            return key.Kty == JsonWebAlgorithmsKeyTypes.EllipticCurve
+                && key.Crv != null
+                && CurveSizes.TryGetValue(key.Crv, out curve);
+        }
+
+        // Gets the size in bytes of the hash of an algorithm that the JWT
+        // library supports for the key. The JWT library gives the hash. The
+        // SDK has no table of algorithm names for it.
+        private static int GetHashSize(JsonWebKey key, string algorithm)
+        {
+            using var provider = new HashNameProvider(key, algorithm);
+            using var hash = IncrementalHash.CreateHash(provider.HashName);
+            return hash.HashLengthInBytes;
         }
 
         private static List<JsonWebKey> FindKeys(OpenIdConnectConfiguration config, string keyId)
@@ -314,7 +323,7 @@ namespace WorkOS
         }
 
         // Gets the key that a token names. The key must have the key ID of
-        // the token, and the algorithm of the token must be able to use it.
+        // the token, and the key must permit the algorithm of the token.
         private async Task<JsonWebKey> GetKeyAsync(string keyId, string algorithm, CancellationToken cancellationToken)
         {
             this.jwksCache ??= this.CreateJwksCache();
@@ -342,26 +351,19 @@ namespace WorkOS
                 throw new SecurityTokenValidationException("The token has a critical header.");
             }
 
-            // Issuer and audience validation are opt-in via ValidIssuer /
-            // ValidAudience. The canonical WorkOS `iss` and `aud` claim
-            // values are not documented across SDKs (workos-node validates
-            // only sig+alg+exp; Ruby/Python skip `aud`), so hard-coding a
-            // default would risk rejecting every legitimate token on
-            // upgrade. Signature + algorithm + lifetime are enforced
-            // unconditionally; callers can layer on iss/aud once the
-            // canonical strings for their deployment are confirmed.
-            var effectiveAlgorithms = this.ValidAlgorithms is { Count: > 0 }
-                ? this.ValidAlgorithms
-                : DefaultAlgorithms;
-
-            // The token header selects one algorithm from the allow-list and
-            // one key from the JWKS by its key ID. It cannot supply an
-            // algorithm or a key.
+            // The token header names one algorithm and one key of the JWKS.
+            // It cannot supply a key. The SDK has no list of algorithm
+            // names. The key that the JWKS publishes decides the algorithm.
+            // The SDK rejects two types of token before it reads the JWKS.
+            // The first type has no signature. The second type has a
+            // symmetric algorithm, for example a MAC. No key that the SDK
+            // uses can verify a token of these types.
             if (!jwt.Header.TryGetValue(JwtHeaderParameterNames.Alg, out var alg)
                 || alg is not string algorithm
-                || !effectiveAlgorithms.Contains(algorithm, StringComparer.Ordinal))
+                || string.IsNullOrEmpty(jwt.RawSignature)
+                || SymmetricKeyType.IsSupportedAlgorithm(algorithm))
             {
-                throw new SecurityTokenInvalidAlgorithmException("The token algorithm is not in the allow-list.");
+                throw new SecurityTokenInvalidAlgorithmException("The token has no algorithm or no signature, or its algorithm is a symmetric algorithm.");
             }
 
             if (!jwt.Header.TryGetValue(JwtHeaderParameterNames.Kid, out var kid)
@@ -373,12 +375,27 @@ namespace WorkOS
 
             var key = await this.GetKeyAsync(keyId, algorithm, cancellationToken);
 
-            if (EcdsaAlgorithms.TryGetValue(algorithm, out var ecdsa)
-                && Base64UrlEncoder.DecodeBytes(jwt.RawSignature).Length != ecdsa.SignatureSize)
+            // The signature of an ECDSA token is `r || s` with the size that
+            // the curve of the key fixes. The SDK checks that size, because
+            // the JWT library does not do it on each runtime. Some runtimes,
+            // for example the runtime on macOS, take the curve from the size
+            // of the point, and not from the `crv` member. Such a runtime
+            // verifies a signature of a different curve for an entry whose
+            // `crv` member is incorrect.
+            if (TryGetCurve(key, out var curve)
+                && Base64UrlEncoder.DecodeBytes(jwt.RawSignature).Length != curve.SignatureSize)
             {
                 throw new SecurityTokenInvalidSignatureException("The ECDSA signature does not have the correct size.");
             }
 
+            // Issuer and audience validation are opt-in via ValidIssuer /
+            // ValidAudience. The canonical WorkOS `iss` and `aud` claim
+            // values are not documented across SDKs (workos-node validates
+            // only sig+alg+exp; Ruby/Python skip `aud`), so hard-coding a
+            // default would risk rejecting every legitimate token on
+            // upgrade. Signature + algorithm + lifetime are enforced
+            // unconditionally; callers can layer on iss/aud once the
+            // canonical strings for their deployment are confirmed.
             var validationParameters = new TokenValidationParameters
             {
                 ValidateIssuer = !string.IsNullOrEmpty(this.ValidIssuer),
@@ -386,7 +403,6 @@ namespace WorkOS
                 ValidateAudience = !string.IsNullOrEmpty(this.ValidAudience),
                 ValidAudience = this.ValidAudience,
                 ValidateLifetime = true,
-                ValidAlgorithms = effectiveAlgorithms,
 
                 // The handler verifies with the selected key only.
                 IssuerSigningKey = key,
@@ -420,6 +436,19 @@ namespace WorkOS
                 && authTime is int or long or double or decimal
                 && (subProfile == null || subProfile is "user")
                 && !payload.ContainsKey("sub_type");
+        }
+
+        // Gives the hash that the JWT library uses for an algorithm. The
+        // library gives the hash only to a class that derives from its
+        // signature provider.
+        private sealed class HashNameProvider : AsymmetricSignatureProvider
+        {
+            public HashNameProvider(SecurityKey key, string algorithm)
+                : base(key, algorithm)
+            {
+            }
+
+            public HashAlgorithmName HashName => this.GetHashAlgorithmName(this.Algorithm);
         }
     }
 }
