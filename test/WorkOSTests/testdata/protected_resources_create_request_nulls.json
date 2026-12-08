@@ -1,0 +1,5 @@
+{
+  "name": "Acme MCP Server",
+  "kind": "mcp",
+  "permissions": null
+}
