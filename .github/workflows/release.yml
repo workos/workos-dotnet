@@ -28,6 +28,12 @@ defaults:
 # workflow, so the jobs cannot order themselves with `needs`. That is safe as
 # long as a provider's WorkOSSdkMinVersion names an SDK version that is already
 # on NuGet when the provider is released.
+#
+# Each job runs in a GitHub environment that has the name of its package.
+# nuget.org has one trusted publishing policy for each environment, and each
+# policy permits one package ID only. The token that nuget.org receives does not
+# name the job or the package, so the environment is the only value that
+# identifies the job. A new provider needs a new environment and a new policy.
 jobs:
   publish:
     name: Publish to NuGet
@@ -35,6 +41,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.package == 'WorkOS.net')
       || (github.event_name == 'release' && !startsWith(github.event.release.tag_name, 'WorkOS.WorkloadIdentity.'))
     runs-on: ubuntu-latest
+    environment: WorkOS.net
     permissions:
       id-token: write
       contents: read
@@ -65,6 +72,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.package == 'WorkOS.WorkloadIdentity.GitHubActions')
       || (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'WorkOS.WorkloadIdentity.GitHubActions-v'))
     runs-on: ubuntu-latest
+    environment: WorkOS.WorkloadIdentity.GitHubActions
     permissions:
       id-token: write
       contents: read
@@ -103,6 +111,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.package == 'WorkOS.WorkloadIdentity.Gcp')
       || (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'WorkOS.WorkloadIdentity.Gcp-v'))
     runs-on: ubuntu-latest
+    environment: WorkOS.WorkloadIdentity.Gcp
     permissions:
       id-token: write
       contents: read
@@ -141,6 +150,7 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.package == 'WorkOS.WorkloadIdentity.Aws')
       || (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'WorkOS.WorkloadIdentity.Aws-v'))
     runs-on: ubuntu-latest
+    environment: WorkOS.WorkloadIdentity.Aws
     permissions:
       id-token: write
       contents: read
