@@ -20,6 +20,12 @@ namespace WorkOS
         /// <summary>Human-readable description of the agent blueprint.</summary>
         public string? Description { get; set; }
 
+        /// <summary>How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. Absent from events emitted before this field was added.</summary>
+        public AgentBlueprintCreatedDataPermissionsEnforcement? PermissionsEnforcement { get; set; }
+
+        /// <summary>Authorization methods that may mint grants or sessions for this blueprint: `api_key`, `mcp`, `ema`, and/or `agent_registration`. Absent from events emitted before this field was added.</summary>
+        public List<AgentBlueprintAllowedAuthMethods>? AllowedAuthMethods { get; set; }
+
         /// <summary>Deprecated: use `scoped_permissions`. Slugs of every permission in the ceiling, across all instance types.</summary>
         [System.Obsolete("Deprecated. use `scoped_permissions`.")]
         public List<string> Permissions { get; set; } = default!;

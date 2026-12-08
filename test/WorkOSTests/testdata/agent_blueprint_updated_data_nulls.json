@@ -3,6 +3,8 @@
   "id": "agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY",
   "name": "Prospecting Agent",
   "description": null,
+  "permissions_enforcement": null,
+  "allowed_auth_methods": null,
   "permissions": [
     "crm:read",
     "email:send"

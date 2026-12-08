@@ -29,7 +29,7 @@ namespace WorkOS
         [EnumMember(Value = "directoryUsers")]
         DirectoryUsers,
         [EnumMember(Value = "scimLogs")]
-        SCIMLogs,
+        ScimLogs,
         [EnumMember(Value = "radarDetections")]
         RadarDetections,
         [EnumMember(Value = "teamActivityLogEvents")]
