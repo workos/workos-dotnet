@@ -26,7 +26,8 @@ namespace WorkOS
         /// The token endpoint that exchanges the identity token for an access token.
         /// Defaults to <c>https://signin.workos.com/oauth2/token</c>, which serves every
         /// environment. It is set here only: no environment variable is read for it.
-        /// An empty string counts as not set.
+        /// An empty string counts as not set. A value of only whitespace is a value that
+        /// you set, and it is rejected.
         /// <para>
         /// It must be an absolute <c>https</c> URL. The request to it carries the workload's
         /// identity token and the response carries the access token, so any other URL,

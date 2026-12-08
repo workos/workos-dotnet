@@ -118,7 +118,8 @@ code. No environment variable switches workload identity on, and installing a pr
 package selects nothing.
 
 `TokenUrl` defaults to `https://signin.workos.com/oauth2/token`, which serves every
-environment. An empty string counts as not set. A `TokenUrl` that you set must be an
+environment. An empty string counts as not set. A value of only whitespace is a value
+that you set, and the constructor rejects it. A `TokenUrl` that you set must be an
 absolute `https` URL. The request to it carries the workload's identity token and the
 response carries the access token, so the constructor rejects any other URL,
 `http://localhost` included, with a `WorkloadIdentityException` whose code is

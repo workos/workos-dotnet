@@ -499,9 +499,28 @@ namespace WorkOSTests
         }
 
         [Theory]
+        [InlineData(" ")]
+        [InlineData("  ")]
+        [InlineData("\t")]
+        [InlineData(" \n")]
+        public void ATokenUrlOfOnlyWhitespaceIsAConfigurationErrorAndNotTheDefault(string tokenUrl)
+        {
+            // Only null and an empty string count as not set. A value of only whitespace is
+            // a value that the caller set, such as a template that gave no URL.
+            var provider = new CountingProvider("assertion-1");
+            var options = Wif.Options(provider);
+            options.TokenUrl = tokenUrl;
+
+            var error = Assert.Throws<WorkloadIdentityException>(() => new WorkloadIdentityCredentials(options));
+
+            Assert.Equal("invalid_configuration", error.Code);
+            Assert.Equal("TokenUrl must be an absolute https URL", error.Description);
+            Assert.Equal(0, provider.Count);
+        }
+
+        [Theory]
         [InlineData(null)]
         [InlineData("")]
-        [InlineData("  ")]
         public async Task ATokenUrlThatIsNotSetIsTheDefaultTokenUrl(string? tokenUrl)
         {
             var options = Wif.Options(new CountingProvider("assertion-1"));

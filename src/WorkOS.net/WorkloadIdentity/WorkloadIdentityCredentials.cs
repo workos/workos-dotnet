@@ -102,8 +102,12 @@ namespace WorkOS
             // The SDK derives the same string, so the caller does not write it a second time.
             this.tokenContext = new IdentityTokenContext(WorkloadIdentityConstants.AudiencePrefix + this.clientId);
 
-            // A token URL that is not set, or is an empty string, is the default one.
-            var url = FirstSet(options.TokenUrl) ?? WorkloadIdentityConstants.DefaultTokenUrl;
+            // A token URL that is not set, or is an empty string, is the default one. A value
+            // of only whitespace is a value that the caller set: the default does not replace
+            // it, and the check below rejects it.
+            var url = string.IsNullOrEmpty(options.TokenUrl)
+                ? WorkloadIdentityConstants.DefaultTokenUrl
+                : options.TokenUrl;
             this.environmentId = FirstSet(options.EnvironmentId);
             this.resource = FirstSet(options.Resource) ?? WorkloadIdentityConstants.DefaultResource;
             this.scope = FirstSet(options.Scope);
