@@ -23,7 +23,7 @@ namespace WorkOS
         [EnumMember(Value = "oauth")]
         OAuth,
         [EnumMember(Value = "sso")]
-        SSO,
+        Sso,
         [EnumMember(Value = "authenticator")]
         Authenticator,
         [EnumMember(Value = "sms_otp")]

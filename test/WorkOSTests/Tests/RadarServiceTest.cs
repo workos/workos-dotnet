@@ -32,7 +32,7 @@ namespace WorkOSTests
             var fixture = System.IO.File.ReadAllText("testdata/radar_standalone_response.json");
             this.httpMock.MockResponse(HttpMethod.Post, "/radar/attempts", HttpStatusCode.OK, fixture);
             var options = new RadarCreateAttemptOptions();
-            options.IpAddress = "test_ip_address";
+            options.IPAddress = "test_ip_address";
             options.UserAgent = "test_user_agent";
             var result = await this.service.CreateAttemptAsync(options);
             Assert.NotNull(result);
@@ -60,7 +60,7 @@ namespace WorkOSTests
             Assert.NotNull(result);
             Assert.Equal("detection_01HZBC6N1EB1ZY7KG32X", result.Id);
             Assert.Equal("radar_att_01HZBC6N1EB1ZY7KG32X", result.AttemptId);
-            Assert.Equal("203.0.113.42", result.IpAddress);
+            Assert.Equal("203.0.113.42", result.IPAddress);
             this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/radar/detections/test_id");
         }
 

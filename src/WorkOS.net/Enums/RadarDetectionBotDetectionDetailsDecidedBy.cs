@@ -15,9 +15,9 @@ namespace WorkOS
         Unknown,
 
         [EnumMember(Value = "risky_ip")]
-        RiskyIp,
+        RiskyIP,
         [EnumMember(Value = "anomalous_ip")]
-        AnomalousIp,
+        AnomalousIP,
         [EnumMember(Value = "excessive_domain_sign_ups")]
         ExcessiveDomainSignUps,
         [EnumMember(Value = "suspicious_browser_signals")]
@@ -29,6 +29,6 @@ namespace WorkOS
         [EnumMember(Value = "automated_client")]
         AutomatedClient,
         [EnumMember(Value = "workos_risk_model")]
-        WorkosRiskModel,
+        WorkOSRiskModel,
     }
 }

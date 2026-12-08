@@ -27,7 +27,7 @@ namespace WorkOS
         [EnumMember(Value = "Social")]
         Social,
         [EnumMember(Value = "SSO")]
-        SSO,
+        Sso,
         [EnumMember(Value = "Other")]
         Other,
     }
