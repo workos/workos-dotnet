@@ -37,6 +37,35 @@ namespace WorkOS
         /// <param name="client">The HTTP client used to make API requests.</param>
         public VaultService(WorkOSClient client) : base(client) { }
 
+        /// <summary>List keys</summary>
+        /// <remarks>
+        /// List the encryption keys in the environment with cursor-based pagination.
+        /// </remarks>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>A page of <see cref="VaultKeySummary"/> results.</returns>
+        public virtual async Task<WorkOSList<VaultKeySummary>> ListKeysAsync(VaultListKeysOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.GetAsync<WorkOSList<VaultKeySummary>>("/vault/v1/keys", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="ListKeysAsync"/>.</summary>
+        public virtual Task<WorkOSList<VaultKeySummary>> ListKeys(VaultListKeysOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.ListKeysAsync(options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Auto-paging variant of <see cref="ListKeysAsync"/>. Yields individual items across all pages.</summary>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>An async sequence of <see cref="VaultKeySummary"/> items.</returns>
+        public virtual IAsyncEnumerable<VaultKeySummary> ListKeysAutoPagingAsync(VaultListKeysOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.ListAutoPagingAsync<VaultKeySummary>("/vault/v1/keys", options, requestOptions, cancellationToken);
+        }
+
         /// <summary>Create a data key</summary>
         /// <remarks>
         /// Generate an isolated encryption key for local encryption operations.
@@ -75,6 +104,25 @@ namespace WorkOS
             return this.CreateDecryptAsync(options, requestOptions, cancellationToken);
         }
 
+        /// <summary>Get keys by context</summary>
+        /// <remarks>
+        /// Look up the keys for a key context. Each key-value pair in `key_context` is looked up on its own and returns the key Vault uses for that pair. The response maps the ID of each key found to its metadata, in the same shape as getting a single key. Pairs with no key are left out, so the response is an empty object when none of them has a key. This request only reads keys; it never creates one.
+        /// </remarks>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="VaultKeyMetadataResponse"/> result.</returns>
+        public virtual async Task<VaultKeyMetadataResponse> UpdateMetadataAsync(VaultUpdateMetadataOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.PutAsync<VaultKeyMetadataResponse>("/vault/v1/keys/metadata", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="UpdateMetadataAsync"/>.</summary>
+        public virtual Task<VaultKeyMetadataResponse> UpdateMetadata(VaultUpdateMetadataOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.UpdateMetadataAsync(options, requestOptions, cancellationToken);
+        }
+
         /// <summary>Re-encrypt a data key</summary>
         /// <remarks>
         /// Decrypt an existing data key and re-encrypt it under a new key context.
@@ -92,6 +140,63 @@ namespace WorkOS
         public virtual Task<CreateDataKeyResponse> CreateRekey(VaultCreateRekeyOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
         {
             return this.CreateRekeyAsync(options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Get a key</summary>
+        /// <remarks>
+        /// Fetch the metadata of an encryption key.
+        /// </remarks>
+        /// <param name="id">Unique identifier of the key.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="VaultKey"/> result.</returns>
+        public virtual async Task<VaultKey> GetKeyAsync(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.GetAsync<VaultKey>($"/vault/v1/keys/{Uri.EscapeDataString(id)}", null, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="GetKeyAsync"/>.</summary>
+        public virtual Task<VaultKey> GetKey(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.GetKeyAsync(id, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Update a key's rotation period</summary>
+        /// <remarks>
+        /// Set how often a key is automatically rotated. Automatic rotation is enabled if it isn't already.
+        /// </remarks>
+        /// <param name="id">Unique identifier of the key.</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="AuditLogEventCreateResponse"/> result.</returns>
+        public virtual async Task<AuditLogEventCreateResponse> UpdateKeyAsync(string id, VaultUpdateKeyOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.PutAsync<AuditLogEventCreateResponse>($"/vault/v1/keys/{Uri.EscapeDataString(id)}", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="UpdateKeyAsync"/>.</summary>
+        public virtual Task<AuditLogEventCreateResponse> UpdateKey(string id, VaultUpdateKeyOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.UpdateKeyAsync(id, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Delete a key</summary>
+        /// <remarks>
+        /// Schedule a key managed by WorkOS Vault for deletion. The key stops working as soon as the deletion is scheduled, so it can no longer create or decrypt data keys. Its key material is destroyed after a waiting period of at least 7 days, on the `scheduled_deletion` date in the response. The key counts toward the environment's unique key limit until it is destroyed. Deleting a key that is already scheduled for deletion returns its existing deletion date. A scheduled deletion can't be canceled through the API.
+        /// </remarks>
+        /// <param name="id">Unique identifier of the key.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        public virtual async Task DeleteKeyAsync(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            await this.DeleteAsync($"/vault/v1/keys/{Uri.EscapeDataString(id)}", null, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="DeleteKeyAsync"/>.</summary>
+        public virtual Task DeleteKey(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.DeleteKeyAsync(id, requestOptions, cancellationToken);
         }
 
         /// <summary>List objects</summary>

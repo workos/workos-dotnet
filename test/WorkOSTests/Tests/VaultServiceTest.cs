@@ -27,6 +27,26 @@ namespace WorkOSTests
         }
 
         [Fact]
+        public async Task TestListKeysAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/list_vault_key_summary.json");
+            this.httpMock.MockResponse(HttpMethod.Get, "/vault/v1/keys", HttpStatusCode.OK, fixture);
+            var result = await this.service.ListKeysAsync(new VaultListKeysOptions());
+            Assert.NotNull(result);
+            Assert.NotEmpty(result.Data);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/vault/v1/keys");
+        }
+
+        [Fact]
+        public async Task TestListKeysAsyncEmpty()
+        {
+            this.httpMock.MockResponse(HttpMethod.Get, "/vault/v1/keys", HttpStatusCode.OK, "{\"data\":[],\"list_metadata\":{\"before\":null,\"after\":null}}");
+            var result = await this.service.ListKeysAsync(new VaultListKeysOptions());
+            Assert.NotNull(result);
+            Assert.Empty(result.Data);
+        }
+
+        [Fact]
         public async Task TestCreateDataKeyAsync()
         {
             var fixture = System.IO.File.ReadAllText("testdata/create_data_key_response.json");
@@ -55,6 +75,16 @@ namespace WorkOSTests
         }
 
         [Fact]
+        public async Task TestUpdateMetadataAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/vault_key_metadata_response.json");
+            this.httpMock.MockResponse(HttpMethod.Put, "/vault/v1/keys/metadata", HttpStatusCode.OK, fixture);
+            var result = await this.service.UpdateMetadataAsync(new VaultUpdateMetadataOptions());
+            Assert.NotNull(result);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Put, "/vault/v1/keys/metadata");
+        }
+
+        [Fact]
         public async Task TestCreateRekeyAsync()
         {
             var fixture = System.IO.File.ReadAllText("testdata/create_data_key_response.json");
@@ -68,6 +98,36 @@ namespace WorkOSTests
             Assert.Equal("V09TLkVLTS52MQBiZjUxY2NlYy03OGI0LTUyMDAtYjM4My0zNTczMGU3MWVmNjEBATEBJGJmNjVlMzI2LTQzYTAtNGIyMC04OGM0LTA3ZmYzZGU1NDM0YwF0YmY2NWUzMjYtNDNhMC00YjIwLTg4YzQtMDdmZjNkZTU0MzRj", result.EncryptedKeys);
             this.httpMock.AssertRequestWasMade(HttpMethod.Post, "/vault/v1/keys/rekey");
             await this.httpMock.AssertRequestBodyContainsAsync("encrypted_keys", "test_encrypted_keys");
+        }
+
+        [Fact]
+        public async Task TestGetKeyAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/vault_key.json");
+            this.httpMock.MockResponse(HttpMethod.Get, "/vault/v1/keys/test_id", HttpStatusCode.OK, fixture);
+            var result = await this.service.GetKeyAsync("test_id");
+            Assert.NotNull(result);
+            Assert.Equal("bf65e326-43a0-4b20-88c4-07ff3de5434c", result.Id);
+            Assert.Equal("enabled", result.State);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/vault/v1/keys/test_id");
+        }
+
+        [Fact]
+        public async Task TestUpdateKeyAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/audit_log_event_create_response.json");
+            this.httpMock.MockResponse(HttpMethod.Put, "/vault/v1/keys/test_id", HttpStatusCode.OK, fixture);
+            var result = await this.service.UpdateKeyAsync("test_id", new VaultUpdateKeyOptions());
+            Assert.NotNull(result);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Put, "/vault/v1/keys/test_id");
+        }
+
+        [Fact]
+        public async Task TestDeleteKeyAsync()
+        {
+            this.httpMock.MockResponse(HttpMethod.Delete, "/vault/v1/keys/test_id", HttpStatusCode.NoContent, "");
+            await this.service.DeleteKeyAsync("test_id");
+            this.httpMock.AssertRequestWasMade(HttpMethod.Delete, "/vault/v1/keys/test_id");
         }
 
         [Fact]
@@ -180,6 +240,38 @@ namespace WorkOSTests
         }
 
         [Fact]
+        public async Task TestListKeysAutoPagingAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/vault_key_summary.json");
+            var page1 = "{\"data\":[" + fixture + "],\"list_metadata\":{\"before\":null,\"after\":\"cursor_123\"}}";
+            var page2 = "{\"data\":[" + fixture + "],\"list_metadata\":{\"before\":null,\"after\":null}}";
+            this.httpMock.MockSequentialResponses(HttpMethod.Get, "/vault/v1/keys", HttpStatusCode.OK, new[] { page1, page2 });
+
+            var items = new List<VaultKeySummary>();
+            await foreach (var item in this.service.ListKeysAutoPagingAsync(new VaultListKeysOptions()))
+            {
+                items.Add(item);
+            }
+
+            Assert.Equal(2, items.Count);
+        }
+
+        [Fact]
+        public async Task TestListKeysAutoPagingAsyncEmpty()
+        {
+            var empty = "{\"data\":[],\"list_metadata\":{\"before\":null,\"after\":null}}";
+            this.httpMock.MockSequentialResponses(HttpMethod.Get, "/vault/v1/keys", HttpStatusCode.OK, new[] { empty });
+
+            var items = new List<VaultKeySummary>();
+            await foreach (var item in this.service.ListKeysAutoPagingAsync(new VaultListKeysOptions()))
+            {
+                items.Add(item);
+            }
+
+            Assert.Empty(items);
+        }
+
+        [Fact]
         public async Task TestListKvAutoPagingAsync()
         {
             var fixture = System.IO.File.ReadAllText("testdata/object_summary.json");
@@ -215,35 +307,35 @@ namespace WorkOSTests
         public async Task TestError401()
         {
             this.httpMock.MockResponseForAnyRequest(HttpStatusCode.Unauthorized, "{\"code\":\"unauthorized\",\"message\":\"Unauthorized\"}");
-            await Assert.ThrowsAsync<AuthenticationException>(() => this.service.CreateDataKeyAsync(new VaultCreateDataKeyOptions()));
+            await Assert.ThrowsAsync<AuthenticationException>(() => this.service.ListKeysAsync(new VaultListKeysOptions()));
         }
 
         [Fact]
         public async Task TestError404()
         {
             this.httpMock.MockResponseForAnyRequest(HttpStatusCode.NotFound, "{\"code\":\"not_found\",\"message\":\"Not Found\"}");
-            await Assert.ThrowsAsync<NotFoundException>(() => this.service.CreateDataKeyAsync(new VaultCreateDataKeyOptions()));
+            await Assert.ThrowsAsync<NotFoundException>(() => this.service.ListKeysAsync(new VaultListKeysOptions()));
         }
 
         [Fact]
         public async Task TestError422()
         {
             this.httpMock.MockResponseForAnyRequest((HttpStatusCode)422, "{\"code\":\"unprocessable_entity\",\"message\":\"Unprocessable\"}");
-            await Assert.ThrowsAsync<UnprocessableEntityException>(() => this.service.CreateDataKeyAsync(new VaultCreateDataKeyOptions()));
+            await Assert.ThrowsAsync<UnprocessableEntityException>(() => this.service.ListKeysAsync(new VaultListKeysOptions()));
         }
 
         [Fact]
         public async Task TestError429()
         {
             this.httpMock.MockResponseForAnyRequest((HttpStatusCode)429, "{\"code\":\"too_many_requests\",\"message\":\"Too Many Requests\"}");
-            await Assert.ThrowsAsync<RateLimitExceededException>(() => this.service.CreateDataKeyAsync(new VaultCreateDataKeyOptions()));
+            await Assert.ThrowsAsync<RateLimitExceededException>(() => this.service.ListKeysAsync(new VaultListKeysOptions()));
         }
 
         [Fact]
         public async Task TestError500()
         {
             this.httpMock.MockResponseForAnyRequest(HttpStatusCode.InternalServerError, "{\"code\":\"server_error\",\"message\":\"Server Error\"}");
-            await Assert.ThrowsAsync<ServerException>(() => this.service.CreateDataKeyAsync(new VaultCreateDataKeyOptions()));
+            await Assert.ThrowsAsync<ServerException>(() => this.service.ListKeysAsync(new VaultListKeysOptions()));
         }
     }
 }
