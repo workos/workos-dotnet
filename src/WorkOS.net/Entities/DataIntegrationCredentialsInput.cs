@@ -17,7 +17,7 @@ namespace WorkOS
         /// <summary>OAuth client ID for the provider app. Required when `type` is `custom`; omit for `organization`.</summary>
         public string? ClientId { get; set; }
 
-        /// <summary>OAuth client secret for the provider app. Required when `type` is `custom`; omit for `organization`.</summary>
+        /// <summary>OAuth client secret for the provider app. Omit for eligible public OAuth clients or `organization` credentials.</summary>
         public string? ClientSecret { get; set; }
     }
 }

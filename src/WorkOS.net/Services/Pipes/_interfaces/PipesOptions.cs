@@ -7,6 +7,264 @@ namespace WorkOS
     using Newtonsoft.Json;
     using STJS = System.Text.Json.Serialization;
 
+    /// <summary>Request options for <see cref="PipesService.ListOrganizationDataIntegrationConfigurationsAsync"/>: List providers for an organization</summary>
+    public class PipesListOrganizationDataIntegrationConfigurationsOptions : BaseOptions
+    {
+        /// <summary>Select the provider configuration for `user` connections or `organization` shared connections. Defaults to `user`; never falls back to the other ownership.</summary>
+        public CreateDataIntegrationOwnership? Ownership { get; set; }
+
+    }
+
+    /// <summary>Request options for <see cref="PipesService.UpdateOrganizationDataIntegrationConfigurationAsync"/>: Configure a provider for an organization</summary>
+    public class PipesUpdateOrganizationDataIntegrationConfigurationOptions : BaseOptions
+    {
+        /// <summary>Whether the provider is enabled for the organization.</summary>
+        public bool? Enabled { get; set; }
+
+        /// <summary>The OAuth scopes to request for the organization. Pass `null` to inherit the provider scopes.</summary>
+        public List<string>? Scopes { get; set; }
+
+        /// <summary>The OAuth client ID of the organization's own application. Providing it replaces the stored credentials. Omit both fields to preserve them. Only accepted for providers whose credentials are supplied by the organization.</summary>
+        public string? ClientId { get; set; }
+
+        /// <summary>The OAuth client secret of the organization's own application. Requires `client_id`. Omit it for eligible public OAuth clients.</summary>
+        public string? ClientSecret { get; set; }
+
+        /// <summary>Provider-specific config values to set for the organization, keyed by config field. Only fields the provider declares are accepted, and each value must match that field's pattern. Accepted only for providers whose credentials are organization-managed; for shared or custom credential providers, config belongs on the integration itself (via the data-integrations API) and supplying it here is rejected.</summary>
+        public Dictionary<string, string>? Config { get; set; }
+
+        /// <summary>Select the provider configuration for `user` connections or `organization` shared connections. Defaults to `user`; never falls back to the other ownership.</summary>
+        public CreateDataIntegrationOwnership? Ownership { get; set; }
+
+    }
+
+    /// <summary>Request options for <see cref="PipesService.GetOrganizationConnectedAccountAsync"/>: Get an organization connected account</summary>
+    public class PipesGetOrganizationConnectedAccountOptions : BaseOptions
+    {
+        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
+        public bool? SupportsMultipleConnections { get; set; }
+
+        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select a specific connection when the organization has several for this provider.</summary>
+        public string? ConnectedAccountId { get; set; }
+
+    }
+
+    /// <summary>Request options for <see cref="PipesService.CreateOrganizationConnectedAccountAsync"/>: Import an organization connected account</summary>
+    public class PipesCreateOrganizationConnectedAccountOptions : BaseOptions
+    {
+        /// <summary>A mutable, non-unique connection label; null clears it. Not an account identifier.</summary>
+        public string? AccountDisplayName { get; set; }
+
+        /// <summary>A developer-attested account identifier; null clears it.</summary>
+        public string? AccountIdentifier { get; set; }
+
+        /// <summary>Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.</summary>
+        public Dictionary<string, string>? Config { get; set; }
+
+        /// <summary>The OAuth access token for the connected account.</summary>
+        public string? AccessToken { get; set; }
+
+        /// <summary>The OAuth refresh token for the connected account.</summary>
+        public string? RefreshToken { get; set; }
+
+        /// <summary>The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.</summary>
+        public DateTimeOffset? ExpiresAt { get; set; }
+
+        /// <summary>The OAuth scopes granted for this connection.</summary>
+        public List<string>? Scopes { get; set; }
+
+        /// <summary>Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.</summary>
+        public ConnectedAccountInputState? State { get; set; }
+
+        /// <summary>The [User](https://workos.com/docs/reference/authkit/user) identifier of the organization member on whose behalf the connected account is being imported or updated. The user must be an active member of the organization.</summary>
+        public string UserId { get; set; } = default!;
+
+        /// <summary>Provider token-response metadata to preserve during import, such as Salesforce instance_url. Only allowlisted, non-sensitive scalar fields from this provider are accepted, including nested fields. Provider refresh responses can update these values. Not accepted on update.</summary>
+        public Dictionary<string, object>? Metadata { get; set; }
+
+        /// <summary>Set to `add` to create another connected account. Omit this field for permanent compatibility behavior.</summary>
+        public string? ConnectionIntent { get; set; }
+
+    }
+
+    /// <summary>Request options for <see cref="PipesService.UpdateOrganizationConnectedAccountAsync"/>: Update an organization connected account</summary>
+    public class PipesUpdateOrganizationConnectedAccountOptions : BaseOptions
+    {
+        /// <summary>A mutable, non-unique connection label; null clears it. Not an account identifier.</summary>
+        public string? AccountDisplayName { get; set; }
+
+        /// <summary>A developer-attested account identifier; null clears it.</summary>
+        public string? AccountIdentifier { get; set; }
+
+        /// <summary>Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.</summary>
+        public Dictionary<string, string>? Config { get; set; }
+
+        /// <summary>The OAuth access token for the connected account.</summary>
+        public string? AccessToken { get; set; }
+
+        /// <summary>The OAuth refresh token for the connected account.</summary>
+        public string? RefreshToken { get; set; }
+
+        /// <summary>The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.</summary>
+        public DateTimeOffset? ExpiresAt { get; set; }
+
+        /// <summary>The OAuth scopes granted for this connection.</summary>
+        public List<string>? Scopes { get; set; }
+
+        /// <summary>Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.</summary>
+        public ConnectedAccountInputState? State { get; set; }
+
+        /// <summary>The [User](https://workos.com/docs/reference/authkit/user) identifier of the organization member on whose behalf the connected account is being imported or updated. The user must be an active member of the organization.</summary>
+        public string UserId { get; set; } = default!;
+
+        /// <summary>Accepted for compatibility; does not change update targeting. Omit intent and selector to update the compatibility connection, or supply `connected_account_id` to update an exact connection.</summary>
+        public bool? SupportsMultipleConnections { get; set; }
+
+        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to update.</summary>
+        public string? ConnectedAccountId { get; set; }
+
+        /// <summary>Set to `reauthorize` with `connected_account_id` to update one exact connection. The intent may be omitted when supplying an ID. Omit both for permanent compatibility behavior.</summary>
+        public string? ConnectionIntent { get; set; }
+
+    }
+
+    /// <summary>Request options for <see cref="PipesService.DeleteOrganizationConnectedAccountAsync"/>: Delete an organization connected account</summary>
+    public class PipesDeleteOrganizationConnectedAccountOptions : BaseOptions
+    {
+        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
+        public bool? SupportsMultipleConnections { get; set; }
+
+        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to delete.</summary>
+        public string? ConnectedAccountId { get; set; }
+
+    }
+
+    /// <summary>Request options for <see cref="PipesService.ListOrganizationDataProvidersAsync"/>: List providers for an organization</summary>
+    public class PipesListOrganizationDataProvidersOptions : BaseOptions
+    {
+        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
+        public bool? SupportsMultipleConnections { get; set; }
+
+    }
+
+    /// <summary>Request options for <see cref="PipesService.GetUserConnectedAccountAsync"/>: Get a connected account</summary>
+    public class PipesGetUserConnectedAccountOptions : BaseOptions
+    {
+        /// <summary>An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.</summary>
+        public string? OrganizationId { get; set; }
+
+        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
+        public bool? SupportsMultipleConnections { get; set; }
+
+        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select a specific connection when the user has several for this provider.</summary>
+        public string? ConnectedAccountId { get; set; }
+
+    }
+
+    /// <summary>Request options for <see cref="PipesService.CreateUserConnectedAccountAsync"/>: Import a connected account</summary>
+    public class PipesCreateUserConnectedAccountOptions : BaseOptions
+    {
+        /// <summary>A mutable, non-unique connection label; null clears it. Not an account identifier.</summary>
+        public string? AccountDisplayName { get; set; }
+
+        /// <summary>A developer-attested account identifier; null clears it.</summary>
+        public string? AccountIdentifier { get; set; }
+
+        /// <summary>Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.</summary>
+        public Dictionary<string, string>? Config { get; set; }
+
+        /// <summary>The OAuth access token for the connected account.</summary>
+        public string? AccessToken { get; set; }
+
+        /// <summary>The OAuth refresh token for the connected account.</summary>
+        public string? RefreshToken { get; set; }
+
+        /// <summary>The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.</summary>
+        public DateTimeOffset? ExpiresAt { get; set; }
+
+        /// <summary>The OAuth scopes granted for this connection.</summary>
+        public List<string>? Scopes { get; set; }
+
+        /// <summary>Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.</summary>
+        public ConnectedAccountInputState? State { get; set; }
+
+        /// <summary>Provider token-response metadata to preserve during import, such as Salesforce instance_url. Only allowlisted, non-sensitive scalar fields from this provider are accepted, including nested fields. Provider refresh responses can update these values. Not accepted on update.</summary>
+        public Dictionary<string, object>? Metadata { get; set; }
+
+        /// <summary>Set to `add` to create another connected account. Omit this field for permanent compatibility behavior.</summary>
+        public string? ConnectionIntent { get; set; }
+
+        /// <summary>An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.</summary>
+        public string? OrganizationId { get; set; }
+
+    }
+
+    /// <summary>Request options for <see cref="PipesService.UpdateUserConnectedAccountAsync"/>: Update a connected account</summary>
+    public class PipesUpdateUserConnectedAccountOptions : BaseOptions
+    {
+        /// <summary>A mutable, non-unique connection label; null clears it. Not an account identifier.</summary>
+        public string? AccountDisplayName { get; set; }
+
+        /// <summary>A developer-attested account identifier; null clears it.</summary>
+        public string? AccountIdentifier { get; set; }
+
+        /// <summary>Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.</summary>
+        public Dictionary<string, string>? Config { get; set; }
+
+        /// <summary>The OAuth access token for the connected account.</summary>
+        public string? AccessToken { get; set; }
+
+        /// <summary>The OAuth refresh token for the connected account.</summary>
+        public string? RefreshToken { get; set; }
+
+        /// <summary>The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.</summary>
+        public DateTimeOffset? ExpiresAt { get; set; }
+
+        /// <summary>The OAuth scopes granted for this connection.</summary>
+        public List<string>? Scopes { get; set; }
+
+        /// <summary>Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.</summary>
+        public ConnectedAccountInputState? State { get; set; }
+
+        /// <summary>An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.</summary>
+        public string? OrganizationId { get; set; }
+
+        /// <summary>Accepted for compatibility; does not change update targeting. Omit intent and selector to update the compatibility connection, or supply `connected_account_id` to update an exact connection.</summary>
+        public bool? SupportsMultipleConnections { get; set; }
+
+        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to update.</summary>
+        public string? ConnectedAccountId { get; set; }
+
+        /// <summary>Set to `reauthorize` with `connected_account_id` to update one exact connection. The intent may be omitted when supplying an ID. Omit both for permanent compatibility behavior.</summary>
+        public string? ConnectionIntent { get; set; }
+
+    }
+
+    /// <summary>Request options for <see cref="PipesService.DeleteUserConnectedAccountAsync"/>: Delete a connected account</summary>
+    public class PipesDeleteUserConnectedAccountOptions : BaseOptions
+    {
+        /// <summary>An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.</summary>
+        public string? OrganizationId { get; set; }
+
+        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
+        public bool? SupportsMultipleConnections { get; set; }
+
+        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to delete.</summary>
+        public string? ConnectedAccountId { get; set; }
+
+    }
+
+    /// <summary>Request options for <see cref="PipesService.ListUserDataProvidersAsync"/>: List providers for a user</summary>
+    public class PipesListUserDataProvidersOptions : BaseOptions
+    {
+        /// <summary>An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter to filter connections for a specific organization.</summary>
+        public string? OrganizationId { get; set; }
+
+        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
+        public bool? SupportsMultipleConnections { get; set; }
+
+    }
+
     /// <summary>Request options for <see cref="PipesService.ListDataIntegrationsAsync"/>: List data integrations</summary>
     public class PipesListDataIntegrationsOptions : ListOptions
     {
@@ -303,233 +561,6 @@ namespace WorkOS
         public CreateDataIntegrationOwnership? ConnectionOwner { get; set; }
 
         /// <summary>Set to `true` to use the plural connection contract. If no `connected_account_id` is supplied and several connections match, the request returns `account_selection_required`. When omitted or `false`, only the compatibility connection is considered.</summary>
-        public bool? SupportsMultipleConnections { get; set; }
-
-    }
-
-    /// <summary>Request options for <see cref="PipesService.GetOrganizationConnectedAccountAsync"/>: Get an organization connected account</summary>
-    public class PipesGetOrganizationConnectedAccountOptions : BaseOptions
-    {
-        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
-        public bool? SupportsMultipleConnections { get; set; }
-
-        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select a specific connection when the organization has several for this provider.</summary>
-        public string? ConnectedAccountId { get; set; }
-
-    }
-
-    /// <summary>Request options for <see cref="PipesService.CreateOrganizationConnectedAccountAsync"/>: Import an organization connected account</summary>
-    public class PipesCreateOrganizationConnectedAccountOptions : BaseOptions
-    {
-        /// <summary>A mutable, non-unique connection label; null clears it. Not an account identifier.</summary>
-        public string? AccountDisplayName { get; set; }
-
-        /// <summary>A developer-attested account identifier; null clears it.</summary>
-        public string? AccountIdentifier { get; set; }
-
-        /// <summary>Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.</summary>
-        public Dictionary<string, string>? Config { get; set; }
-
-        /// <summary>The OAuth access token for the connected account.</summary>
-        public string? AccessToken { get; set; }
-
-        /// <summary>The OAuth refresh token for the connected account.</summary>
-        public string? RefreshToken { get; set; }
-
-        /// <summary>The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.</summary>
-        public DateTimeOffset? ExpiresAt { get; set; }
-
-        /// <summary>The OAuth scopes granted for this connection.</summary>
-        public List<string>? Scopes { get; set; }
-
-        /// <summary>Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.</summary>
-        public ConnectedAccountInputState? State { get; set; }
-
-        /// <summary>The [User](https://workos.com/docs/reference/authkit/user) identifier of the organization member on whose behalf the connected account is being imported or updated. The user must be an active member of the organization.</summary>
-        public string UserId { get; set; } = default!;
-
-        /// <summary>Provider token-response metadata to preserve during import, such as Salesforce instance_url. Only allowlisted, non-sensitive scalar fields from this provider are accepted, including nested fields. Provider refresh responses can update these values. Not accepted on update.</summary>
-        public Dictionary<string, object>? Metadata { get; set; }
-
-        /// <summary>Set to `add` to create another connected account. Omit this field for permanent compatibility behavior.</summary>
-        public string? ConnectionIntent { get; set; }
-
-    }
-
-    /// <summary>Request options for <see cref="PipesService.UpdateOrganizationConnectedAccountAsync"/>: Update an organization connected account</summary>
-    public class PipesUpdateOrganizationConnectedAccountOptions : BaseOptions
-    {
-        /// <summary>A mutable, non-unique connection label; null clears it. Not an account identifier.</summary>
-        public string? AccountDisplayName { get; set; }
-
-        /// <summary>A developer-attested account identifier; null clears it.</summary>
-        public string? AccountIdentifier { get; set; }
-
-        /// <summary>Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.</summary>
-        public Dictionary<string, string>? Config { get; set; }
-
-        /// <summary>The OAuth access token for the connected account.</summary>
-        public string? AccessToken { get; set; }
-
-        /// <summary>The OAuth refresh token for the connected account.</summary>
-        public string? RefreshToken { get; set; }
-
-        /// <summary>The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.</summary>
-        public DateTimeOffset? ExpiresAt { get; set; }
-
-        /// <summary>The OAuth scopes granted for this connection.</summary>
-        public List<string>? Scopes { get; set; }
-
-        /// <summary>Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.</summary>
-        public ConnectedAccountInputState? State { get; set; }
-
-        /// <summary>The [User](https://workos.com/docs/reference/authkit/user) identifier of the organization member on whose behalf the connected account is being imported or updated. The user must be an active member of the organization.</summary>
-        public string UserId { get; set; } = default!;
-
-        /// <summary>Accepted for compatibility; does not change update targeting. Omit intent and selector to update the compatibility connection, or supply `connected_account_id` to update an exact connection.</summary>
-        public bool? SupportsMultipleConnections { get; set; }
-
-        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to update.</summary>
-        public string? ConnectedAccountId { get; set; }
-
-        /// <summary>Set to `reauthorize` with `connected_account_id` to update one exact connection. The intent may be omitted when supplying an ID. Omit both for permanent compatibility behavior.</summary>
-        public string? ConnectionIntent { get; set; }
-
-    }
-
-    /// <summary>Request options for <see cref="PipesService.DeleteOrganizationConnectedAccountAsync"/>: Delete an organization connected account</summary>
-    public class PipesDeleteOrganizationConnectedAccountOptions : BaseOptions
-    {
-        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
-        public bool? SupportsMultipleConnections { get; set; }
-
-        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to delete.</summary>
-        public string? ConnectedAccountId { get; set; }
-
-    }
-
-    /// <summary>Request options for <see cref="PipesService.ListOrganizationDataProvidersAsync"/>: List providers for an organization</summary>
-    public class PipesListOrganizationDataProvidersOptions : BaseOptions
-    {
-        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
-        public bool? SupportsMultipleConnections { get; set; }
-
-    }
-
-    /// <summary>Request options for <see cref="PipesService.GetUserConnectedAccountAsync"/>: Get a connected account</summary>
-    public class PipesGetUserConnectedAccountOptions : BaseOptions
-    {
-        /// <summary>An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.</summary>
-        public string? OrganizationId { get; set; }
-
-        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
-        public bool? SupportsMultipleConnections { get; set; }
-
-        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select a specific connection when the user has several for this provider.</summary>
-        public string? ConnectedAccountId { get; set; }
-
-    }
-
-    /// <summary>Request options for <see cref="PipesService.CreateUserConnectedAccountAsync"/>: Import a connected account</summary>
-    public class PipesCreateUserConnectedAccountOptions : BaseOptions
-    {
-        /// <summary>A mutable, non-unique connection label; null clears it. Not an account identifier.</summary>
-        public string? AccountDisplayName { get; set; }
-
-        /// <summary>A developer-attested account identifier; null clears it.</summary>
-        public string? AccountIdentifier { get; set; }
-
-        /// <summary>Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.</summary>
-        public Dictionary<string, string>? Config { get; set; }
-
-        /// <summary>The OAuth access token for the connected account.</summary>
-        public string? AccessToken { get; set; }
-
-        /// <summary>The OAuth refresh token for the connected account.</summary>
-        public string? RefreshToken { get; set; }
-
-        /// <summary>The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.</summary>
-        public DateTimeOffset? ExpiresAt { get; set; }
-
-        /// <summary>The OAuth scopes granted for this connection.</summary>
-        public List<string>? Scopes { get; set; }
-
-        /// <summary>Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.</summary>
-        public ConnectedAccountInputState? State { get; set; }
-
-        /// <summary>Provider token-response metadata to preserve during import, such as Salesforce instance_url. Only allowlisted, non-sensitive scalar fields from this provider are accepted, including nested fields. Provider refresh responses can update these values. Not accepted on update.</summary>
-        public Dictionary<string, object>? Metadata { get; set; }
-
-        /// <summary>Set to `add` to create another connected account. Omit this field for permanent compatibility behavior.</summary>
-        public string? ConnectionIntent { get; set; }
-
-        /// <summary>An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.</summary>
-        public string? OrganizationId { get; set; }
-
-    }
-
-    /// <summary>Request options for <see cref="PipesService.UpdateUserConnectedAccountAsync"/>: Update a connected account</summary>
-    public class PipesUpdateUserConnectedAccountOptions : BaseOptions
-    {
-        /// <summary>A mutable, non-unique connection label; null clears it. Not an account identifier.</summary>
-        public string? AccountDisplayName { get; set; }
-
-        /// <summary>A developer-attested account identifier; null clears it.</summary>
-        public string? AccountIdentifier { get; set; }
-
-        /// <summary>Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.</summary>
-        public Dictionary<string, string>? Config { get; set; }
-
-        /// <summary>The OAuth access token for the connected account.</summary>
-        public string? AccessToken { get; set; }
-
-        /// <summary>The OAuth refresh token for the connected account.</summary>
-        public string? RefreshToken { get; set; }
-
-        /// <summary>The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.</summary>
-        public DateTimeOffset? ExpiresAt { get; set; }
-
-        /// <summary>The OAuth scopes granted for this connection.</summary>
-        public List<string>? Scopes { get; set; }
-
-        /// <summary>Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.</summary>
-        public ConnectedAccountInputState? State { get; set; }
-
-        /// <summary>An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.</summary>
-        public string? OrganizationId { get; set; }
-
-        /// <summary>Accepted for compatibility; does not change update targeting. Omit intent and selector to update the compatibility connection, or supply `connected_account_id` to update an exact connection.</summary>
-        public bool? SupportsMultipleConnections { get; set; }
-
-        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to update.</summary>
-        public string? ConnectedAccountId { get; set; }
-
-        /// <summary>Set to `reauthorize` with `connected_account_id` to update one exact connection. The intent may be omitted when supplying an ID. Omit both for permanent compatibility behavior.</summary>
-        public string? ConnectionIntent { get; set; }
-
-    }
-
-    /// <summary>Request options for <see cref="PipesService.DeleteUserConnectedAccountAsync"/>: Delete a connected account</summary>
-    public class PipesDeleteUserConnectedAccountOptions : BaseOptions
-    {
-        /// <summary>An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.</summary>
-        public string? OrganizationId { get; set; }
-
-        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
-        public bool? SupportsMultipleConnections { get; set; }
-
-        /// <summary>A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to delete.</summary>
-        public string? ConnectedAccountId { get; set; }
-
-    }
-
-    /// <summary>Request options for <see cref="PipesService.ListUserDataProvidersAsync"/>: List providers for a user</summary>
-    public class PipesListUserDataProvidersOptions : BaseOptions
-    {
-        /// <summary>An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter to filter connections for a specific organization.</summary>
-        public string? OrganizationId { get; set; }
-
-        /// <summary>Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.</summary>
         public bool? SupportsMultipleConnections { get; set; }
 
     }
