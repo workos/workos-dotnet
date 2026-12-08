@@ -159,7 +159,7 @@ namespace WorkOS
         /// <summary>
         /// Constructs the absolute URL the SDK would send for <paramref name="request"/>,
         /// without performing any HTTP I/O. Used by URL-builder methods such as
-        /// <see cref="SSOService.GetAuthorizationUrl"/> and
+        /// <c>GetAuthorizationUrl</c> on the SSO service and
         /// <see cref="UserManagementService.GetAuthorizationUrl"/>, which return a URL
         /// that the caller redirects the browser to rather than calling themselves.
         /// </summary>

@@ -10,7 +10,6 @@ namespace WorkOSTests
     using System.Threading;
     using System.Threading.Tasks;
     using Microsoft.IdentityModel.Protocols;
-    using Microsoft.IdentityModel.Protocols.OpenIdConnect;
     using Microsoft.IdentityModel.Tokens;
     using WorkOS;
     using Xunit;
@@ -75,10 +74,12 @@ namespace WorkOSTests
             var sessionService = client.Session;
             Assert.Null(sessionService.ValidIssuer);
             Assert.Null(sessionService.ValidAudience);
-            sessionService.SetJwksManagerForTesting(new ConfigurationManager<OpenIdConnectConfiguration>(
+            sessionService.SetJwksCacheForTesting(new JwksCache(
                 $"https://api.workos.com/sso/jwks/{ClientId}",
                 new JwksConfigurationRetriever(),
-                new StaticDocumentRetriever(jwksJson)));
+                new StaticDocumentRetriever(jwksJson),
+                TimeSpan.FromSeconds(30),
+                TimeSpan.FromMinutes(5)));
 
             var result = await sessionService.AuthenticateAsync(
                 sealedSession,
@@ -147,10 +148,12 @@ namespace WorkOSTests
             var sessionService = client.Session;
             sessionService.ValidIssuer = validIssuer;
             sessionService.ValidAudience = validAudience;
-            sessionService.SetJwksManagerForTesting(new ConfigurationManager<OpenIdConnectConfiguration>(
+            sessionService.SetJwksCacheForTesting(new JwksCache(
                 $"https://api.workos.com/sso/jwks/{ClientId}",
                 new JwksConfigurationRetriever(),
-                new StaticDocumentRetriever(jwksJson)));
+                new StaticDocumentRetriever(jwksJson),
+                TimeSpan.FromSeconds(30),
+                TimeSpan.FromMinutes(5)));
 
             var result = await sessionService.AuthenticateAsync(sealedSession, CookiePassword);
 
@@ -211,10 +214,12 @@ namespace WorkOSTests
                 ClientId = ClientId,
             });
             var sessionService = client.Session;
-            sessionService.SetJwksManagerForTesting(new ConfigurationManager<OpenIdConnectConfiguration>(
+            sessionService.SetJwksCacheForTesting(new JwksCache(
                 $"https://api.workos.com/sso/jwks/{ClientId}",
                 new JwksConfigurationRetriever(),
-                new StaticDocumentRetriever(jwksJson)));
+                new StaticDocumentRetriever(jwksJson),
+                TimeSpan.FromSeconds(30),
+                TimeSpan.FromMinutes(5)));
 
             var result = await sessionService.AuthenticateAsync(sealedSession, CookiePassword);
 

@@ -187,6 +187,14 @@ namespace WorkOSTests
         }
 
         [Fact]
+        public async Task TestDeleteCorsOriginAsync()
+        {
+            this.httpMock.MockResponse(HttpMethod.Delete, "/user_management/cors_origins/test_id", HttpStatusCode.NoContent, "");
+            await this.service.DeleteCorsOriginAsync("test_id");
+            this.httpMock.AssertRequestWasMade(HttpMethod.Delete, "/user_management/cors_origins/test_id");
+        }
+
+        [Fact]
         public async Task TestGetEmailVerificationAsync()
         {
             var fixture = System.IO.File.ReadAllText("testdata/email_verification.json");
@@ -288,6 +296,18 @@ namespace WorkOSTests
             Assert.Equal("user_01E4ZCR3C56J083X43JQXF3JK5", result.Id);
             Assert.Equal("new.email@example.com", result.Email);
             this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/user_management/users/external_id/test_external_id");
+        }
+
+        [Fact]
+        public async Task TestGetIdentityAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/email_change_confirmation_user.json");
+            this.httpMock.MockResponse(HttpMethod.Get, "/user_management/users/identities/test_provider/test_idp_id", HttpStatusCode.OK, fixture);
+            var result = await this.service.GetIdentityAsync("test_provider", "test_idp_id");
+            Assert.NotNull(result);
+            Assert.Equal("user_01E4ZCR3C56J083X43JQXF3JK5", result.Id);
+            Assert.Equal("new.email@example.com", result.Email);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/user_management/users/identities/test_provider/test_idp_id");
         }
 
         [Fact]
