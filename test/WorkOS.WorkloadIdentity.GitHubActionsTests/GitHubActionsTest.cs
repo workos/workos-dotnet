@@ -20,6 +20,9 @@ namespace WorkOS.WorkloadIdentity.GitHubActionsTests
         private const string TokenVariable = "ACTIONS_ID_TOKEN_REQUEST_TOKEN";
         private const string Audience = "urn:workos:client:client_123";
 
+        // What the SDK passes to a provider: the audience that it derives from the client ID.
+        private static readonly IdentityTokenContext Context = new IdentityTokenContext(Audience);
+
         private readonly string? originalUrl = Environment.GetEnvironmentVariable(UrlVariable);
         private readonly string? originalToken = Environment.GetEnvironmentVariable(TokenVariable);
 
@@ -44,7 +47,7 @@ namespace WorkOS.WorkloadIdentity.GitHubActionsTests
             Environment.SetEnvironmentVariable(UrlVariable, server.BaseUrl + "/token?api-version=2.0");
             Environment.SetEnvironmentVariable(TokenVariable, "gha-request-token");
 
-            var token = await GitHubActions.Create(Audience).GetTokenAsync(CancellationToken.None);
+            var token = await GitHubActions.Create().GetTokenAsync(Context, CancellationToken.None);
 
             Assert.Equal("gha-jwt", token);
             var request = Assert.Single(server.Requests);
@@ -61,18 +64,18 @@ namespace WorkOS.WorkloadIdentity.GitHubActionsTests
         public async Task WIF_GHA_02_MissingVariablesFailWithTheHintToAddThePermission()
         {
             using var server = new LoopbackHttpServer(_ => new LoopbackResponse(200, "{\"value\": \"gha-jwt\"}"));
-            var provider = GitHubActions.Create(Audience);
+            var provider = GitHubActions.Create();
 
             // The URL is unset.
             Environment.SetEnvironmentVariable(UrlVariable, null);
             Environment.SetEnvironmentVariable(TokenVariable, "gha-request-token");
-            var withoutUrl = await Assert.ThrowsAsync<InvalidOperationException>(() => provider.GetTokenAsync(CancellationToken.None));
+            var withoutUrl = await Assert.ThrowsAsync<InvalidOperationException>(() => provider.GetTokenAsync(Context, CancellationToken.None));
             Assert.Contains("permissions: id-token: write", withoutUrl.Message);
 
             // Separately, the request token is unset.
             Environment.SetEnvironmentVariable(UrlVariable, server.BaseUrl + "/token?api-version=2.0");
             Environment.SetEnvironmentVariable(TokenVariable, null);
-            var withoutToken = await Assert.ThrowsAsync<InvalidOperationException>(() => provider.GetTokenAsync(CancellationToken.None));
+            var withoutToken = await Assert.ThrowsAsync<InvalidOperationException>(() => provider.GetTokenAsync(Context, CancellationToken.None));
             Assert.Contains("permissions: id-token: write", withoutToken.Message);
 
             Assert.Empty(server.Requests);
@@ -85,7 +88,8 @@ namespace WorkOS.WorkloadIdentity.GitHubActionsTests
             Environment.SetEnvironmentVariable(UrlVariable, server.BaseUrl + "/token");
             Environment.SetEnvironmentVariable(TokenVariable, "gha-request-token");
 
-            await GitHubActions.Create("api://workos/audience one").GetTokenAsync(CancellationToken.None);
+            var context = new IdentityTokenContext("api://workos/audience one");
+            await GitHubActions.Create().GetTokenAsync(context, CancellationToken.None);
 
             Assert.Equal("audience=api%3A%2F%2Fworkos%2Faudience%20one", Assert.Single(server.Requests).Query);
         }
@@ -95,14 +99,14 @@ namespace WorkOS.WorkloadIdentity.GitHubActionsTests
         {
             using var first = new LoopbackHttpServer(_ => new LoopbackResponse(200, "{\"value\": \"first-jwt\"}"));
             using var second = new LoopbackHttpServer(_ => new LoopbackResponse(200, "{\"value\": \"second-jwt\"}"));
-            var provider = GitHubActions.Create(Audience);
+            var provider = GitHubActions.Create();
             Environment.SetEnvironmentVariable(TokenVariable, "gha-request-token");
 
             Environment.SetEnvironmentVariable(UrlVariable, first.BaseUrl + "/token?api-version=2.0");
-            Assert.Equal("first-jwt", await provider.GetTokenAsync(CancellationToken.None));
+            Assert.Equal("first-jwt", await provider.GetTokenAsync(Context, CancellationToken.None));
 
             Environment.SetEnvironmentVariable(UrlVariable, second.BaseUrl + "/token?api-version=2.0");
-            Assert.Equal("second-jwt", await provider.GetTokenAsync(CancellationToken.None));
+            Assert.Equal("second-jwt", await provider.GetTokenAsync(Context, CancellationToken.None));
         }
 
         [Fact]
@@ -112,7 +116,7 @@ namespace WorkOS.WorkloadIdentity.GitHubActionsTests
             Environment.SetEnvironmentVariable(UrlVariable, server.BaseUrl + "/token?api-version=2.0");
             Environment.SetEnvironmentVariable(TokenVariable, "gha-request-token");
 
-            var error = await Assert.ThrowsAsync<HttpRequestException>(() => GitHubActions.Create(Audience).GetTokenAsync(CancellationToken.None));
+            var error = await Assert.ThrowsAsync<HttpRequestException>(() => GitHubActions.Create().GetTokenAsync(Context, CancellationToken.None));
 
             Assert.Equal(HttpStatusCode.Forbidden, error.StatusCode);
             Assert.Contains("403", error.Message);
@@ -131,7 +135,7 @@ namespace WorkOS.WorkloadIdentity.GitHubActionsTests
             Environment.SetEnvironmentVariable(UrlVariable, server.BaseUrl + "/token?api-version=2.0");
             Environment.SetEnvironmentVariable(TokenVariable, "gha-request-token");
 
-            await Assert.ThrowsAsync<InvalidOperationException>(() => GitHubActions.Create(Audience).GetTokenAsync(CancellationToken.None));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => GitHubActions.Create().GetTokenAsync(Context, CancellationToken.None));
         }
 
         [Fact]
@@ -142,7 +146,7 @@ namespace WorkOS.WorkloadIdentity.GitHubActionsTests
             Environment.SetEnvironmentVariable(UrlVariable, first.BaseUrl + "/token?api-version=2.0");
             Environment.SetEnvironmentVariable(TokenVariable, "gha-request-token");
 
-            await Assert.ThrowsAsync<HttpRequestException>(() => GitHubActions.Create(Audience).GetTokenAsync(CancellationToken.None));
+            await Assert.ThrowsAsync<HttpRequestException>(() => GitHubActions.Create().GetTokenAsync(Context, CancellationToken.None));
 
             Assert.Single(first.Requests);
             Assert.Empty(second.Requests);
@@ -154,13 +158,26 @@ namespace WorkOS.WorkloadIdentity.GitHubActionsTests
             Assert.Equal(TimeSpan.FromSeconds(10), GitHubActions.Http.Timeout);
         }
 
-        [Theory]
-        [InlineData(null)]
-        [InlineData("")]
-        [InlineData("  ")]
-        public void AnAudienceIsRequired(string? audience)
+        [Fact]
+        public async Task OneProviderRequestsTheAudienceOfEachContext()
         {
-            Assert.Throws<ArgumentException>(() => GitHubActions.Create(audience!));
+            using var server = new LoopbackHttpServer(_ => new LoopbackResponse(200, "{\"value\": \"gha-jwt\"}"));
+            Environment.SetEnvironmentVariable(UrlVariable, server.BaseUrl + "/token");
+            Environment.SetEnvironmentVariable(TokenVariable, "gha-request-token");
+            var provider = GitHubActions.Create();
+
+            await provider.GetTokenAsync(new IdentityTokenContext("urn:workos:client:client_one"), CancellationToken.None);
+            await provider.GetTokenAsync(new IdentityTokenContext("urn:workos:client:client_two"), CancellationToken.None);
+
+            Assert.Equal(2, server.Requests.Count);
+            Assert.Equal("audience=urn%3Aworkos%3Aclient%3Aclient_one", server.Requests[0].Query);
+            Assert.Equal("audience=urn%3Aworkos%3Aclient%3Aclient_two", server.Requests[1].Query);
+        }
+
+        [Fact]
+        public async Task ACallWithoutAContextIsAnError()
+        {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => GitHubActions.Create().GetTokenAsync(null!, CancellationToken.None));
         }
     }
 }

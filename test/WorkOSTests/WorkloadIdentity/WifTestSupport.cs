@@ -21,6 +21,11 @@ namespace WorkOSTests
         internal const string ClientId = "client_wif_test";
         internal const string EnvironmentId = "environment_wif_test";
         internal const string TokenUrl = "https://auth.workos.test/oauth2/token";
+
+        // The next two are written out here, not read from the SDK, so that a change of
+        // the default token URL or of the audience format fails a test.
+        internal const string DefaultTokenUrl = "https://signin.workos.com/oauth2/token";
+        internal const string Audience = "urn:workos:client:client_wif_test";
         internal const string EnvironmentHeader = "x-url-environment-id";
 
         /// <summary>The API key variable, which every case starts without. The SDK reads no variable for workload identity.</summary>
@@ -278,6 +283,7 @@ namespace WorkOSTests
     internal sealed class CountingProvider : IIdentityTokenProvider
     {
         private readonly Func<int, string> next;
+        private readonly List<string> audiences = new List<string>();
         private int count;
 
         internal CountingProvider(string assertion)
@@ -293,8 +299,25 @@ namespace WorkOSTests
         /// <summary>The provider count: how many times the provider was invoked.</summary>
         internal int Count => Volatile.Read(ref this.count);
 
-        public Task<string> GetTokenAsync(CancellationToken cancellationToken)
+        /// <summary>The audience that each call got from the SDK, in call order.</summary>
+        internal IReadOnlyList<string> Audiences
         {
+            get
+            {
+                lock (this.audiences)
+                {
+                    return this.audiences.ToArray();
+                }
+            }
+        }
+
+        public Task<string> GetTokenAsync(IdentityTokenContext context, CancellationToken cancellationToken)
+        {
+            lock (this.audiences)
+            {
+                this.audiences.Add(context.Audience);
+            }
+
             return Task.FromResult(this.next(Interlocked.Increment(ref this.count)));
         }
     }

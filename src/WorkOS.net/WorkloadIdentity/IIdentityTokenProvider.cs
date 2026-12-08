@@ -15,8 +15,12 @@ namespace WorkOS
         /// <summary>
         /// Returns the identity token.
         /// </summary>
+        /// <param name="context">
+        /// What the token is for. A provider that requests the token from its platform
+        /// requests the audience <see cref="IdentityTokenContext.Audience"/>.
+        /// </param>
         /// <param name="cancellationToken">Canceled when the exchange runs out of time.</param>
         /// <returns>The JWT. The SDK trims surrounding whitespace; an empty value counts as a failure.</returns>
-        Task<string> GetTokenAsync(CancellationToken cancellationToken);
+        Task<string> GetTokenAsync(IdentityTokenContext context, CancellationToken cancellationToken);
     }
 }

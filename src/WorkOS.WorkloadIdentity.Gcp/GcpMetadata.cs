@@ -30,34 +30,25 @@ namespace WorkOS.WorkloadIdentity
         internal static HttpClient Http { get; } = NewHttpClient();
 
         /// <summary>
-        /// Creates a provider that asks the metadata server for an identity token with the
-        /// given audience.
+        /// Creates a provider that asks the metadata server for an identity token. The token
+        /// carries the audience of the client, <c>urn:workos:client:&lt;client_id&gt;</c>.
+        /// The SDK derives that audience from the client ID and passes it to the provider.
         /// </summary>
-        /// <param name="audience">
-        /// The <c>aud</c> claim to request: the audience of the client,
-        /// <c>urn:workos:client:&lt;client_id&gt;</c>, which WorkOS sets from the client ID.
-        /// </param>
         /// <returns>A provider that fetches a token on every call. It neither caches nor retries; the SDK does both.</returns>
-        public static IIdentityTokenProvider Create(string audience)
+        public static IIdentityTokenProvider Create()
         {
-            return Create(audience, DefaultBaseUrl);
+            return Create(DefaultBaseUrl);
         }
 
         /// <summary>
         /// Creates a provider against another base URL. For tests only: this is not a public
         /// option and is not read from the environment.
         /// </summary>
-        /// <param name="audience">The <c>aud</c> claim to request.</param>
         /// <param name="baseUrl">The origin that stands in for the metadata server.</param>
         /// <returns>A provider that fetches a token on every call.</returns>
-        internal static IIdentityTokenProvider Create(string audience, string baseUrl)
+        internal static IIdentityTokenProvider Create(string baseUrl)
         {
-            if (string.IsNullOrWhiteSpace(audience))
-            {
-                throw new ArgumentException("An audience is required.", nameof(audience));
-            }
-
-            return new Provider($"{baseUrl}{IdentityPath}?audience={Uri.EscapeDataString(audience)}&format=full");
+            return new Provider(baseUrl);
         }
 
         /// <summary>
@@ -77,13 +68,16 @@ namespace WorkOS.WorkloadIdentity
 
         private sealed class Provider : IIdentityTokenProvider
         {
-            private readonly string url;
+            private readonly string baseUrl;
 
-            internal Provider(string url) => this.url = url;
+            internal Provider(string baseUrl) => this.baseUrl = baseUrl;
 
-            public async Task<string> GetTokenAsync(CancellationToken cancellationToken)
+            public async Task<string> GetTokenAsync(IdentityTokenContext context, CancellationToken cancellationToken)
             {
-                using var request = new HttpRequestMessage(HttpMethod.Get, this.url);
+                ArgumentNullException.ThrowIfNull(context);
+
+                var url = $"{this.baseUrl}{IdentityPath}?audience={Uri.EscapeDataString(context.Audience)}&format=full";
+                using var request = new HttpRequestMessage(HttpMethod.Get, url);
                 request.Headers.TryAddWithoutValidation("Metadata-Flavor", "Google");
 
                 using var response = await Http.SendAsync(request, cancellationToken).ConfigureAwait(false);

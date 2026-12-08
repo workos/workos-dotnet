@@ -18,12 +18,15 @@ namespace WorkOS.WorkloadIdentity.GcpTests
     {
         private const string Audience = "urn:workos:client:client_123";
 
+        // What the SDK passes to a provider: the audience that it derives from the client ID.
+        private static readonly IdentityTokenContext Context = new IdentityTokenContext(Audience);
+
         [Fact]
         public async Task WIF_GCP_01_GetsTheIdentityUrlWithTheAudienceAndTheMetadataHeaderAndReturnsTheBody()
         {
             using var server = new LoopbackHttpServer(_ => new LoopbackResponse(200, "gcp-jwt\n"));
 
-            var token = await GcpMetadata.Create(Audience, server.BaseUrl).GetTokenAsync(CancellationToken.None);
+            var token = await GcpMetadata.Create(server.BaseUrl).GetTokenAsync(Context, CancellationToken.None);
 
             Assert.Equal("gcp-jwt", token);
             var request = Assert.Single(server.Requests);
@@ -39,20 +42,20 @@ namespace WorkOS.WorkloadIdentity.GcpTests
             // The metadata server answers 404.
             using var missing = new LoopbackHttpServer(_ => new LoopbackResponse(404, "Not Found"));
             var notFound = await Assert.ThrowsAsync<HttpRequestException>(
-                () => GcpMetadata.Create(Audience, missing.BaseUrl).GetTokenAsync(CancellationToken.None));
+                () => GcpMetadata.Create(missing.BaseUrl).GetTokenAsync(Context, CancellationToken.None));
             Assert.Equal(HttpStatusCode.NotFound, notFound.StatusCode);
             Assert.Contains("404", notFound.Message);
 
             // It answers 200 with an empty body.
             using var empty = new LoopbackHttpServer(_ => new LoopbackResponse(200, string.Empty));
             await Assert.ThrowsAsync<InvalidOperationException>(
-                () => GcpMetadata.Create(Audience, empty.BaseUrl).GetTokenAsync(CancellationToken.None));
+                () => GcpMetadata.Create(empty.BaseUrl).GetTokenAsync(Context, CancellationToken.None));
 
             // It answers 302 to a second server, which must receive nothing.
             using var second = new LoopbackHttpServer(_ => new LoopbackResponse(200, "redirected-jwt"));
             using var first = new LoopbackHttpServer(_ => LoopbackResponse.Redirect(302, second.BaseUrl + "/identity"));
             await Assert.ThrowsAsync<HttpRequestException>(
-                () => GcpMetadata.Create(Audience, first.BaseUrl).GetTokenAsync(CancellationToken.None));
+                () => GcpMetadata.Create(first.BaseUrl).GetTokenAsync(Context, CancellationToken.None));
 
             Assert.Single(first.Requests);
             Assert.Empty(second.Requests);
@@ -64,7 +67,7 @@ namespace WorkOS.WorkloadIdentity.GcpTests
             using var server = new LoopbackHttpServer(_ => new LoopbackResponse(200, " \n"));
 
             await Assert.ThrowsAsync<InvalidOperationException>(
-                () => GcpMetadata.Create(Audience, server.BaseUrl).GetTokenAsync(CancellationToken.None));
+                () => GcpMetadata.Create(server.BaseUrl).GetTokenAsync(Context, CancellationToken.None));
         }
 
         [Fact]
@@ -73,7 +76,7 @@ namespace WorkOS.WorkloadIdentity.GcpTests
             using var server = new LoopbackHttpServer(_ => new LoopbackResponse(500, "SECRET-GCP-JWT"));
 
             var error = await Assert.ThrowsAsync<HttpRequestException>(
-                () => GcpMetadata.Create(Audience, server.BaseUrl).GetTokenAsync(CancellationToken.None));
+                () => GcpMetadata.Create(server.BaseUrl).GetTokenAsync(Context, CancellationToken.None));
 
             Assert.Contains("500", error.Message);
             Assert.DoesNotContain("SECRET-GCP-JWT", error.ToString());
@@ -117,13 +120,27 @@ namespace WorkOS.WorkloadIdentity.GcpTests
             }
         }
 
-        [Theory]
-        [InlineData(null)]
-        [InlineData("")]
-        [InlineData("  ")]
-        public void AnAudienceIsRequired(string? audience)
+        [Fact]
+        public async Task OneProviderRequestsTheAudienceOfEachContext()
         {
-            Assert.Throws<ArgumentException>(() => GcpMetadata.Create(audience!));
+            using var server = new LoopbackHttpServer(_ => new LoopbackResponse(200, "gcp-jwt"));
+            var provider = GcpMetadata.Create(server.BaseUrl);
+
+            await provider.GetTokenAsync(new IdentityTokenContext("urn:workos:client:client_one"), CancellationToken.None);
+            await provider.GetTokenAsync(new IdentityTokenContext("api://workos/audience two"), CancellationToken.None);
+
+            Assert.Equal(2, server.Requests.Count);
+            Assert.Equal("audience=urn%3Aworkos%3Aclient%3Aclient_one&format=full", server.Requests[0].Query);
+            Assert.Equal("audience=api%3A%2F%2Fworkos%2Faudience%20two&format=full", server.Requests[1].Query);
+        }
+
+        [Fact]
+        public async Task ACallWithoutAContextIsAnError()
+        {
+            using var server = new LoopbackHttpServer(_ => new LoopbackResponse(200, "gcp-jwt"));
+
+            await Assert.ThrowsAsync<ArgumentNullException>(() => GcpMetadata.Create(server.BaseUrl).GetTokenAsync(null!, CancellationToken.None));
+            Assert.Empty(server.Requests);
         }
     }
 }

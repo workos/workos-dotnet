@@ -97,32 +97,37 @@ var credentials = new WorkloadIdentityCredentials(
     new WorkloadIdentityCredentialsOptions
     {
         ClientId = "client_01H...",
-        TokenUrl = "<the token endpoint for your environment>",
         EnvironmentId = "environment_01H...", // Optional; see below.
-        IdentityTokenProvider = GitHubActions.Create("urn:workos:client:client_01H..."),
+        IdentityTokenProvider = GitHubActions.Create(),
     });
 
 var client = new WorkOSClient(new WorkOSOptions { Credentials = credentials });
 ```
 
-| Option                  | Required | Meaning                                            |
-| ----------------------- | -------- | -------------------------------------------------- |
-| `ClientId`              | yes      | The M2M application that holds the trust rule      |
-| `TokenUrl`              | yes      | The token endpoint. Must be an `https` URL         |
-| `EnvironmentId`         | no       | A safety check; sent with every request when set   |
-| `Resource`              | no       | Defaults to `https://api.workos.com`               |
-| `Scope`                 | no       | Left out of the exchange when unset                |
-| `IdentityTokenProvider` | yes      | Returns the workload's identity token              |
+| Option                  | Required | Meaning                                              |
+| ----------------------- | -------- | ---------------------------------------------------- |
+| `ClientId`              | yes      | The M2M application that holds the trust rule        |
+| `TokenUrl`              | no       | Defaults to `https://signin.workos.com/oauth2/token` |
+| `EnvironmentId`         | no       | A safety check; sent with every request when set     |
+| `Resource`              | no       | Defaults to `https://api.workos.com`                 |
+| `Scope`                 | no       | Left out of the exchange when unset                  |
+| `IdentityTokenProvider` | yes      | Returns the workload's identity token                |
 
 The credentials read no environment variable for these options: every one is set in
 code. No environment variable switches workload identity on, and installing a provider
 package selects nothing.
 
-`TokenUrl` has no built-in default, and it must be an absolute `https` URL. The request
-to it carries the workload's identity token and the response carries the access token,
-so the constructor rejects any other URL, `http://localhost` included, with a
-`WorkloadIdentityException` whose code is `invalid_configuration`. A URL that carries a
-user name or a password is rejected too.
+`TokenUrl` defaults to `https://signin.workos.com/oauth2/token`, which serves every
+environment. An empty string counts as not set. A `TokenUrl` that you set must be an
+absolute `https` URL. The request to it carries the workload's identity token and the
+response carries the access token, so the constructor rejects any other URL,
+`http://localhost` included, with a `WorkloadIdentityException` whose code is
+`invalid_configuration`. A URL that carries a user name or a password is rejected too.
+
+The identity token must carry the audience of the client,
+`urn:workos:client:<client_id>`. WorkOS sets that audience from the client ID, and the
+SDK derives the same value from `ClientId`. The SDK passes it to the identity token
+provider, so you do not write the audience in code.
 
 `EnvironmentId` is optional, and it is set in code only: no environment variable fills
 it. The server binds a workload identity client to exactly one environment and takes
@@ -139,20 +144,19 @@ API key as a client secret, so they need a client built with an API key.
 
 ### Providers
 
-Each provider package has one factory. Its argument is the audience to request. That
-is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from
-the client ID.
+Each provider package has one factory. A provider requests a token for the audience
+that the SDK passes to it, so the factory takes no audience.
 
 ```c#
 // GitHub Actions. The workflow or job needs `permissions: id-token: write`.
-IdentityTokenProvider = GitHubActions.Create("urn:workos:client:client_01H..."),
+IdentityTokenProvider = GitHubActions.Create(),
 
 // Google Cloud: Compute Engine, GKE, Cloud Run and anywhere else the metadata server answers.
-IdentityTokenProvider = GcpMetadata.Create("urn:workos:client:client_01H..."),
+IdentityTokenProvider = GcpMetadata.Create(),
 
 // AWS. The IAM principal needs `sts:GetWebIdentityToken`. The region is optional when
 // the AWS SDK can resolve one.
-IdentityTokenProvider = AwsSts.Create("urn:workos:client:client_01H...", region: "us-east-1"),
+IdentityTokenProvider = AwsSts.Create(region: "us-east-1"),
 ```
 
 ### Your own identity token
@@ -168,9 +172,13 @@ IdentityTokenProvider = IdentityTokenProvider.TokenFile("/run/workos/identity-to
 // An environment variable.
 IdentityTokenProvider = IdentityTokenProvider.TokenEnv("MY_IDENTITY_TOKEN"),
 
-// A callback.
-IdentityTokenCallback = async cancellationToken => await FetchIdentityTokenAsync(cancellationToken),
+// A callback. The context carries the audience to request.
+IdentityTokenCallback = async (context, cancellationToken) =>
+    await FetchIdentityTokenAsync(context.Audience, cancellationToken),
 ```
+
+`TokenFile` and `TokenEnv` request no token. The process that writes the file or sets
+the variable must request the audience of the client, `urn:workos:client:<client_id>`.
 
 The server accepts an identity token for one exchange. `TokenFile` and `TokenEnv` return
 whatever the file or variable holds, without surrounding whitespace, and the SDK
@@ -179,8 +187,10 @@ with `invalid_grant`. So use these two for a source that something rewrites befo
 exchange, or for a job shorter than four minutes. The platform providers (GitHub
 Actions, GCP, AWS) fetch a new token every time.
 
-You can also implement `IIdentityTokenProvider`. The SDK calls the provider once per
-exchange attempt and retries a failure, so a provider neither caches nor retries.
+You can also implement `IIdentityTokenProvider`. Its one method gets an
+`IdentityTokenContext`, whose `Audience` is the audience to request. The SDK calls the
+provider once per exchange attempt and retries a failure, so a provider neither caches
+nor retries.
 
 ### Errors
 

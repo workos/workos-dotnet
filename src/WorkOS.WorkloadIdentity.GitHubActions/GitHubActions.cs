@@ -35,31 +35,22 @@ namespace WorkOS.WorkloadIdentity
         };
 
         /// <summary>
-        /// Creates a provider that asks GitHub Actions for an OIDC token with the given audience.
+        /// Creates a provider that asks GitHub Actions for an OIDC token. The token carries
+        /// the audience of the client, <c>urn:workos:client:&lt;client_id&gt;</c>. The SDK
+        /// derives that audience from the client ID and passes it to the provider.
         /// </summary>
-        /// <param name="audience">
-        /// The <c>aud</c> claim to request: the audience of the client,
-        /// <c>urn:workos:client:&lt;client_id&gt;</c>, which WorkOS sets from the client ID.
-        /// </param>
         /// <returns>A provider that fetches a token on every call. It neither caches nor retries; the SDK does both.</returns>
-        public static IIdentityTokenProvider Create(string audience)
+        public static IIdentityTokenProvider Create()
         {
-            if (string.IsNullOrWhiteSpace(audience))
-            {
-                throw new ArgumentException("An audience is required.", nameof(audience));
-            }
-
-            return new Provider(audience);
+            return new Provider();
         }
 
         private sealed class Provider : IIdentityTokenProvider
         {
-            private readonly string audience;
-
-            internal Provider(string audience) => this.audience = audience;
-
-            public async Task<string> GetTokenAsync(CancellationToken cancellationToken)
+            public async Task<string> GetTokenAsync(IdentityTokenContext context, CancellationToken cancellationToken)
             {
+                ArgumentNullException.ThrowIfNull(context);
+
                 // Read on every call: both are set per job, and a test may change them.
                 var url = Environment.GetEnvironmentVariable(RequestUrlVariable);
                 var requestToken = Environment.GetEnvironmentVariable(RequestTokenVariable);
@@ -71,7 +62,7 @@ namespace WorkOS.WorkloadIdentity
 
                 // The URL already has a query string. Add to it; do not replace it.
                 var separator = url.Contains('?') ? "&" : "?";
-                var requestUrl = $"{url}{separator}audience={Uri.EscapeDataString(this.audience)}";
+                var requestUrl = $"{url}{separator}audience={Uri.EscapeDataString(context.Audience)}";
 
                 using var request = new HttpRequestMessage(HttpMethod.Get, requestUrl);
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", requestToken);

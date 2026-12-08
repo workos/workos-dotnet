@@ -17,6 +17,10 @@ namespace WorkOS
         /// sidecar or an earlier CI step that fetches a new token. The file is read again
         /// on every exchange, so a rotated token is picked up.
         /// Surrounding whitespace is trimmed; a missing or empty file is a failure.
+        /// <para>
+        /// This provider requests no token. The process that writes the file must request
+        /// the audience of the client, <c>urn:workos:client:&lt;client_id&gt;</c>.
+        /// </para>
         /// </summary>
         /// <param name="path">The path of the file that holds the JWT.</param>
         /// <returns>A provider that reads the file on every call.</returns>
@@ -34,6 +38,10 @@ namespace WorkOS
         /// Reads the identity token from an environment variable. The variable is read again
         /// on every exchange. Surrounding whitespace is trimmed; an unset or empty variable
         /// is a failure.
+        /// <para>
+        /// This provider requests no token. The process that sets the variable must request
+        /// the audience of the client, <c>urn:workos:client:&lt;client_id&gt;</c>.
+        /// </para>
         /// </summary>
         /// <param name="name">The name of the environment variable that holds the JWT.</param>
         /// <returns>A provider that reads the variable on every call.</returns>
@@ -53,7 +61,7 @@ namespace WorkOS
         /// </summary>
         /// <param name="callback">The function that returns the JWT.</param>
         /// <returns>A provider that invokes the callback on every call.</returns>
-        internal static IIdentityTokenProvider FromCallback(Func<CancellationToken, Task<string>> callback)
+        internal static IIdentityTokenProvider FromCallback(Func<IdentityTokenContext, CancellationToken, Task<string>> callback)
         {
             return new CallbackProvider(callback);
         }
@@ -64,7 +72,7 @@ namespace WorkOS
 
             internal TokenFileProvider(string path) => this.path = path;
 
-            public async Task<string> GetTokenAsync(CancellationToken cancellationToken)
+            public async Task<string> GetTokenAsync(IdentityTokenContext context, CancellationToken cancellationToken)
             {
                 var token = (await File.ReadAllTextAsync(this.path, cancellationToken).ConfigureAwait(false)).Trim();
                 if (token.Length == 0)
@@ -82,7 +90,7 @@ namespace WorkOS
 
             internal TokenEnvProvider(string name) => this.name = name;
 
-            public Task<string> GetTokenAsync(CancellationToken cancellationToken)
+            public Task<string> GetTokenAsync(IdentityTokenContext context, CancellationToken cancellationToken)
             {
                 // Trimmed like the token file: a variable set from a file or a command often
                 // ends in a newline, which the token endpoint refuses.
@@ -98,11 +106,11 @@ namespace WorkOS
 
         private sealed class CallbackProvider : IIdentityTokenProvider
         {
-            private readonly Func<CancellationToken, Task<string>> callback;
+            private readonly Func<IdentityTokenContext, CancellationToken, Task<string>> callback;
 
-            internal CallbackProvider(Func<CancellationToken, Task<string>> callback) => this.callback = callback;
+            internal CallbackProvider(Func<IdentityTokenContext, CancellationToken, Task<string>> callback) => this.callback = callback;
 
-            public Task<string> GetTokenAsync(CancellationToken cancellationToken) => this.callback(cancellationToken);
+            public Task<string> GetTokenAsync(IdentityTokenContext context, CancellationToken cancellationToken) => this.callback(context, cancellationToken);
         }
     }
 }

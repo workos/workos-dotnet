@@ -27,13 +27,11 @@ namespace WorkOS.WorkloadIdentity
         private static readonly TimeSpan HttpTimeout = TimeSpan.FromSeconds(10);
 
         /// <summary>
-        /// Creates a provider that asks STS for a web identity token with the given audience.
+        /// Creates a provider that asks STS for a web identity token. The token carries the
+        /// audience of the client, <c>urn:workos:client:&lt;client_id&gt;</c>. The SDK derives
+        /// that audience from the client ID and passes it to the provider.
         /// The STS client is built once, here, from the AWS SDK's default credential chain.
         /// </summary>
-        /// <param name="audience">
-        /// The <c>aud</c> claim to request: the audience of the client,
-        /// <c>urn:workos:client:&lt;client_id&gt;</c>, which WorkOS sets from the client ID.
-        /// </param>
         /// <param name="region">
         /// The AWS region whose STS endpoint to call, for example <c>us-east-1</c>. When
         /// omitted, the region the AWS SDK resolves (<c>AWS_REGION</c>, the shared config
@@ -41,23 +39,20 @@ namespace WorkOS.WorkloadIdentity
         /// </param>
         /// <returns>A provider that fetches a token on every call. It neither caches nor retries; the SDK does both.</returns>
         /// <exception cref="InvalidOperationException">No region was given and the AWS SDK could not resolve one.</exception>
-        public static IIdentityTokenProvider Create(string audience, string? region = null)
+        public static IIdentityTokenProvider Create(string? region = null)
         {
-            RequireAudience(audience);
             var config = BuildConfig(region, FallbackRegionFactory.GetRegionEndpoint);
-            return new Provider(audience, new AmazonSecurityTokenServiceClient(config));
+            return new Provider(new AmazonSecurityTokenServiceClient(config));
         }
 
         /// <summary>
         /// Creates a provider on an existing STS client. The seam tests use to stub STS.
         /// </summary>
-        /// <param name="audience">The <c>aud</c> claim to request.</param>
         /// <param name="client">The STS client to call.</param>
         /// <returns>A provider that fetches a token on every call.</returns>
-        internal static IIdentityTokenProvider Create(string audience, IAmazonSecurityTokenService client)
+        internal static IIdentityTokenProvider Create(IAmazonSecurityTokenService client)
         {
-            RequireAudience(audience);
-            return new Provider(audience, client);
+            return new Provider(client);
         }
 
         /// <summary>
@@ -101,31 +96,20 @@ namespace WorkOS.WorkloadIdentity
             };
         }
 
-        private static void RequireAudience(string audience)
-        {
-            if (string.IsNullOrWhiteSpace(audience))
-            {
-                throw new ArgumentException("An audience is required.", nameof(audience));
-            }
-        }
-
         private sealed class Provider : IIdentityTokenProvider
         {
-            private readonly string audience;
             private readonly IAmazonSecurityTokenService client;
 
-            internal Provider(string audience, IAmazonSecurityTokenService client)
-            {
-                this.audience = audience;
-                this.client = client;
-            }
+            internal Provider(IAmazonSecurityTokenService client) => this.client = client;
 
-            public async Task<string> GetTokenAsync(CancellationToken cancellationToken)
+            public async Task<string> GetTokenAsync(IdentityTokenContext context, CancellationToken cancellationToken)
             {
+                ArgumentNullException.ThrowIfNull(context);
+
                 // DurationSeconds is left unset, so STS applies its default lifetime.
                 var request = new GetWebIdentityTokenRequest
                 {
-                    Audience = new List<string> { this.audience },
+                    Audience = new List<string> { context.Audience },
                     SigningAlgorithm = SigningAlgorithm,
                 };
 

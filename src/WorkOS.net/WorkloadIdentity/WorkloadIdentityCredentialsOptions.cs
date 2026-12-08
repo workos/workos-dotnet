@@ -14,13 +14,19 @@ namespace WorkOS
         /// <summary>
         /// The client ID of the M2M application that holds the trust rule.
         /// Required. It is set here only: no environment variable is read for it.
+        /// <para>
+        /// The SDK also derives the audience of the identity token from it,
+        /// <c>urn:workos:client:&lt;client_id&gt;</c>, and passes that audience to the
+        /// identity token provider.
+        /// </para>
         /// </summary>
         public string? ClientId { get; set; }
 
         /// <summary>
         /// The token endpoint that exchanges the identity token for an access token.
-        /// Required. It is set here only: there is no built-in default, and no environment
-        /// variable is read for it.
+        /// Defaults to <c>https://signin.workos.com/oauth2/token</c>, which serves every
+        /// environment. It is set here only: no environment variable is read for it.
+        /// An empty string counts as not set.
         /// <para>
         /// It must be an absolute <c>https</c> URL. The request to it carries the workload's
         /// identity token and the response carries the access token, so any other URL,
@@ -67,8 +73,10 @@ namespace WorkOS
 
         /// <summary>
         /// A function that returns the workload's identity token, for sources that do not
-        /// need a class of their own. Set this or <see cref="IdentityTokenProvider"/>, not both.
+        /// need a class of their own. It gets the audience to request in
+        /// <see cref="IdentityTokenContext.Audience"/>. Set this or
+        /// <see cref="IdentityTokenProvider"/>, not both.
         /// </summary>
-        public Func<CancellationToken, Task<string>>? IdentityTokenCallback { get; set; }
+        public Func<IdentityTokenContext, CancellationToken, Task<string>>? IdentityTokenCallback { get; set; }
     }
 }

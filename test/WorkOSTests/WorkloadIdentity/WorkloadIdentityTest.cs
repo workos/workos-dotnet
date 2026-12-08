@@ -638,12 +638,12 @@ namespace WorkOSTests
 
             Assert.Equal(Bearer1, Assert.Single(api.Requests).Headers["Authorization"]);
 
-            // (b) No token URL: constructing is an error.
-            var incomplete = Wif.Options(new CountingProvider("assertion-1"));
-            incomplete.TokenUrl = null;
-            var configurationError = Assert.Throws<WorkloadIdentityException>(() => new WorkloadIdentityCredentials(incomplete));
+            // (b) A token URL that is not https: constructing is an error.
+            var invalid = Wif.Options(new CountingProvider("assertion-1"));
+            invalid.TokenUrl = "http://auth.workos.test/oauth2/token";
+            var configurationError = Assert.Throws<WorkloadIdentityException>(() => new WorkloadIdentityCredentials(invalid));
             Assert.Equal("invalid_configuration", configurationError.Code);
-            Assert.Equal("TokenUrl is required", configurationError.Description);
+            Assert.Equal("TokenUrl must be an absolute https URL", configurationError.Description);
 
             // (c) Valid credentials whose exchange fails: the request fails; no fallback.
             var failingApi = Wif.Api();
@@ -715,12 +715,17 @@ namespace WorkOSTests
 
             // (b) A callback is a provider.
             var callbackToken = new TokenEndpoint();
+            var callbackAudiences = new List<string>();
             var callbackOptions = new WorkloadIdentityCredentialsOptions
             {
                 ClientId = Wif.ClientId,
                 TokenUrl = Wif.TokenUrl,
                 EnvironmentId = Wif.EnvironmentId,
-                IdentityTokenCallback = _ => Task.FromResult("assertion-cb"),
+                IdentityTokenCallback = (context, _) =>
+                {
+                    callbackAudiences.Add(context.Audience);
+                    return Task.FromResult("assertion-cb");
+                },
             };
             using (var credentials = Wif.Credentials(callbackOptions, callbackToken))
             using (var client = Wif.Client(credentials, Wif.Api()))
@@ -729,6 +734,9 @@ namespace WorkOSTests
             }
 
             Assert.Equal("assertion-cb", Assert.Single(callbackToken.Requests).Form["assertion"]);
+
+            // The callback gets the audience that the SDK derives from the client ID.
+            Assert.Equal(Wif.Audience, Assert.Single(callbackAudiences));
 
             // (c) The three variables are set and none is read: the client ID and the token
             // URL come from code, and no scope is sent.
@@ -765,15 +773,21 @@ namespace WorkOSTests
             Assert.Equal("invalid_configuration", noClientIdError.Code);
             Assert.Equal("ClientId is required", noClientIdError.Description);
 
-            // (e) The same environment, with no token URL in code: constructing is an error.
+            // (e) The same environment, with no token URL in code: the exchange goes to the
+            // default token URL. The variable does not fill it.
+            var defaultUrlToken = new TokenEndpoint();
             var noTokenUrlOptions = new WorkloadIdentityCredentialsOptions
             {
                 ClientId = Wif.ClientId,
                 IdentityTokenProvider = new CountingProvider("assertion-1"),
             };
-            var noTokenUrlError = Assert.Throws<WorkloadIdentityException>(() => new WorkloadIdentityCredentials(noTokenUrlOptions));
-            Assert.Equal("invalid_configuration", noTokenUrlError.Code);
-            Assert.Equal("TokenUrl is required", noTokenUrlError.Description);
+            using (var credentials = Wif.Credentials(noTokenUrlOptions, defaultUrlToken))
+            using (var client = Wif.Client(credentials, Wif.Api()))
+            {
+                await client.MakeRawAPIRequest(Wif.Get());
+            }
+
+            Assert.Equal(Wif.DefaultTokenUrl, Assert.Single(defaultUrlToken.Requests).Uri.ToString());
         }
 
         [Fact]

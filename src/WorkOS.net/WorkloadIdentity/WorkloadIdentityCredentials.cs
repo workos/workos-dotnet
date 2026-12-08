@@ -23,6 +23,9 @@ namespace WorkOS
     {
         private readonly object gate = new object();
         private readonly string clientId;
+
+        // What every provider call gets: the audience of the client, derived from the client ID.
+        private readonly IdentityTokenContext tokenContext;
         private readonly Uri tokenUrl;
         private readonly string? environmentId;
         private readonly string resource;
@@ -94,7 +97,13 @@ namespace WorkOS
             }
 
             this.clientId = Require(options.ClientId, nameof(options.ClientId));
-            var url = Require(options.TokenUrl, nameof(options.TokenUrl));
+
+            // The server derives the audience of a client from its ID and accepts no other.
+            // The SDK derives the same string, so the caller does not write it a second time.
+            this.tokenContext = new IdentityTokenContext(WorkloadIdentityConstants.AudiencePrefix + this.clientId);
+
+            // A token URL that is not set, or is an empty string, is the default one.
+            var url = FirstSet(options.TokenUrl) ?? WorkloadIdentityConstants.DefaultTokenUrl;
             this.environmentId = FirstSet(options.EnvironmentId);
             this.resource = FirstSet(options.Resource) ?? WorkloadIdentityConstants.DefaultResource;
             this.scope = FirstSet(options.Scope);
@@ -414,7 +423,7 @@ namespace WorkOS
                         // The provider is the caller's code. Run it off this thread and stop
                         // waiting at the deadline, so a provider that ignores its token, or
                         // blocks, cannot keep the exchange (and every waiter) from ending.
-                        var providerCall = Task.Run(() => this.provider.GetTokenAsync(stop), stop);
+                        var providerCall = Task.Run(() => this.provider.GetTokenAsync(this.tokenContext, stop), stop);
                         Observe(providerCall);
                         provided = await providerCall.WaitAsync(stop).ConfigureAwait(false);
                     }

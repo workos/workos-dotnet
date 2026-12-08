@@ -17,15 +17,14 @@ using WorkOS.WorkloadIdentity;
 var credentials = new WorkloadIdentityCredentials(new WorkloadIdentityCredentialsOptions
 {
     ClientId = "client_123",
-    TokenUrl = "<the token endpoint for your environment>",
     EnvironmentId = "environment_123", // Optional.
-    IdentityTokenProvider = GcpMetadata.Create("urn:workos:client:client_123"),
+    IdentityTokenProvider = GcpMetadata.Create(),
 });
 
 var client = new WorkOSClient(new WorkOSOptions { Credentials = credentials });
 ```
 
-The audience passed to `GcpMetadata.Create` is the audience of the client, `urn:workos:client:<client_id>`, which WorkOS sets from the client ID. The provider asks the metadata server for a token for the default service account, so it works wherever that server is reachable: Compute Engine, GKE, Cloud Run, Cloud Functions and App Engine.
+The provider requests a token for the audience of the client, `urn:workos:client:<client_id>`. The SDK derives that audience from `ClientId` and passes it to the provider, so `GcpMetadata.Create` takes no audience. The provider asks the metadata server for a token for the default service account, so it works wherever that server is reachable: Compute Engine, GKE, Cloud Run, Cloud Functions and App Engine.
 
 The request to the metadata server never goes through a proxy, even when `HTTP_PROXY` is set. That server exists only inside the workload's own VM or container, so a proxy cannot reach it.
 

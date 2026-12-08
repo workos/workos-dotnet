@@ -14,6 +14,15 @@ namespace WorkOS
         /// <summary>The OAuth grant type of the exchange.</summary>
         internal const string GrantType = "urn:ietf:params:oauth:grant-type:jwt-bearer";
 
+        /// <summary>The token endpoint when none is configured. One URL serves every environment.</summary>
+        internal const string DefaultTokenUrl = "https://signin.workos.com/oauth2/token";
+
+        /// <summary>
+        /// The start of the audience of a client. The client ID follows it. The server
+        /// derives the same audience and accepts no other.
+        /// </summary>
+        internal const string AudiencePrefix = "urn:workos:client:";
+
         /// <summary>The <c>resource</c> form field when none is configured.</summary>
         internal const string DefaultResource = "https://api.workos.com";
 

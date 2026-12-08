@@ -185,7 +185,7 @@ namespace WorkOSTests
                 EnvironmentId = Wif.EnvironmentId,
 
                 // The first call ignores its cancellation token and never produces a value.
-                IdentityTokenCallback = _ =>
+                IdentityTokenCallback = (_, _) =>
                 {
                     if (Interlocked.Increment(ref calls) > 1)
                     {
@@ -341,10 +341,12 @@ namespace WorkOSTests
             this.environment.Set("WORKOS_WIF_TEST_JWT", "  assertion-env\n");
             var provider = IdentityTokenProvider.TokenEnv("WORKOS_WIF_TEST_JWT");
 
-            Assert.Equal("assertion-env", await provider.GetTokenAsync(CancellationToken.None));
+            var context = new IdentityTokenContext(Wif.Audience);
+
+            Assert.Equal("assertion-env", await provider.GetTokenAsync(context, CancellationToken.None));
 
             this.environment.Set("WORKOS_WIF_TEST_JWT", " \n");
-            var error = await Assert.ThrowsAsync<InvalidOperationException>(() => provider.GetTokenAsync(CancellationToken.None));
+            var error = await Assert.ThrowsAsync<InvalidOperationException>(() => provider.GetTokenAsync(context, CancellationToken.None));
             Assert.Contains("WORKOS_WIF_TEST_JWT", error.Message);
         }
 
@@ -435,8 +437,7 @@ namespace WorkOSTests
         [Theory]
         [InlineData("ClientId", null, "ClientId is required")]
         [InlineData("ClientId", "", "ClientId is required")]
-        [InlineData("TokenUrl", null, "TokenUrl is required")]
-        [InlineData("TokenUrl", "", "TokenUrl is required")]
+        [InlineData("ClientId", "  ", "ClientId is required")]
         public void AMissingRequiredSettingNamesTheField(string field, string? value, string description)
         {
             var options = Wif.Options(new CountingProvider("assertion-1"));
@@ -495,6 +496,72 @@ namespace WorkOSTests
             Assert.DoesNotContain("wif-user", error.ToString());
             Assert.DoesNotContain("s3cret-pw", error.ToString());
             Assert.Equal(0, provider.Count);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public async Task ATokenUrlThatIsNotSetIsTheDefaultTokenUrl(string? tokenUrl)
+        {
+            var options = Wif.Options(new CountingProvider("assertion-1"));
+            options.TokenUrl = tokenUrl;
+
+            // The public constructor accepts it.
+            using (new WorkloadIdentityCredentials(options))
+            {
+            }
+
+            var token = new TokenEndpoint();
+            var api = Wif.Api();
+            using var credentials = Wif.Credentials(options, token);
+            using var client = Wif.Client(credentials, api);
+
+            await client.MakeRawAPIRequest(Wif.Get());
+
+            Assert.Equal(Wif.DefaultTokenUrl, Assert.Single(token.Requests).Uri.ToString());
+            Assert.Equal("Bearer access-1", Assert.Single(api.Requests).Headers["Authorization"]);
+        }
+
+        [Fact]
+        public async Task EveryProviderCallGetsTheAudienceDerivedFromTheClientId()
+        {
+            // The first exchange attempt fails with a 503, so the provider is called twice.
+            var token = new TokenEndpoint((endpoint, number, _) => number == 1 ? Wif.Json(HttpStatusCode.ServiceUnavailable, "{}") : endpoint.Success());
+            var provider = new CountingProvider(number => $"assertion-{number}");
+            using var credentials = Wif.Credentials(Wif.Options(provider), token);
+
+            await credentials.ResolveAsync(CancellationToken.None);
+
+            Assert.Equal(new[] { Wif.Audience, Wif.Audience }, provider.Audiences);
+
+            // The audience names the client that the exchange names, and it is not the resource.
+            var exchange = token.Requests[1];
+            Assert.Equal("urn:workos:client:" + exchange.Form["client_id"], provider.Audiences[1]);
+            Assert.Equal("https://api.workos.com", exchange.Form["resource"]);
+            Assert.DoesNotContain("audience", exchange.Form.AllKeys);
+        }
+
+        [Fact]
+        public async Task TheAudienceFollowsTheClientIdOfEachInstance()
+        {
+            var options = Wif.Options(new CountingProvider("assertion-1"));
+            options.ClientId = "client_01HXYZ";
+            var provider = (CountingProvider)options.IdentityTokenProvider!;
+            using var credentials = Wif.Credentials(options, new TokenEndpoint());
+
+            await credentials.ResolveAsync(CancellationToken.None);
+
+            Assert.Equal("urn:workos:client:client_01HXYZ", Assert.Single(provider.Audiences));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("  ")]
+        public void AnIdentityTokenContextNeedsAnAudience(string? audience)
+        {
+            Assert.Throws<ArgumentException>(() => new IdentityTokenContext(audience!));
         }
 
         [Theory]
@@ -584,7 +651,7 @@ namespace WorkOSTests
             Assert.Equal("invalid_configuration", Assert.Throws<WorkloadIdentityException>(() => new WorkloadIdentityCredentials(noProvider)).Code);
 
             var twoProviders = Wif.Options(new CountingProvider("assertion-1"));
-            twoProviders.IdentityTokenCallback = _ => Task.FromResult("assertion-cb");
+            twoProviders.IdentityTokenCallback = (_, _) => Task.FromResult("assertion-cb");
             Assert.Equal("invalid_configuration", Assert.Throws<WorkloadIdentityException>(() => new WorkloadIdentityCredentials(twoProviders)).Code);
 
             var relativeUrl = Wif.Options(new CountingProvider("assertion-1"));

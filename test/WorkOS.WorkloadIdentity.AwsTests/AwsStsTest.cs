@@ -24,6 +24,9 @@ namespace WorkOS.WorkloadIdentity.AwsTests
     {
         private const string Audience = "urn:workos:client:client_123";
 
+        // What the SDK passes to a provider: the audience that it derives from the client ID.
+        private static readonly IdentityTokenContext Context = new IdentityTokenContext(Audience);
+
         [Fact]
         public async Task WIF_AWS_01_CallsGetWebIdentityTokenWithTheAudienceAndRs256OnARegionalEndpoint()
         {
@@ -33,7 +36,7 @@ namespace WorkOS.WorkloadIdentity.AwsTests
                 .Callback<GetWebIdentityTokenRequest, CancellationToken>((request, _) => requests.Add(request))
                 .ReturnsAsync(new GetWebIdentityTokenResponse { WebIdentityToken = "aws-jwt" });
 
-            var token = await AwsSts.Create(Audience, sts.Object).GetTokenAsync(CancellationToken.None);
+            var token = await AwsSts.Create(sts.Object).GetTokenAsync(Context, CancellationToken.None);
 
             Assert.Equal("aws-jwt", token);
             var sent = Assert.Single(requests);
@@ -69,7 +72,7 @@ namespace WorkOS.WorkloadIdentity.AwsTests
                 .ThrowsAsync(denied);
 
             var error = await Assert.ThrowsAsync<InvalidOperationException>(
-                () => AwsSts.Create(Audience, sts.Object).GetTokenAsync(CancellationToken.None));
+                () => AwsSts.Create(sts.Object).GetTokenAsync(Context, CancellationToken.None));
 
             Assert.Contains("sts:GetWebIdentityToken", error.Message);
             Assert.Contains("AccessDenied", error.Message);
@@ -85,7 +88,7 @@ namespace WorkOS.WorkloadIdentity.AwsTests
                 .ThrowsAsync(new AmazonClientException("Unable to get IAM security credentials."));
 
             var error = await Assert.ThrowsAsync<InvalidOperationException>(
-                () => AwsSts.Create(Audience, sts.Object).GetTokenAsync(CancellationToken.None));
+                () => AwsSts.Create(sts.Object).GetTokenAsync(Context, CancellationToken.None));
 
             Assert.Contains("sts:GetWebIdentityToken", error.Message);
         }
@@ -100,7 +103,7 @@ namespace WorkOS.WorkloadIdentity.AwsTests
                 .ReturnsAsync(new GetWebIdentityTokenResponse { WebIdentityToken = webIdentityToken });
 
             var error = await Assert.ThrowsAsync<InvalidOperationException>(
-                () => AwsSts.Create(Audience, sts.Object).GetTokenAsync(CancellationToken.None));
+                () => AwsSts.Create(sts.Object).GetTokenAsync(Context, CancellationToken.None));
 
             Assert.Contains("sts:GetWebIdentityToken", error.Message);
         }
@@ -119,7 +122,7 @@ namespace WorkOS.WorkloadIdentity.AwsTests
             using var client = new AmazonSecurityTokenServiceClient(TestCredentials(), config);
 
             var error = await Assert.ThrowsAsync<InvalidOperationException>(
-                () => AwsSts.Create(Audience, client).GetTokenAsync(CancellationToken.None));
+                () => AwsSts.Create(client).GetTokenAsync(Context, CancellationToken.None));
 
             Assert.Contains(code, error.Message);
             Assert.Equal(1, sts.Count);
@@ -148,7 +151,7 @@ namespace WorkOS.WorkloadIdentity.AwsTests
             using var client = new AmazonSecurityTokenServiceClient(TestCredentials(), config);
 
             await Assert.ThrowsAsync<TimeoutException>(
-                () => AwsSts.Create(Audience, client).GetTokenAsync(CancellationToken.None));
+                () => AwsSts.Create(client).GetTokenAsync(Context, CancellationToken.None));
 
             // The timed-out request was not sent again. A retry would have connected before
             // the call failed, so the count is final once the listener has seen the first.
@@ -182,16 +185,31 @@ namespace WorkOS.WorkloadIdentity.AwsTests
             Assert.Throws<InvalidOperationException>(() => AwsSts.BuildConfig("aws-global", () => null));
         }
 
-        [Theory]
-        [InlineData(null)]
-        [InlineData("")]
-        [InlineData("  ")]
-        public void AnAudienceIsRequired(string? audience)
+        [Fact]
+        public async Task OneProviderRequestsTheAudienceOfEachContext()
         {
+            var requests = new List<GetWebIdentityTokenRequest>();
+            var sts = new Mock<IAmazonSecurityTokenService>(MockBehavior.Strict);
+            sts.Setup(client => client.GetWebIdentityTokenAsync(It.IsAny<GetWebIdentityTokenRequest>(), It.IsAny<CancellationToken>()))
+                .Callback<GetWebIdentityTokenRequest, CancellationToken>((request, _) => requests.Add(request))
+                .ReturnsAsync(new GetWebIdentityTokenResponse { WebIdentityToken = "aws-jwt" });
+            var provider = AwsSts.Create(sts.Object);
+
+            await provider.GetTokenAsync(new IdentityTokenContext("urn:workos:client:client_one"), CancellationToken.None);
+            await provider.GetTokenAsync(new IdentityTokenContext("urn:workos:client:client_two"), CancellationToken.None);
+
+            Assert.Equal(2, requests.Count);
+            Assert.Equal(new[] { "urn:workos:client:client_one" }, requests[0].Audience);
+            Assert.Equal(new[] { "urn:workos:client:client_two" }, requests[1].Audience);
+        }
+
+        [Fact]
+        public async Task ACallWithoutAContextIsAnError()
+        {
+            // The strict mock fails the test if the provider calls STS.
             var sts = new Mock<IAmazonSecurityTokenService>(MockBehavior.Strict);
 
-            Assert.Throws<ArgumentException>(() => AwsSts.Create(audience!, sts.Object));
-            Assert.Throws<ArgumentException>(() => AwsSts.Create(audience!, "us-east-1"));
+            await Assert.ThrowsAsync<ArgumentNullException>(() => AwsSts.Create(sts.Object).GetTokenAsync(null!, CancellationToken.None));
         }
 
         // Static credentials, so that building a client asks no credential source.
