@@ -23,7 +23,7 @@ namespace WorkOS
         [EnumMember(Value = "widgets:domain-verification:manage")]
         WidgetsDomainVerificationManage,
         [EnumMember(Value = "widgets:sso:manage")]
-        WidgetsSSOManage,
+        WidgetsSsoManage,
         [EnumMember(Value = "widgets:api-keys:manage")]
         WidgetsApiKeysManage,
         [EnumMember(Value = "widgets:dsync:manage")]
