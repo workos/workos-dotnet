@@ -21,7 +21,7 @@ namespace WorkOS
         [EnumMember(Value = "already_claimed")]
         AlreadyClaimed,
         [EnumMember(Value = "ambiguous_saml_options")]
-        AmbiguousSAMLOptions,
+        AmbiguousSamlOptions,
         [EnumMember(Value = "api_key_already_expired")]
         ApiKeyAlreadyExpired,
         [EnumMember(Value = "application_consent_required")]
@@ -30,6 +30,8 @@ namespace WorkOS
         AuthMethodDisabled,
         [EnumMember(Value = "auth_method_mismatch")]
         AuthMethodMismatch,
+        [EnumMember(Value = "auth_method_not_allowed")]
+        AuthMethodNotAllowed,
         [EnumMember(Value = "authentication_method_not_allowed")]
         AuthenticationMethodNotAllowed,
         [EnumMember(Value = "authorization_resource_external_id_conflict")]
@@ -37,7 +39,7 @@ namespace WorkOS
         [EnumMember(Value = "bad_request")]
         BadRequest,
         [EnumMember(Value = "both_saml_and_oidc_options_provided")]
-        BothSAMLAndOidcOptionsProvided,
+        BothSamlAndOidcOptionsProvided,
         [EnumMember(Value = "cannot_deactivate_pending_organization_membership")]
         CannotDeactivatePendingOrganizationMembership,
         [EnumMember(Value = "cannot_delete_last_certificate")]
@@ -71,7 +73,7 @@ namespace WorkOS
         [EnumMember(Value = "connection_deletion_in_progress")]
         ConnectionDeletionInProgress,
         [EnumMember(Value = "connection_is_not_saml")]
-        ConnectionIsNotSAML,
+        ConnectionIsNotSaml,
         [EnumMember(Value = "connection_type_conflicts_with_options")]
         ConnectionTypeConflictsWithOptions,
         [EnumMember(Value = "connection_type_not_supported")]
@@ -82,6 +84,8 @@ namespace WorkOS
         ConnectionTypeOrOptionsRequired,
         [EnumMember(Value = "daily_quota_exceeded")]
         DailyQuotaExceeded,
+        [EnumMember(Value = "default_redirect_uri_required")]
+        DefaultRedirectUriRequired,
         [EnumMember(Value = "directory_sync_disabled")]
         DirectorySyncDisabled,
         [EnumMember(Value = "directory_sync_in_progress")]
@@ -102,6 +106,8 @@ namespace WorkOS
         DuplicateEndpoint,
         [EnumMember(Value = "duplicate_group_role_assignment")]
         DuplicateGroupRoleAssignment,
+        [EnumMember(Value = "duplicate_logout_uri")]
+        DuplicateLogoutUri,
         [EnumMember(Value = "email_already_in_use")]
         EmailAlreadyInUse,
         [EnumMember(Value = "email_already_invited")]
@@ -156,6 +162,8 @@ namespace WorkOS
         ExternalIdAlreadyInUse,
         [EnumMember(Value = "external_id_already_used")]
         ExternalIdAlreadyUsed,
+        [EnumMember(Value = "grant_revoked")]
+        GrantRevoked,
         [EnumMember(Value = "group_membership_limit_exceeded")]
         GroupMembershipLimitExceeded,
         [EnumMember(Value = "group_membership_update_overlap")]
@@ -167,7 +175,7 @@ namespace WorkOS
         [EnumMember(Value = "idp_metadata_fetch_failed")]
         IdpMetadataFetchFailed,
         [EnumMember(Value = "incomplete_saml_options")]
-        IncompleteSAMLOptions,
+        IncompleteSamlOptions,
         [EnumMember(Value = "invalid_agent_access_token")]
         InvalidAgentAccessToken,
         [EnumMember(Value = "invalid_certificate")]
@@ -179,7 +187,7 @@ namespace WorkOS
         [EnumMember(Value = "invalid_email")]
         InvalidEmail,
         [EnumMember(Value = "invalid_idp_sso_url")]
-        InvalidIdpSSOUrl,
+        InvalidIdpSsoUrl,
         [EnumMember(Value = "invalid_invite")]
         InvalidInvite,
         [EnumMember(Value = "invalid_issuer_metadata")]
@@ -188,6 +196,8 @@ namespace WorkOS
         InvalidIssuerUrl,
         [EnumMember(Value = "invalid_locale")]
         InvalidLocale,
+        [EnumMember(Value = "invalid_logout_uri")]
+        InvalidLogoutUri,
         [EnumMember(Value = "invalid_metadata")]
         InvalidMetadata,
         [EnumMember(Value = "invalid_one_time_code")]
@@ -216,6 +226,8 @@ namespace WorkOS
         InvalidUrl,
         [EnumMember(Value = "invalid_user_access_token")]
         InvalidUserAccessToken,
+        [EnumMember(Value = "invalid_wildcard_logout_uri")]
+        InvalidWildcardLogoutUri,
         [EnumMember(Value = "invitation_email_not_sent")]
         InvitationEmailNotSent,
         [EnumMember(Value = "invite_accepted")]
@@ -229,7 +241,7 @@ namespace WorkOS
         [EnumMember(Value = "invite_revoked")]
         InviteRevoked,
         [EnumMember(Value = "ip_address_required")]
-        IpAddressRequired,
+        IPAddressRequired,
         [EnumMember(Value = "issuer_already_trusted")]
         IssuerAlreadyTrusted,
         [EnumMember(Value = "it_contact_already_exists")]
@@ -306,6 +318,8 @@ namespace WorkOS
         PhoneNumberRequired,
         [EnumMember(Value = "production_feature_requires_billing")]
         ProductionFeatureRequiresBilling,
+        [EnumMember(Value = "protected_resource_in_use")]
+        ProtectedResourceInUse,
         [EnumMember(Value = "radar_challenge")]
         RadarChallenge,
         [EnumMember(Value = "radar_email_challenge")]
@@ -337,7 +351,7 @@ namespace WorkOS
         [EnumMember(Value = "role_slug_conflict")]
         RoleSlugConflict,
         [EnumMember(Value = "saml_options_required")]
-        SAMLOptionsRequired,
+        SamlOptionsRequired,
         [EnumMember(Value = "session_expired")]
         SessionExpired,
         [EnumMember(Value = "session_revoked")]
@@ -382,6 +396,8 @@ namespace WorkOS
         UserSessionEnded,
         [EnumMember(Value = "verification_id_required")]
         VerificationIdRequired,
+        [EnumMember(Value = "wildcard_default_redirect_uri_not_allowed")]
+        WildcardDefaultRedirectUriNotAllowed,
         [EnumMember(Value = "wrong_account")]
         WrongAccount,
     }
