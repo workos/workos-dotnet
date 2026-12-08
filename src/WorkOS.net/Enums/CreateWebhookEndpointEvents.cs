@@ -20,6 +20,10 @@ namespace WorkOS
         AgentBlueprintDeleted,
         [EnumMember(Value = "agent.blueprint.updated")]
         AgentBlueprintUpdated,
+        [EnumMember(Value = "agent.identity.deleted")]
+        AgentIdentityDeleted,
+        [EnumMember(Value = "agent.identity.merged")]
+        AgentIdentityMerged,
         [EnumMember(Value = "agent.instance.created")]
         AgentInstanceCreated,
         [EnumMember(Value = "agent.instance.deleted")]
@@ -67,13 +71,13 @@ namespace WorkOS
         [EnumMember(Value = "authentication.passkey_succeeded")]
         AuthenticationPasskeySucceeded,
         [EnumMember(Value = "authentication.sso_failed")]
-        AuthenticationSSOFailed,
+        AuthenticationSsoFailed,
         [EnumMember(Value = "authentication.sso_started")]
-        AuthenticationSSOStarted,
+        AuthenticationSsoStarted,
         [EnumMember(Value = "authentication.sso_succeeded")]
-        AuthenticationSSOSucceeded,
+        AuthenticationSsoSucceeded,
         [EnumMember(Value = "authentication.sso_timed_out")]
-        AuthenticationSSOTimedOut,
+        AuthenticationSsoTimedOut,
         [EnumMember(Value = "radar.challenge_created")]
         RadarChallengeCreated,
         [EnumMember(Value = "authentication.radar_risk_detected")]
@@ -95,11 +99,11 @@ namespace WorkOS
         [EnumMember(Value = "connection.deactivated")]
         ConnectionDeactivated,
         [EnumMember(Value = "connection.saml_certificate_renewal_required")]
-        ConnectionSAMLCertificateRenewalRequired,
+        ConnectionSamlCertificateRenewalRequired,
         [EnumMember(Value = "connection.saml_certificate_renewed")]
-        ConnectionSAMLCertificateRenewed,
+        ConnectionSamlCertificateRenewed,
         [EnumMember(Value = "connection.saml_certificate_replaced")]
-        ConnectionSAMLCertificateReplaced,
+        ConnectionSamlCertificateReplaced,
         [EnumMember(Value = "connection.deleted")]
         ConnectionDeleted,
         [EnumMember(Value = "dsync.activated")]
@@ -242,6 +246,12 @@ namespace WorkOS
         PipesConnectedAccountDisconnected,
         [EnumMember(Value = "pipes.connected_account.reauthorization_needed")]
         PipesConnectedAccountReauthorizationNeeded,
+        [EnumMember(Value = "protected_resource.created")]
+        ProtectedResourceCreated,
+        [EnumMember(Value = "protected_resource.deleted")]
+        ProtectedResourceDeleted,
+        [EnumMember(Value = "protected_resource.updated")]
+        ProtectedResourceUpdated,
         [EnumMember(Value = "session.created")]
         SessionCreated,
         [EnumMember(Value = "session.revoked")]
