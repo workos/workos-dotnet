@@ -114,6 +114,38 @@ namespace WorkOSTests
             Assert.Null(exception);
         }
 
+        [Theory]
+        [InlineData("t={0}, v1={1}, sig={2}")]
+        [InlineData("t={0}, sig={2}, v1={1}")]
+        public void TestVerifyHeaderPrefersV1OverSig(string format)
+        {
+            var timestamp = Now();
+            var valid = Sign(timestamp, ActionPayload);
+            var invalid = Sign(timestamp, ActionPayload, "another_secret");
+            var header = string.Format(CultureInfo.InvariantCulture, format, timestamp, valid, invalid);
+
+            var exception = Record.Exception(() => this.service.VerifyHeader(ActionPayload, header, Secret));
+
+            Assert.Null(exception);
+        }
+
+        [Theory]
+        [InlineData("t={0}, v1={1}, sig={2}")]
+        [InlineData("t={0}, sig={2}, v1={1}")]
+        public void TestVerifyHeaderDoesNotFallBackToSig(string format)
+        {
+            // A valid sig= value must not replace an invalid v1= value.
+            var timestamp = Now();
+            var valid = Sign(timestamp, ActionPayload);
+            var invalid = Sign(timestamp, ActionPayload, "another_secret");
+            var header = string.Format(CultureInfo.InvariantCulture, format, timestamp, invalid, valid);
+
+            var exception = Assert.Throws<InvalidOperationException>(() =>
+                this.service.VerifyHeader(ActionPayload, header, Secret));
+
+            Assert.Contains("Signature does not match", exception.Message);
+        }
+
         [Fact]
         public void TestVerifyHeaderRejectsWrongSignature()
         {
