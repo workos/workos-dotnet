@@ -277,8 +277,8 @@ For integrations where you already know the connection, organization, or
 provider, use the SSO builder:
 
 ```c#
-var url = WorkOSConfiguration.WorkOSClient.SSO.GetAuthorizationUrl(
-    new SSOGetAuthorizationUrlOptions
+var url = WorkOSConfiguration.WorkOSClient.Sso.GetAuthorizationUrl(
+    new SsoGetAuthorizationUrlOptions
     {
         RedirectUri = "https://example.com/callback",
         Connection = "conn_01H...",
@@ -696,7 +696,7 @@ dotnet test test/WorkOSTests/WorkOSTests.csproj -f net8.0
 
 The SDK follows the [Azure SDK mocking guidelines](https://azure.github.io/azure-sdk/dotnet_introduction.html#dotnet-mocking):
 
-- Every generated service class (`UserManagementService`, `SSOService`,
+- Every generated service class (`UserManagementService`, `SsoService`,
   `OrganizationsService`, `DirectorySyncService`, etc.) exposes a
   parameterless constructor. (The hand-maintained `SessionService` requires
   a `WorkOSClient`.)
@@ -732,6 +732,11 @@ clients isolated to the test under test.
 ## SDK Versioning
 
 For our SDKs WorkOS follows a Semantic Versioning process where all releases will have a version X.Y.Z (like 1.0.0) pattern wherein Z would be a bug fix (I.e. 1.0.1), Y would be a minor release (1.1.0) and X would be a major release (2.0.0). We permit any breaking changes to only be released in major versions and strongly recommend reading changelogs before making any major version upgrades.
+
+These guides show how to upgrade to a major version:
+
+- [V7 Migration Guide](docs/V7_MIGRATION_GUIDE.md)
+- [V3 Migration Guide](docs/V3_MIGRATION_GUIDE.md)
 
 ## Beta Releases
 
