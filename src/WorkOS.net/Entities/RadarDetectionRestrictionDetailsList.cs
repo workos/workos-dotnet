@@ -4,7 +4,7 @@ namespace WorkOS
 {
 
     /// <summary>Represents a radar detection restriction details list.</summary>
-    public class RadarDetectionRestrictionDetailsList
+    public class RadarDetectionRestrictionDetailsList : RadarDetectionRestrictionDetails
     {
         public string Type { get; internal set; } = "list";
 

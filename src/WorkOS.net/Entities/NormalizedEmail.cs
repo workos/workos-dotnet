@@ -4,7 +4,7 @@ namespace WorkOS
 {
 
     /// <summary>Represents a normalized email.</summary>
-    public class NormalizedEmail
+    public class NormalizedEmail : RadarDetectionRepeatSignUpDetails
     {
         public string MatchedOn { get; internal set; } = "normalized_email";
 

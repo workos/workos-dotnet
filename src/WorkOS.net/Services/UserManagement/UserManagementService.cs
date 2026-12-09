@@ -29,7 +29,7 @@ namespace WorkOS
         /// <remarks>
         /// Returns the JSON Web Key Set (JWKS) containing the public keys used for verifying access tokens.
         /// </remarks>
-        /// <param name="clientId">Identifies the application making the request to the WorkOS server. You can obtain your client ID from the [API Keys](https://dashboard.workos.com/api-keys) page in the dashboard.</param>
+        /// <param name="clientId">Identifies the application making the request to the WorkOS server. You can find your client ID on the [Applications](https://dashboard.workos.com/applications) page in the dashboard.</param>
         /// <param name="requestOptions">Per-request configuration overrides.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The <see cref="JwksResponse"/> result.</returns>

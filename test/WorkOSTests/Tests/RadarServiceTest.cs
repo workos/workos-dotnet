@@ -61,6 +61,9 @@ namespace WorkOSTests
             Assert.Equal("detection_01HZBC6N1EB1ZY7KG32X", result.Id);
             Assert.Equal("radar_att_01HZBC6N1EB1ZY7KG32X", result.AttemptId);
             Assert.Equal("203.0.113.42", result.IPAddress);
+            Assert.IsType<BotDetection>(result.Evidence);
+            var roundTrip = RequestUtilities.FromJson<RadarDetection>(RequestUtilities.ToJsonString(result));
+            Assert.IsType<BotDetection>(roundTrip.Evidence);
             this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/radar/detections/test_id");
         }
 

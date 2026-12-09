@@ -6,7 +6,7 @@ namespace WorkOS
     using STJS = System.Text.Json.Serialization;
 
     /// <summary>Represents a sms sign in.</summary>
-    public class SmsSignIn
+    public class SmsSignIn : RadarDetectionRestrictionDetails
     {
         public string Type { get; internal set; } = "sms_sign_in";
 

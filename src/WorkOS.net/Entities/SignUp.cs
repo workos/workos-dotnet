@@ -4,7 +4,7 @@ namespace WorkOS
 {
 
     /// <summary>Represents a sign up.</summary>
-    public class SignUp
+    public class SignUp : RadarDetectionRestrictionDetails
     {
         public string Type { get; internal set; } = "sign_up";
     }

@@ -86,6 +86,8 @@ namespace WorkOS
         DailyQuotaExceeded,
         [EnumMember(Value = "default_redirect_uri_required")]
         DefaultRedirectUriRequired,
+        [EnumMember(Value = "deprecated_events")]
+        DeprecatedEvents,
         [EnumMember(Value = "directory_sync_disabled")]
         DirectorySyncDisabled,
         [EnumMember(Value = "directory_sync_in_progress")]

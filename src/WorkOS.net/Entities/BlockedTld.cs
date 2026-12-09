@@ -4,7 +4,7 @@ namespace WorkOS
 {
 
     /// <summary>Represents a blocked tld.</summary>
-    public class BlockedTld
+    public class BlockedTld : RadarDetectionRestrictionDetails
     {
         public string Type { get; internal set; } = "blocked_tld";
     }

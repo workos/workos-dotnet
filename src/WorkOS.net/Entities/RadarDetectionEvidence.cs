@@ -4,6 +4,7 @@ namespace WorkOS
 {
 
     /// <summary>Represents a radar detection evidence.</summary>
+    [Newtonsoft.Json.JsonConverter(typeof(RadarDetectionEvidenceDiscriminatorConverter))]
     public class RadarDetectionEvidence
     {
 
