@@ -4,7 +4,7 @@ namespace WorkOS
 {
 
     /// <summary>Represents a radar detection repeat sign up details email.</summary>
-    public class RadarDetectionRepeatSignUpDetailsEmail
+    public class RadarDetectionRepeatSignUpDetailsEmail : RadarDetectionRepeatSignUpDetails
     {
         public string MatchedOn { get; internal set; } = "email";
 

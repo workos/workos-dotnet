@@ -4,6 +4,7 @@ namespace WorkOS
 {
 
     /// <summary>Represents a radar detection repeat sign up details.</summary>
+    [Newtonsoft.Json.JsonConverter(typeof(RadarDetectionRepeatSignUpDetailsDiscriminatorConverter))]
     public class RadarDetectionRepeatSignUpDetails
     {
     }

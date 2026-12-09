@@ -4,14 +4,8 @@ namespace WorkOS
 {
 
     /// <summary>Represents a stale account.</summary>
-    public class StaleAccount
+    public class StaleAccount : RadarDetectionEvidence
     {
-
-        /// <summary>A human-readable explanation of why Radar fired.</summary>
-        public string Summary { get; set; } = default!;
-
-        /// <summary>The allowlist that overrode the verdict. Only present when an allowlist allowed the attempt.</summary>
-        public RadarDetectionAllowedBy? AllowedBy { get; set; }
 
         /// <summary>The control the evidence is for. Always the same as the detection's `control`.</summary>
         public string Control { get; internal set; } = "stale_account";
