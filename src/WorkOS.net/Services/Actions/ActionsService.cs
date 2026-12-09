@@ -3,6 +3,7 @@ namespace WorkOS
 {
     using System;
     using System.Collections.Generic;
+    using System.Globalization;
     using System.Security.Cryptography;
     using System.Text;
     using Newtonsoft.Json;
@@ -41,7 +42,7 @@ namespace WorkOS
 
         /// <summary>Verify the signature header of an incoming action request.</summary>
         /// <param name="payload">The raw request body string.</param>
-        /// <param name="sigHeader">The signature header value (t=...,sig=...).</param>
+        /// <param name="sigHeader">The <c>WorkOS-Signature</c> header value (<c>t=..., v1=...</c>).</param>
         /// <param name="secret">The action signing secret.</param>
         /// <param name="tolerance">Time tolerance in seconds (default 30).</param>
         public void VerifyHeader(string payload, string sigHeader, string secret, int tolerance = DefaultTolerance)
@@ -82,7 +83,8 @@ namespace WorkOS
         /// <returns>A signed action response with payload and signature.</returns>
         public SignedActionResponse SignResponse(ActionType actionType, ActionVerdict verdict, string secret, string? errorMessage = null)
         {
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            // WorkOS accepts only a JSON number for the timestamp.
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             var objectType = actionType == ActionType.Authentication
                 ? "authentication_action_response"
                 : "user_registration_action_response";
@@ -98,7 +100,7 @@ namespace WorkOS
             }
 
             var payloadJson = JsonConvert.SerializeObject(payloadDict);
-            var signature = ComputeSignature(timestamp, payloadJson, secret);
+            var signature = ComputeSignature(timestamp.ToString(CultureInfo.InvariantCulture), payloadJson, secret);
 
             return new SignedActionResponse
             {
@@ -116,12 +118,19 @@ namespace WorkOS
             foreach (var part in header.Split(','))
             {
                 var trimmed = part.Trim();
-                if (trimmed.StartsWith("t="))
+                if (trimmed.StartsWith("t=", StringComparison.Ordinal))
                 {
                     timestamp = trimmed.Substring(2);
                 }
-                else if (trimmed.StartsWith("sig="))
+                else if (trimmed.StartsWith("v1=", StringComparison.Ordinal))
                 {
+                    // WorkOS sends the signature with the v1 scheme.
+                    signature = trimmed.Substring(3);
+                }
+                else if (signature == null && trimmed.StartsWith("sig=", StringComparison.Ordinal))
+                {
+                    // Earlier SDK versions read only this key. Callers that
+                    // rewrite v1= to sig= continue to work.
                     signature = trimmed.Substring(4);
                 }
             }

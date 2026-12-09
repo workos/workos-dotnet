@@ -3,9 +3,14 @@ namespace WorkOSTests
 {
     using System;
     using System.Collections.Generic;
+    using System.Globalization;
     using System.Net;
     using System.Net.Http;
+    using System.Security.Cryptography;
+    using System.Text;
     using System.Threading.Tasks;
+    using Newtonsoft.Json;
+    using Newtonsoft.Json.Linq;
     using WorkOS;
     using Xunit;
 
@@ -48,6 +53,9 @@ namespace WorkOSTests
 
     public class ActionsServiceTest
     {
+        private const string Secret = "test_secret";
+        private const string ActionPayload = "{\"object\":\"authentication_action_context\",\"id\":\"action_01\"}";
+
         private readonly ActionsService service = new ActionsService();
 
         [Fact]
@@ -81,6 +89,118 @@ namespace WorkOSTests
         {
             Assert.Throws<InvalidOperationException>(() =>
                 this.service.ConstructAction("{}", "t=1234567890,sig=invalid_signature", "test_secret"));
+        }
+
+        [Fact]
+        public void TestVerifyHeaderAcceptsV1Signature()
+        {
+            // WorkOS sends the header in this format: "t=<ms>, v1=<hex>".
+            var timestamp = Now();
+            var header = $"t={timestamp}, v1={Sign(timestamp, ActionPayload)}";
+
+            var exception = Record.Exception(() => this.service.VerifyHeader(ActionPayload, header, Secret));
+
+            Assert.Null(exception);
+        }
+
+        [Fact]
+        public void TestVerifyHeaderAcceptsLegacySigKey()
+        {
+            var timestamp = Now();
+            var header = $"t={timestamp},sig={Sign(timestamp, ActionPayload)}";
+
+            var exception = Record.Exception(() => this.service.VerifyHeader(ActionPayload, header, Secret));
+
+            Assert.Null(exception);
+        }
+
+        [Fact]
+        public void TestVerifyHeaderRejectsWrongSignature()
+        {
+            var timestamp = Now();
+            var header = $"t={timestamp}, v1={Sign(timestamp, ActionPayload, "another_secret")}";
+
+            var exception = Assert.Throws<InvalidOperationException>(() =>
+                this.service.VerifyHeader(ActionPayload, header, Secret));
+
+            Assert.Contains("Signature does not match", exception.Message);
+        }
+
+        [Fact]
+        public void TestVerifyHeaderRejectsStaleTimestamp()
+        {
+            var timestamp = Now() - 60000;
+            var header = $"t={timestamp}, v1={Sign(timestamp, ActionPayload)}";
+
+            var exception = Assert.Throws<InvalidOperationException>(() =>
+                this.service.VerifyHeader(ActionPayload, header, Secret));
+
+            Assert.Contains("tolerance", exception.Message);
+        }
+
+        [Fact]
+        public void TestVerifyHeaderRejectsHeaderWithoutSignature()
+        {
+            Assert.Throws<ArgumentException>(() =>
+                this.service.VerifyHeader(ActionPayload, $"t={Now()}", Secret));
+        }
+
+        [Fact]
+        public void TestConstructActionReturnsPayload()
+        {
+            var timestamp = Now();
+            var header = $"t={timestamp}, v1={Sign(timestamp, ActionPayload)}";
+
+            var action = this.service.ConstructAction(ActionPayload, header, Secret);
+
+            Assert.Equal("authentication_action_context", action["object"]);
+            Assert.Equal("action_01", action["id"]);
+        }
+
+        [Fact]
+        public void TestSignResponseTimestampIsNumber()
+        {
+            var before = Now();
+
+            var result = this.service.SignResponse(ActionType.Authentication, ActionVerdict.Allow, Secret);
+            var payload = WirePayload(result);
+
+            // WorkOS rejects a response that has a string timestamp.
+            Assert.Equal(JTokenType.Integer, payload["timestamp"].Type);
+            var timestamp = payload.Value<long>("timestamp");
+            Assert.InRange(timestamp, before, Now());
+            Assert.Equal(
+                $"{{\"timestamp\":{timestamp},\"verdict\":\"Allow\"}}",
+                payload.ToString(Formatting.None));
+        }
+
+        [Fact]
+        public void TestSignResponseSignatureMatchesWirePayload()
+        {
+            var result = this.service.SignResponse(ActionType.UserRegistration, ActionVerdict.Deny, Secret, "Not allowed");
+            var payload = WirePayload(result);
+
+            // WorkOS signs "<timestamp>.<compact payload JSON>" and compares
+            // the result with the signature in the response.
+            var expected = Sign(payload.Value<long>("timestamp"), payload.ToString(Formatting.None));
+
+            Assert.Equal("Not allowed", payload.Value<string>("error_message"));
+            Assert.Equal(expected, result.Signature);
+        }
+
+        private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+        private static string Sign(long timestamp, string payload, string secret = Secret)
+        {
+            var message = $"{timestamp.ToString(CultureInfo.InvariantCulture)}.{payload}";
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+            return Convert.ToHexString(hmac.ComputeHash(Encoding.UTF8.GetBytes(message))).ToLowerInvariant();
+        }
+
+        // Returns the payload as WorkOS reads it from the response body.
+        private static JObject WirePayload(SignedActionResponse response)
+        {
+            return (JObject)JObject.Parse(JsonConvert.SerializeObject(response))["payload"];
         }
     }
 
