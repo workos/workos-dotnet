@@ -35,6 +35,11 @@ jobs:
   # also touches any other file still counts for the SDK. A new provider's two
   # directories must be added to that list.
   #
+  # Do not add a CHANGELOG.md file to a new provider. release-please creates the
+  # file in the first release PR. If a file with only the line `# Changelog` is
+  # there, release-please moves that line to the end of the file as
+  # `## Changelog`.
+  #
   # Do not force a version with an empty `Release-As:` commit in this repo.
   # release-please hands an empty commit to every provider and, because of
   # exclude-paths, not to the SDK. Set "release-as" on that one package's entry
