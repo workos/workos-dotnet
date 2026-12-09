@@ -25,7 +25,7 @@
       "component": "WorkOS.WorkloadIdentity.GitHubActions",
       "package-name": "WorkOS.WorkloadIdentity.GitHubActions",
       "include-component-in-tag": true,
-      "initial-version": "1.0.0",
+      "initial-version": "0.1.0",
       "extra-files": [
         "WorkOS.WorkloadIdentity.GitHubActions.csproj"
       ],
@@ -36,7 +36,7 @@
       "component": "WorkOS.WorkloadIdentity.Gcp",
       "package-name": "WorkOS.WorkloadIdentity.Gcp",
       "include-component-in-tag": true,
-      "initial-version": "1.0.0",
+      "initial-version": "0.1.0",
       "extra-files": [
         "WorkOS.WorkloadIdentity.Gcp.csproj"
       ],
@@ -47,7 +47,7 @@
       "component": "WorkOS.WorkloadIdentity.Aws",
       "package-name": "WorkOS.WorkloadIdentity.Aws",
       "include-component-in-tag": true,
-      "initial-version": "1.0.0",
+      "initial-version": "0.1.0",
       "extra-files": [
         "WorkOS.WorkloadIdentity.Aws.csproj"
       ],
