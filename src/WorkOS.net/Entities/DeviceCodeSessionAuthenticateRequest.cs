@@ -15,7 +15,7 @@ namespace WorkOS
         public string DeviceCode { get; set; } = default!;
 
         /// <summary>The IP address of the user's request.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>A unique identifier for the device.</summary>
         public string? DeviceId { get; set; }
