@@ -16,6 +16,11 @@ namespace WorkOS
 
         public override object? ReadJson(Newtonsoft.Json.JsonReader reader, Type objectType, object? existingValue, Newtonsoft.Json.JsonSerializer serializer)
         {
+            if (reader.TokenType == JsonToken.Null)
+            {
+                return null;
+            }
+
             var jObject = JObject.Load(reader);
             var discriminatorValue = jObject["type"]?.ToString();
             switch (discriminatorValue)
