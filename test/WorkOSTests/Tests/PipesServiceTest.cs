@@ -27,6 +27,149 @@ namespace WorkOSTests
         }
 
         [Fact]
+        public async Task TestListOrganizationDataIntegrationConfigurationsAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/data_integration_configuration_list_response.json");
+            this.httpMock.MockResponse(HttpMethod.Get, "/organizations/test_organizationId/data_integration_configurations", HttpStatusCode.OK, fixture);
+            var result = await this.service.ListOrganizationDataIntegrationConfigurationsAsync("test_organizationId", new PipesListOrganizationDataIntegrationConfigurationsOptions());
+            Assert.NotNull(result);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/organizations/test_organizationId/data_integration_configurations");
+        }
+
+        [Fact]
+        public async Task TestUpdateOrganizationDataIntegrationConfigurationAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/data_integration_configuration_response.json");
+            this.httpMock.MockResponse(HttpMethod.Put, "/organizations/test_organizationId/data_integration_configurations/test_slug", HttpStatusCode.OK, fixture);
+            var result = await this.service.UpdateOrganizationDataIntegrationConfigurationAsync("test_organizationId", "test_slug", new PipesUpdateOrganizationDataIntegrationConfigurationOptions());
+            Assert.NotNull(result);
+            Assert.Equal("data_integration_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
+            Assert.Equal("org_01EHZNVPK3SFK441A1RGBFSHRT", result.OrganizationId);
+            Assert.Equal("github", result.Slug);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Put, "/organizations/test_organizationId/data_integration_configurations/test_slug");
+        }
+
+        [Fact]
+        public async Task TestGetOrganizationConnectedAccountAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
+            this.httpMock.MockResponse(HttpMethod.Get, "/organizations/test_organization_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
+            var result = await this.service.GetOrganizationConnectedAccountAsync("test_organization_id", "test_slug", new PipesGetOrganizationConnectedAccountOptions());
+            Assert.NotNull(result);
+            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/organizations/test_organization_id/connected_accounts/test_slug");
+        }
+
+        [Fact]
+        public async Task TestCreateOrganizationConnectedAccountAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
+            this.httpMock.MockResponse(HttpMethod.Post, "/organizations/test_organization_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
+            var options = new PipesCreateOrganizationConnectedAccountOptions();
+            options.UserId = "test_user_id";
+            var result = await this.service.CreateOrganizationConnectedAccountAsync("test_organization_id", "test_slug", options);
+            Assert.NotNull(result);
+            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Post, "/organizations/test_organization_id/connected_accounts/test_slug");
+            await this.httpMock.AssertRequestBodyContainsAsync("user_id", "test_user_id");
+        }
+
+        [Fact]
+        public async Task TestUpdateOrganizationConnectedAccountAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
+            this.httpMock.MockResponse(HttpMethod.Put, "/organizations/test_organization_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
+            var options = new PipesUpdateOrganizationConnectedAccountOptions();
+            options.UserId = "test_user_id";
+            var result = await this.service.UpdateOrganizationConnectedAccountAsync("test_organization_id", "test_slug", options);
+            Assert.NotNull(result);
+            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Put, "/organizations/test_organization_id/connected_accounts/test_slug");
+            await this.httpMock.AssertRequestBodyContainsAsync("user_id", "test_user_id");
+        }
+
+        [Fact]
+        public async Task TestDeleteOrganizationConnectedAccountAsync()
+        {
+            this.httpMock.MockResponse(HttpMethod.Delete, "/organizations/test_organization_id/connected_accounts/test_slug", HttpStatusCode.NoContent, "");
+            await this.service.DeleteOrganizationConnectedAccountAsync("test_organization_id", "test_slug", new PipesDeleteOrganizationConnectedAccountOptions());
+            this.httpMock.AssertRequestWasMade(HttpMethod.Delete, "/organizations/test_organization_id/connected_accounts/test_slug");
+        }
+
+        [Fact]
+        public async Task TestListOrganizationDataProvidersAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/data_integrations_list_response.json");
+            this.httpMock.MockResponse(HttpMethod.Get, "/organizations/test_organization_id/data_providers", HttpStatusCode.OK, fixture);
+            var result = await this.service.ListOrganizationDataProvidersAsync("test_organization_id", new PipesListOrganizationDataProvidersOptions());
+            Assert.NotNull(result);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/organizations/test_organization_id/data_providers");
+        }
+
+        [Fact]
+        public async Task TestGetUserConnectedAccountAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
+            this.httpMock.MockResponse(HttpMethod.Get, "/user_management/users/test_user_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
+            var result = await this.service.GetUserConnectedAccountAsync("test_user_id", "test_slug", new PipesGetUserConnectedAccountOptions());
+            Assert.NotNull(result);
+            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/user_management/users/test_user_id/connected_accounts/test_slug");
+        }
+
+        [Fact]
+        public async Task TestCreateUserConnectedAccountAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
+            this.httpMock.MockResponse(HttpMethod.Post, "/user_management/users/test_user_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
+            var result = await this.service.CreateUserConnectedAccountAsync("test_user_id", "test_slug", new PipesCreateUserConnectedAccountOptions());
+            Assert.NotNull(result);
+            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Post, "/user_management/users/test_user_id/connected_accounts/test_slug");
+        }
+
+        [Fact]
+        public async Task TestUpdateUserConnectedAccountAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
+            this.httpMock.MockResponse(HttpMethod.Put, "/user_management/users/test_user_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
+            var result = await this.service.UpdateUserConnectedAccountAsync("test_user_id", "test_slug", new PipesUpdateUserConnectedAccountOptions());
+            Assert.NotNull(result);
+            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
+            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Put, "/user_management/users/test_user_id/connected_accounts/test_slug");
+        }
+
+        [Fact]
+        public async Task TestDeleteUserConnectedAccountAsync()
+        {
+            this.httpMock.MockResponse(HttpMethod.Delete, "/user_management/users/test_user_id/connected_accounts/test_slug", HttpStatusCode.NoContent, "");
+            await this.service.DeleteUserConnectedAccountAsync("test_user_id", "test_slug", new PipesDeleteUserConnectedAccountOptions());
+            this.httpMock.AssertRequestWasMade(HttpMethod.Delete, "/user_management/users/test_user_id/connected_accounts/test_slug");
+        }
+
+        [Fact]
+        public async Task TestListUserDataProvidersAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/data_integrations_list_response.json");
+            this.httpMock.MockResponse(HttpMethod.Get, "/user_management/users/test_user_id/data_providers", HttpStatusCode.OK, fixture);
+            var result = await this.service.ListUserDataProvidersAsync("test_user_id", new PipesListUserDataProvidersOptions());
+            Assert.NotNull(result);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/user_management/users/test_user_id/data_providers");
+        }
+
+        [Fact]
         public async Task TestListDataIntegrationsAsync()
         {
             var fixture = System.IO.File.ReadAllText("testdata/list_data_integration.json");
@@ -259,126 +402,6 @@ namespace WorkOSTests
         }
 
         [Fact]
-        public async Task TestGetOrganizationConnectedAccountAsync()
-        {
-            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
-            this.httpMock.MockResponse(HttpMethod.Get, "/organizations/test_organization_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
-            var result = await this.service.GetOrganizationConnectedAccountAsync("test_organization_id", "test_slug", new PipesGetOrganizationConnectedAccountOptions());
-            Assert.NotNull(result);
-            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
-            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/organizations/test_organization_id/connected_accounts/test_slug");
-        }
-
-        [Fact]
-        public async Task TestCreateOrganizationConnectedAccountAsync()
-        {
-            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
-            this.httpMock.MockResponse(HttpMethod.Post, "/organizations/test_organization_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
-            var options = new PipesCreateOrganizationConnectedAccountOptions();
-            options.UserId = "test_user_id";
-            var result = await this.service.CreateOrganizationConnectedAccountAsync("test_organization_id", "test_slug", options);
-            Assert.NotNull(result);
-            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
-            this.httpMock.AssertRequestWasMade(HttpMethod.Post, "/organizations/test_organization_id/connected_accounts/test_slug");
-            await this.httpMock.AssertRequestBodyContainsAsync("user_id", "test_user_id");
-        }
-
-        [Fact]
-        public async Task TestUpdateOrganizationConnectedAccountAsync()
-        {
-            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
-            this.httpMock.MockResponse(HttpMethod.Put, "/organizations/test_organization_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
-            var options = new PipesUpdateOrganizationConnectedAccountOptions();
-            options.UserId = "test_user_id";
-            var result = await this.service.UpdateOrganizationConnectedAccountAsync("test_organization_id", "test_slug", options);
-            Assert.NotNull(result);
-            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
-            this.httpMock.AssertRequestWasMade(HttpMethod.Put, "/organizations/test_organization_id/connected_accounts/test_slug");
-            await this.httpMock.AssertRequestBodyContainsAsync("user_id", "test_user_id");
-        }
-
-        [Fact]
-        public async Task TestDeleteOrganizationConnectedAccountAsync()
-        {
-            this.httpMock.MockResponse(HttpMethod.Delete, "/organizations/test_organization_id/connected_accounts/test_slug", HttpStatusCode.NoContent, "");
-            await this.service.DeleteOrganizationConnectedAccountAsync("test_organization_id", "test_slug", new PipesDeleteOrganizationConnectedAccountOptions());
-            this.httpMock.AssertRequestWasMade(HttpMethod.Delete, "/organizations/test_organization_id/connected_accounts/test_slug");
-        }
-
-        [Fact]
-        public async Task TestListOrganizationDataProvidersAsync()
-        {
-            var fixture = System.IO.File.ReadAllText("testdata/data_integrations_list_response.json");
-            this.httpMock.MockResponse(HttpMethod.Get, "/organizations/test_organization_id/data_providers", HttpStatusCode.OK, fixture);
-            var result = await this.service.ListOrganizationDataProvidersAsync("test_organization_id", new PipesListOrganizationDataProvidersOptions());
-            Assert.NotNull(result);
-            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/organizations/test_organization_id/data_providers");
-        }
-
-        [Fact]
-        public async Task TestGetUserConnectedAccountAsync()
-        {
-            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
-            this.httpMock.MockResponse(HttpMethod.Get, "/user_management/users/test_user_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
-            var result = await this.service.GetUserConnectedAccountAsync("test_user_id", "test_slug", new PipesGetUserConnectedAccountOptions());
-            Assert.NotNull(result);
-            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
-            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/user_management/users/test_user_id/connected_accounts/test_slug");
-        }
-
-        [Fact]
-        public async Task TestCreateUserConnectedAccountAsync()
-        {
-            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
-            this.httpMock.MockResponse(HttpMethod.Post, "/user_management/users/test_user_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
-            var result = await this.service.CreateUserConnectedAccountAsync("test_user_id", "test_slug", new PipesCreateUserConnectedAccountOptions());
-            Assert.NotNull(result);
-            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
-            this.httpMock.AssertRequestWasMade(HttpMethod.Post, "/user_management/users/test_user_id/connected_accounts/test_slug");
-        }
-
-        [Fact]
-        public async Task TestUpdateUserConnectedAccountAsync()
-        {
-            var fixture = System.IO.File.ReadAllText("testdata/connected_account.json");
-            this.httpMock.MockResponse(HttpMethod.Put, "/user_management/users/test_user_id/connected_accounts/test_slug", HttpStatusCode.OK, fixture);
-            var result = await this.service.UpdateUserConnectedAccountAsync("test_user_id", "test_slug", new PipesUpdateUserConnectedAccountOptions());
-            Assert.NotNull(result);
-            Assert.Equal("data_installation_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.CreatedAt);
-            Assert.Equal("2024-01-16T14:20:00.000Z", result.UpdatedAt);
-            this.httpMock.AssertRequestWasMade(HttpMethod.Put, "/user_management/users/test_user_id/connected_accounts/test_slug");
-        }
-
-        [Fact]
-        public async Task TestDeleteUserConnectedAccountAsync()
-        {
-            this.httpMock.MockResponse(HttpMethod.Delete, "/user_management/users/test_user_id/connected_accounts/test_slug", HttpStatusCode.NoContent, "");
-            await this.service.DeleteUserConnectedAccountAsync("test_user_id", "test_slug", new PipesDeleteUserConnectedAccountOptions());
-            this.httpMock.AssertRequestWasMade(HttpMethod.Delete, "/user_management/users/test_user_id/connected_accounts/test_slug");
-        }
-
-        [Fact]
-        public async Task TestListUserDataProvidersAsync()
-        {
-            var fixture = System.IO.File.ReadAllText("testdata/data_integrations_list_response.json");
-            this.httpMock.MockResponse(HttpMethod.Get, "/user_management/users/test_user_id/data_providers", HttpStatusCode.OK, fixture);
-            var result = await this.service.ListUserDataProvidersAsync("test_user_id", new PipesListUserDataProvidersOptions());
-            Assert.NotNull(result);
-            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/user_management/users/test_user_id/data_providers");
-        }
-
-        [Fact]
         public async Task TestListDataIntegrationsAutoPagingAsync()
         {
             var fixture = System.IO.File.ReadAllText("testdata/data_integration.json");
@@ -414,35 +437,35 @@ namespace WorkOSTests
         public async Task TestError401()
         {
             this.httpMock.MockResponseForAnyRequest(HttpStatusCode.Unauthorized, "{\"code\":\"unauthorized\",\"message\":\"Unauthorized\"}");
-            await Assert.ThrowsAsync<AuthenticationException>(() => this.service.ListDataIntegrationsAsync(new PipesListDataIntegrationsOptions()));
+            await Assert.ThrowsAsync<AuthenticationException>(() => this.service.ListOrganizationDataIntegrationConfigurationsAsync("test_organizationId", new PipesListOrganizationDataIntegrationConfigurationsOptions()));
         }
 
         [Fact]
         public async Task TestError404()
         {
             this.httpMock.MockResponseForAnyRequest(HttpStatusCode.NotFound, "{\"code\":\"not_found\",\"message\":\"Not Found\"}");
-            await Assert.ThrowsAsync<NotFoundException>(() => this.service.ListDataIntegrationsAsync(new PipesListDataIntegrationsOptions()));
+            await Assert.ThrowsAsync<NotFoundException>(() => this.service.ListOrganizationDataIntegrationConfigurationsAsync("test_organizationId", new PipesListOrganizationDataIntegrationConfigurationsOptions()));
         }
 
         [Fact]
         public async Task TestError422()
         {
             this.httpMock.MockResponseForAnyRequest((HttpStatusCode)422, "{\"code\":\"unprocessable_entity\",\"message\":\"Unprocessable\"}");
-            await Assert.ThrowsAsync<UnprocessableEntityException>(() => this.service.ListDataIntegrationsAsync(new PipesListDataIntegrationsOptions()));
+            await Assert.ThrowsAsync<UnprocessableEntityException>(() => this.service.ListOrganizationDataIntegrationConfigurationsAsync("test_organizationId", new PipesListOrganizationDataIntegrationConfigurationsOptions()));
         }
 
         [Fact]
         public async Task TestError429()
         {
             this.httpMock.MockResponseForAnyRequest((HttpStatusCode)429, "{\"code\":\"too_many_requests\",\"message\":\"Too Many Requests\"}");
-            await Assert.ThrowsAsync<RateLimitExceededException>(() => this.service.ListDataIntegrationsAsync(new PipesListDataIntegrationsOptions()));
+            await Assert.ThrowsAsync<RateLimitExceededException>(() => this.service.ListOrganizationDataIntegrationConfigurationsAsync("test_organizationId", new PipesListOrganizationDataIntegrationConfigurationsOptions()));
         }
 
         [Fact]
         public async Task TestError500()
         {
             this.httpMock.MockResponseForAnyRequest(HttpStatusCode.InternalServerError, "{\"code\":\"server_error\",\"message\":\"Server Error\"}");
-            await Assert.ThrowsAsync<ServerException>(() => this.service.ListDataIntegrationsAsync(new PipesListDataIntegrationsOptions()));
+            await Assert.ThrowsAsync<ServerException>(() => this.service.ListOrganizationDataIntegrationConfigurationsAsync("test_organizationId", new PipesListOrganizationDataIntegrationConfigurationsOptions()));
         }
     }
 }

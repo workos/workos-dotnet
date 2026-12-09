@@ -24,6 +24,253 @@ namespace WorkOS
         /// <param name="client">The HTTP client used to make API requests.</param>
         public PipesService(WorkOSClient client) : base(client) { }
 
+        /// <summary>List providers for an organization</summary>
+        /// <remarks>
+        /// Returns a list of all providers available to the specified organization, along with any configured custom OAuth scopes, enabled state, and organization-managed credentials where applicable.
+        /// </remarks>
+        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier to list provider configurations for.</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="DataIntegrationConfigurationListResponse"/> result.</returns>
+        public virtual async Task<DataIntegrationConfigurationListResponse> ListOrganizationDataIntegrationConfigurationsAsync(string organizationId, PipesListOrganizationDataIntegrationConfigurationsOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.GetAsync<DataIntegrationConfigurationListResponse>($"/organizations/{Uri.EscapeDataString(organizationId)}/data_integration_configurations", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="ListOrganizationDataIntegrationConfigurationsAsync"/>.</summary>
+        public virtual Task<DataIntegrationConfigurationListResponse> ListOrganizationDataIntegrationConfigurations(string organizationId, PipesListOrganizationDataIntegrationConfigurationsOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.ListOrganizationDataIntegrationConfigurationsAsync(organizationId, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Configure a provider for an organization</summary>
+        /// <remarks>
+        /// Creates or updates an organization's provider configuration. Use this endpoint to enable or disable a provider, set custom OAuth scopes, or supply organization-managed OAuth credentials.
+        /// </remarks>
+        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier to configure the provider for.</param>
+        /// <param name="slug">The slug identifier of the provider to configure (e.g., `github`, `slack`, `notion`).</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="DataIntegrationConfigurationResponse"/> result.</returns>
+        public virtual async Task<DataIntegrationConfigurationResponse> UpdateOrganizationDataIntegrationConfigurationAsync(string organizationId, string slug, PipesUpdateOrganizationDataIntegrationConfigurationOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.PutAsync<DataIntegrationConfigurationResponse>($"/organizations/{Uri.EscapeDataString(organizationId)}/data_integration_configurations/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="UpdateOrganizationDataIntegrationConfigurationAsync"/>.</summary>
+        public virtual Task<DataIntegrationConfigurationResponse> UpdateOrganizationDataIntegrationConfiguration(string organizationId, string slug, PipesUpdateOrganizationDataIntegrationConfigurationOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.UpdateOrganizationDataIntegrationConfigurationAsync(organizationId, slug, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Get an organization connected account</summary>
+        /// <remarks>
+        /// Retrieves an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
+        /// </remarks>
+        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier.</param>
+        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
+        public virtual async Task<ConnectedAccount> GetOrganizationConnectedAccountAsync(string organizationId, string slug, PipesGetOrganizationConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.GetAsync<ConnectedAccount>($"/organizations/{Uri.EscapeDataString(organizationId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="GetOrganizationConnectedAccountAsync"/>.</summary>
+        public virtual Task<ConnectedAccount> GetOrganizationConnectedAccount(string organizationId, string slug, PipesGetOrganizationConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.GetOrganizationConnectedAccountAsync(organizationId, slug, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Import an organization connected account</summary>
+        /// <remarks>
+        /// Imports an organization-owned [connected account](https://workos.com/docs/reference/pipes/connected-account) by providing OAuth tokens directly. Omit `connection_intent` to create only the compatibility connection, or set it to `add` to explicitly create another connection. This creation-only endpoint does not accept `connected_account_id` or reauthorization intent.
+        /// </remarks>
+        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier.</param>
+        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
+        public virtual async Task<ConnectedAccount> CreateOrganizationConnectedAccountAsync(string organizationId, string slug, PipesCreateOrganizationConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.PostAsync<ConnectedAccount>($"/organizations/{Uri.EscapeDataString(organizationId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="CreateOrganizationConnectedAccountAsync"/>.</summary>
+        public virtual Task<ConnectedAccount> CreateOrganizationConnectedAccount(string organizationId, string slug, PipesCreateOrganizationConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.CreateOrganizationConnectedAccountAsync(organizationId, slug, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Update an organization connected account</summary>
+        /// <remarks>
+        /// Updates an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
+        /// </remarks>
+        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier.</param>
+        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
+        public virtual async Task<ConnectedAccount> UpdateOrganizationConnectedAccountAsync(string organizationId, string slug, PipesUpdateOrganizationConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.PutAsync<ConnectedAccount>($"/organizations/{Uri.EscapeDataString(organizationId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="UpdateOrganizationConnectedAccountAsync"/>.</summary>
+        public virtual Task<ConnectedAccount> UpdateOrganizationConnectedAccount(string organizationId, string slug, PipesUpdateOrganizationConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.UpdateOrganizationConnectedAccountAsync(organizationId, slug, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Delete an organization connected account</summary>
+        /// <remarks>
+        /// Disconnects the organization's account for the provider, including removing any stored access and refresh tokens. A member will need to reauthorize if the organization wants to reconnect. This does not revoke access on the provider side.
+        /// </remarks>
+        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier.</param>
+        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        public virtual async Task DeleteOrganizationConnectedAccountAsync(string organizationId, string slug, PipesDeleteOrganizationConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            await this.DeleteAsync($"/organizations/{Uri.EscapeDataString(organizationId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="DeleteOrganizationConnectedAccountAsync"/>.</summary>
+        public virtual Task DeleteOrganizationConnectedAccount(string organizationId, string slug, PipesDeleteOrganizationConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.DeleteOrganizationConnectedAccountAsync(organizationId, slug, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>List providers for an organization</summary>
+        /// <remarks>
+        /// Retrieves the organization-owned providers configured for your environment and the organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) information for each. Providers owned by individual users are not included.
+        /// </remarks>
+        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier to list providers and connected accounts for.</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="DataIntegrationsListResponse"/> result.</returns>
+        public virtual async Task<DataIntegrationsListResponse> ListOrganizationDataProvidersAsync(string organizationId, PipesListOrganizationDataProvidersOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.GetAsync<DataIntegrationsListResponse>($"/organizations/{Uri.EscapeDataString(organizationId)}/data_providers", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="ListOrganizationDataProvidersAsync"/>.</summary>
+        public virtual Task<DataIntegrationsListResponse> ListOrganizationDataProviders(string organizationId, PipesListOrganizationDataProvidersOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.ListOrganizationDataProvidersAsync(organizationId, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Get a connected account</summary>
+        /// <remarks>
+        /// Retrieves a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
+        /// </remarks>
+        /// <param name="userId">A [User](https://workos.com/docs/reference/authkit/user) identifier.</param>
+        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
+        public virtual async Task<ConnectedAccount> GetUserConnectedAccountAsync(string userId, string slug, PipesGetUserConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.GetAsync<ConnectedAccount>($"/user_management/users/{Uri.EscapeDataString(userId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="GetUserConnectedAccountAsync"/>.</summary>
+        public virtual Task<ConnectedAccount> GetUserConnectedAccount(string userId, string slug, PipesGetUserConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.GetUserConnectedAccountAsync(userId, slug, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Import a connected account</summary>
+        /// <remarks>
+        /// Imports a [connected account](https://workos.com/docs/reference/pipes/connected-account) for a user by providing OAuth tokens directly. Use this to migrate existing connections or set up connections without going through the OAuth flow.
+        /// </remarks>
+        /// <param name="userId">A [User](https://workos.com/docs/reference/authkit/user) identifier.</param>
+        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
+        public virtual async Task<ConnectedAccount> CreateUserConnectedAccountAsync(string userId, string slug, PipesCreateUserConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.PostAsync<ConnectedAccount>($"/user_management/users/{Uri.EscapeDataString(userId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="CreateUserConnectedAccountAsync"/>.</summary>
+        public virtual Task<ConnectedAccount> CreateUserConnectedAccount(string userId, string slug, PipesCreateUserConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.CreateUserConnectedAccountAsync(userId, slug, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Update a connected account</summary>
+        /// <remarks>
+        /// Updates a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
+        /// </remarks>
+        /// <param name="userId">A [User](https://workos.com/docs/reference/authkit/user) identifier.</param>
+        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
+        public virtual async Task<ConnectedAccount> UpdateUserConnectedAccountAsync(string userId, string slug, PipesUpdateUserConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.PutAsync<ConnectedAccount>($"/user_management/users/{Uri.EscapeDataString(userId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="UpdateUserConnectedAccountAsync"/>.</summary>
+        public virtual Task<ConnectedAccount> UpdateUserConnectedAccount(string userId, string slug, PipesUpdateUserConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.UpdateUserConnectedAccountAsync(userId, slug, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Delete a connected account</summary>
+        /// <remarks>
+        /// Disconnects WorkOS's account for the user, including removing any stored access and refresh tokens. The user will need to reauthorize if they want to reconnect. Access is not revoked on the provider side, except for the WorkOS OAuth provider, whose underlying AuthKit grant is revoked.
+        /// </remarks>
+        /// <param name="userId">A [User](https://workos.com/docs/reference/authkit/user) identifier.</param>
+        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        public virtual async Task DeleteUserConnectedAccountAsync(string userId, string slug, PipesDeleteUserConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            await this.DeleteAsync($"/user_management/users/{Uri.EscapeDataString(userId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="DeleteUserConnectedAccountAsync"/>.</summary>
+        public virtual Task DeleteUserConnectedAccount(string userId, string slug, PipesDeleteUserConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.DeleteUserConnectedAccountAsync(userId, slug, options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>List providers for a user</summary>
+        /// <remarks>
+        /// Retrieves a list of available providers and the user's connection status for each. Returns all providers configured for your environment, along with the user's [connected account](https://workos.com/docs/reference/pipes/connected-account) information where applicable.
+        /// </remarks>
+        /// <param name="userId">A [User](https://workos.com/docs/reference/authkit/user) identifier to list providers and connected accounts for.</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="DataIntegrationsListResponse"/> result.</returns>
+        public virtual async Task<DataIntegrationsListResponse> ListUserDataProvidersAsync(string userId, PipesListUserDataProvidersOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.GetAsync<DataIntegrationsListResponse>($"/user_management/users/{Uri.EscapeDataString(userId)}/data_providers", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="ListUserDataProvidersAsync"/>.</summary>
+        public virtual Task<DataIntegrationsListResponse> ListUserDataProviders(string userId, PipesListUserDataProvidersOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.ListUserDataProvidersAsync(userId, options, requestOptions, cancellationToken);
+        }
+
         /// <summary>List data integrations</summary>
         /// <remarks>
         /// Lists the environment's data integrations configured with `custom` or `organization` credentials, including custom providers and API key integrations. Both user-owned and organization-owned roots are returned, each as its own row with an `ownership`; filter with `ownership` to return only one kind.
@@ -343,212 +590,6 @@ namespace WorkOS
         public virtual Task<DataIntegrationAccessTokenResponse> GetAccessToken(string provider, PipesGetAccessTokenOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
         {
             return this.GetAccessTokenAsync(provider, options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Get an organization connected account</summary>
-        /// <remarks>
-        /// Retrieves an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
-        /// </remarks>
-        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier.</param>
-        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
-        /// <param name="options">Request options.</param>
-        /// <param name="requestOptions">Per-request configuration overrides.</param>
-        /// <param name="cancellationToken">Cancellation token.</param>
-        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
-        public virtual async Task<ConnectedAccount> GetOrganizationConnectedAccountAsync(string organizationId, string slug, PipesGetOrganizationConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return await this.GetAsync<ConnectedAccount>($"/organizations/{Uri.EscapeDataString(organizationId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Compatibility wrapper for <see cref="GetOrganizationConnectedAccountAsync"/>.</summary>
-        public virtual Task<ConnectedAccount> GetOrganizationConnectedAccount(string organizationId, string slug, PipesGetOrganizationConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return this.GetOrganizationConnectedAccountAsync(organizationId, slug, options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Import an organization connected account</summary>
-        /// <remarks>
-        /// Imports an organization-owned [connected account](https://workos.com/docs/reference/pipes/connected-account) by providing OAuth tokens directly. Omit `connection_intent` to create only the compatibility connection, or set it to `add` to explicitly create another connection. This creation-only endpoint does not accept `connected_account_id` or reauthorization intent.
-        /// </remarks>
-        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier.</param>
-        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
-        /// <param name="options">Request options.</param>
-        /// <param name="requestOptions">Per-request configuration overrides.</param>
-        /// <param name="cancellationToken">Cancellation token.</param>
-        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
-        public virtual async Task<ConnectedAccount> CreateOrganizationConnectedAccountAsync(string organizationId, string slug, PipesCreateOrganizationConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return await this.PostAsync<ConnectedAccount>($"/organizations/{Uri.EscapeDataString(organizationId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Compatibility wrapper for <see cref="CreateOrganizationConnectedAccountAsync"/>.</summary>
-        public virtual Task<ConnectedAccount> CreateOrganizationConnectedAccount(string organizationId, string slug, PipesCreateOrganizationConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return this.CreateOrganizationConnectedAccountAsync(organizationId, slug, options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Update an organization connected account</summary>
-        /// <remarks>
-        /// Updates an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
-        /// </remarks>
-        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier.</param>
-        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
-        /// <param name="options">Request options.</param>
-        /// <param name="requestOptions">Per-request configuration overrides.</param>
-        /// <param name="cancellationToken">Cancellation token.</param>
-        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
-        public virtual async Task<ConnectedAccount> UpdateOrganizationConnectedAccountAsync(string organizationId, string slug, PipesUpdateOrganizationConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return await this.PutAsync<ConnectedAccount>($"/organizations/{Uri.EscapeDataString(organizationId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Compatibility wrapper for <see cref="UpdateOrganizationConnectedAccountAsync"/>.</summary>
-        public virtual Task<ConnectedAccount> UpdateOrganizationConnectedAccount(string organizationId, string slug, PipesUpdateOrganizationConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return this.UpdateOrganizationConnectedAccountAsync(organizationId, slug, options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Delete an organization connected account</summary>
-        /// <remarks>
-        /// Disconnects the organization's account for the provider, including removing any stored access and refresh tokens. A member will need to reauthorize if the organization wants to reconnect. This does not revoke access on the provider side.
-        /// </remarks>
-        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier.</param>
-        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
-        /// <param name="options">Request options.</param>
-        /// <param name="requestOptions">Per-request configuration overrides.</param>
-        /// <param name="cancellationToken">Cancellation token.</param>
-        public virtual async Task DeleteOrganizationConnectedAccountAsync(string organizationId, string slug, PipesDeleteOrganizationConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            await this.DeleteAsync($"/organizations/{Uri.EscapeDataString(organizationId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Compatibility wrapper for <see cref="DeleteOrganizationConnectedAccountAsync"/>.</summary>
-        public virtual Task DeleteOrganizationConnectedAccount(string organizationId, string slug, PipesDeleteOrganizationConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return this.DeleteOrganizationConnectedAccountAsync(organizationId, slug, options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>List providers for an organization</summary>
-        /// <remarks>
-        /// Retrieves the organization-owned providers configured for your environment and the organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) information for each. Providers owned by individual users are not included.
-        /// </remarks>
-        /// <param name="organizationId">An [Organization](https://workos.com/docs/reference/organization) identifier to list providers and connected accounts for.</param>
-        /// <param name="options">Request options.</param>
-        /// <param name="requestOptions">Per-request configuration overrides.</param>
-        /// <param name="cancellationToken">Cancellation token.</param>
-        /// <returns>The <see cref="DataIntegrationsListResponse"/> result.</returns>
-        public virtual async Task<DataIntegrationsListResponse> ListOrganizationDataProvidersAsync(string organizationId, PipesListOrganizationDataProvidersOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return await this.GetAsync<DataIntegrationsListResponse>($"/organizations/{Uri.EscapeDataString(organizationId)}/data_providers", options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Compatibility wrapper for <see cref="ListOrganizationDataProvidersAsync"/>.</summary>
-        public virtual Task<DataIntegrationsListResponse> ListOrganizationDataProviders(string organizationId, PipesListOrganizationDataProvidersOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return this.ListOrganizationDataProvidersAsync(organizationId, options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Get a connected account</summary>
-        /// <remarks>
-        /// Retrieves a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
-        /// </remarks>
-        /// <param name="userId">A [User](https://workos.com/docs/reference/authkit/user) identifier.</param>
-        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
-        /// <param name="options">Request options.</param>
-        /// <param name="requestOptions">Per-request configuration overrides.</param>
-        /// <param name="cancellationToken">Cancellation token.</param>
-        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
-        public virtual async Task<ConnectedAccount> GetUserConnectedAccountAsync(string userId, string slug, PipesGetUserConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return await this.GetAsync<ConnectedAccount>($"/user_management/users/{Uri.EscapeDataString(userId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Compatibility wrapper for <see cref="GetUserConnectedAccountAsync"/>.</summary>
-        public virtual Task<ConnectedAccount> GetUserConnectedAccount(string userId, string slug, PipesGetUserConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return this.GetUserConnectedAccountAsync(userId, slug, options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Import a connected account</summary>
-        /// <remarks>
-        /// Imports a [connected account](https://workos.com/docs/reference/pipes/connected-account) for a user by providing OAuth tokens directly. Use this to migrate existing connections or set up connections without going through the OAuth flow.
-        /// </remarks>
-        /// <param name="userId">A [User](https://workos.com/docs/reference/authkit/user) identifier.</param>
-        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
-        /// <param name="options">Request options.</param>
-        /// <param name="requestOptions">Per-request configuration overrides.</param>
-        /// <param name="cancellationToken">Cancellation token.</param>
-        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
-        public virtual async Task<ConnectedAccount> CreateUserConnectedAccountAsync(string userId, string slug, PipesCreateUserConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return await this.PostAsync<ConnectedAccount>($"/user_management/users/{Uri.EscapeDataString(userId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Compatibility wrapper for <see cref="CreateUserConnectedAccountAsync"/>.</summary>
-        public virtual Task<ConnectedAccount> CreateUserConnectedAccount(string userId, string slug, PipesCreateUserConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return this.CreateUserConnectedAccountAsync(userId, slug, options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Update a connected account</summary>
-        /// <remarks>
-        /// Updates a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
-        /// </remarks>
-        /// <param name="userId">A [User](https://workos.com/docs/reference/authkit/user) identifier.</param>
-        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
-        /// <param name="options">Request options.</param>
-        /// <param name="requestOptions">Per-request configuration overrides.</param>
-        /// <param name="cancellationToken">Cancellation token.</param>
-        /// <returns>The <see cref="ConnectedAccount"/> result.</returns>
-        public virtual async Task<ConnectedAccount> UpdateUserConnectedAccountAsync(string userId, string slug, PipesUpdateUserConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return await this.PutAsync<ConnectedAccount>($"/user_management/users/{Uri.EscapeDataString(userId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Compatibility wrapper for <see cref="UpdateUserConnectedAccountAsync"/>.</summary>
-        public virtual Task<ConnectedAccount> UpdateUserConnectedAccount(string userId, string slug, PipesUpdateUserConnectedAccountOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return this.UpdateUserConnectedAccountAsync(userId, slug, options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Delete a connected account</summary>
-        /// <remarks>
-        /// Disconnects WorkOS's account for the user, including removing any stored access and refresh tokens. The user will need to reauthorize if they want to reconnect. Access is not revoked on the provider side, except for the WorkOS OAuth provider, whose underlying AuthKit grant is revoked.
-        /// </remarks>
-        /// <param name="userId">A [User](https://workos.com/docs/reference/authkit/user) identifier.</param>
-        /// <param name="slug">The slug identifier of the provider (e.g., `github`, `slack`, `notion`).</param>
-        /// <param name="options">Request options.</param>
-        /// <param name="requestOptions">Per-request configuration overrides.</param>
-        /// <param name="cancellationToken">Cancellation token.</param>
-        public virtual async Task DeleteUserConnectedAccountAsync(string userId, string slug, PipesDeleteUserConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            await this.DeleteAsync($"/user_management/users/{Uri.EscapeDataString(userId)}/connected_accounts/{Uri.EscapeDataString(slug)}", options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Compatibility wrapper for <see cref="DeleteUserConnectedAccountAsync"/>.</summary>
-        public virtual Task DeleteUserConnectedAccount(string userId, string slug, PipesDeleteUserConnectedAccountOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return this.DeleteUserConnectedAccountAsync(userId, slug, options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>List providers for a user</summary>
-        /// <remarks>
-        /// Retrieves a list of available providers and the user's connection status for each. Returns all providers configured for your environment, along with the user's [connected account](https://workos.com/docs/reference/pipes/connected-account) information where applicable.
-        /// </remarks>
-        /// <param name="userId">A [User](https://workos.com/docs/reference/authkit/user) identifier to list providers and connected accounts for.</param>
-        /// <param name="options">Request options.</param>
-        /// <param name="requestOptions">Per-request configuration overrides.</param>
-        /// <param name="cancellationToken">Cancellation token.</param>
-        /// <returns>The <see cref="DataIntegrationsListResponse"/> result.</returns>
-        public virtual async Task<DataIntegrationsListResponse> ListUserDataProvidersAsync(string userId, PipesListUserDataProvidersOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return await this.GetAsync<DataIntegrationsListResponse>($"/user_management/users/{Uri.EscapeDataString(userId)}/data_providers", options, requestOptions, cancellationToken);
-        }
-
-        /// <summary>Compatibility wrapper for <see cref="ListUserDataProvidersAsync"/>.</summary>
-        public virtual Task<DataIntegrationsListResponse> ListUserDataProviders(string userId, PipesListUserDataProvidersOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
-        {
-            return this.ListUserDataProvidersAsync(userId, options, requestOptions, cancellationToken);
         }
     }
 }
