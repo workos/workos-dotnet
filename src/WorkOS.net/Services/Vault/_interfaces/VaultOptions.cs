@@ -7,6 +7,14 @@ namespace WorkOS
     using Newtonsoft.Json;
     using STJS = System.Text.Json.Serialization;
 
+    /// <summary>Request options for <see cref="VaultService.ListKeysAsync"/>: List keys</summary>
+    public class VaultListKeysOptions : ListOptions
+    {
+        /// <summary>JSON array of key context filters. Each filter has a `key` of `context_key`, `context_value` or `search` (either one) and a `value` to match, case-insensitively and in part. Values can contain only letters, numbers, `/`, `_` and `-`. Filters with different keys must all match; filters with the same key match if any of them does.</summary>
+        public string? Search { get; set; }
+
+    }
+
     /// <summary>Request options for <see cref="VaultService.CreateDataKeyAsync"/>: Create a data key</summary>
     public class VaultCreateDataKeyOptions : BaseOptions
     {
@@ -23,6 +31,14 @@ namespace WorkOS
 
     }
 
+    /// <summary>Request options for <see cref="VaultService.UpdateMetadataAsync"/>: Get keys by context</summary>
+    public class VaultUpdateMetadataOptions : BaseOptions
+    {
+        /// <summary>The key context to look up, with at most 10 key-value pairs. Each pair is looked up on its own.</summary>
+        public Dictionary<string, string> KeyContext { get; set; } = default!;
+
+    }
+
     /// <summary>Request options for <see cref="VaultService.CreateRekeyAsync"/>: Re-encrypt a data key</summary>
     public class VaultCreateRekeyOptions : BaseOptions
     {
@@ -31,6 +47,14 @@ namespace WorkOS
 
         /// <summary>Base64-encoded encrypted data key blob to re-encrypt.</summary>
         public string EncryptedKeys { get; set; } = default!;
+
+    }
+
+    /// <summary>Request options for <see cref="VaultService.UpdateKeyAsync"/>: Update a key's rotation period</summary>
+    public class VaultUpdateKeyOptions : BaseOptions
+    {
+        /// <summary>Number of days between automatic rotations, from 90 to 2560.</summary>
+        public long RotationPeriod { get; set; }
 
     }
 
