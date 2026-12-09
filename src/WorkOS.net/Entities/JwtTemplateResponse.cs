@@ -4,7 +4,7 @@ namespace WorkOS
 {
 
     /// <summary>Represents a JWT template response.</summary>
-    public class JWTTemplateResponse
+    public class JwtTemplateResponse
     {
 
         /// <summary>The object type.</summary>

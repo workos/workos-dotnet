@@ -5,11 +5,11 @@ namespace WorkOS
     using System.Collections.Generic;
 
     /// <summary>Represents an SAML idp signing certificate list.</summary>
-    public class SAMLIdpSigningCertificateList
+    public class SamlIdpSigningCertificateList
     {
         public string Object { get; internal set; } = "list";
 
         /// <summary>Every Identity Provider signing certificate on the Connection, including expired ones, oldest first.</summary>
-        public List<SAMLIdpSigningCertificate> Data { get; set; } = default!;
+        public List<SamlIdpSigningCertificate> Data { get; set; } = default!;
     }
 }

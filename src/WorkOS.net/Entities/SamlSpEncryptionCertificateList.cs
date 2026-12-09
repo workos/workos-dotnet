@@ -5,11 +5,11 @@ namespace WorkOS
     using System.Collections.Generic;
 
     /// <summary>Represents an SAML sp encryption certificate list.</summary>
-    public class SAMLSpEncryptionCertificateList
+    public class SamlSpEncryptionCertificateList
     {
         public string Object { get; internal set; } = "list";
 
         /// <summary>Every Service Provider encryption certificate on the Connection, including expired ones.</summary>
-        public List<SAMLSpEncryptionCertificate> Data { get; set; } = default!;
+        public List<SamlSpEncryptionCertificate> Data { get; set; } = default!;
     }
 }

@@ -4,14 +4,14 @@ namespace WorkOS
 {
     using System;
 
-    /// <summary>Represents an SAML idp signing certificate.</summary>
-    public class SAMLIdpSigningCertificate
+    /// <summary>Represents an SAML sp signing certificate.</summary>
+    public class SamlSpSigningCertificate
     {
 
-        /// <summary>Distinguishes the SAML Identity Provider signing certificate object.</summary>
-        public string Object { get; internal set; } = "saml_idp_signing_certificate";
+        /// <summary>Distinguishes the SAML Service Provider signing certificate object.</summary>
+        public string Object { get; internal set; } = "saml_sp_signing_certificate";
 
-        /// <summary>Unique identifier for the Identity Provider signing certificate.</summary>
+        /// <summary>Unique identifier for the Service Provider signing key pair. WorkOS holds the corresponding private key, which is never exposed.</summary>
         public string Id { get; set; } = default!;
 
         /// <summary>The PEM-encoded public X.509 certificate.</summary>

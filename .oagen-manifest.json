@@ -7,6 +7,8 @@
     "src/WorkOS.net/Client/Utilities/ApiKeyOwnerDiscriminatorConverter.cs",
     "src/WorkOS.net/Client/Utilities/ApiKeyUpdatedDataOwnerDiscriminatorConverter.cs",
     "src/WorkOS.net/Client/Utilities/EventSchemaDiscriminatorConverter.cs",
+    "src/WorkOS.net/Client/Utilities/VaultKeyMetadataResponseAdditionalPropertiesConverter.cs",
+    "src/WorkOS.net/Client/Utilities/VaultKeyMetadataResponseAdditionalPropertiesStjConverter.cs",
     "src/WorkOS.net/Client/WorkOSClient.Generated.cs",
     "src/WorkOS.net/Entities/AccessDeniedOAuthErrorBody.cs",
     "src/WorkOS.net/Entities/AccessTokenAgentRegistrationCredentialIssuedDataDetail.cs",
@@ -36,6 +38,10 @@
     "src/WorkOS.net/Entities/AgentBlueprintsCreateRequestSessionSetting.cs",
     "src/WorkOS.net/Entities/AgentBlueprintsUpdateRequestSessionSetting.cs",
     "src/WorkOS.net/Entities/AgentCredentialValidation.cs",
+    "src/WorkOS.net/Entities/AgentIdentityDeleted.cs",
+    "src/WorkOS.net/Entities/AgentIdentityDeletedData.cs",
+    "src/WorkOS.net/Entities/AgentIdentityMerged.cs",
+    "src/WorkOS.net/Entities/AgentIdentityMergedData.cs",
     "src/WorkOS.net/Entities/AgentInstance.cs",
     "src/WorkOS.net/Entities/AgentInstanceCreated.cs",
     "src/WorkOS.net/Entities/AgentInstanceCreatedData.cs",
@@ -81,8 +87,19 @@
     "src/WorkOS.net/Entities/ApiKeyUpdatedData.cs",
     "src/WorkOS.net/Entities/ApiKeyUpdatedDataPreviousAttribute.cs",
     "src/WorkOS.net/Entities/ApiKeyValidationResponse.cs",
+    "src/WorkOS.net/Entities/ApplicationClientAccessDenied.cs",
+    "src/WorkOS.net/Entities/ApplicationClientAccessDeniedData.cs",
     "src/WorkOS.net/Entities/ApplicationConsentRequiredErrorBody.cs",
     "src/WorkOS.net/Entities/ApplicationCredentialsListItem.cs",
+    "src/WorkOS.net/Entities/ApplicationGrantCreated.cs",
+    "src/WorkOS.net/Entities/ApplicationGrantCreatedData.cs",
+    "src/WorkOS.net/Entities/ApplicationGrantCreatedDataApplicationActor.cs",
+    "src/WorkOS.net/Entities/ApplicationGrantCreatedDataApplicationAuthorization.cs",
+    "src/WorkOS.net/Entities/ApplicationGrantCreatedDataAuthkitOAuthResource.cs",
+    "src/WorkOS.net/Entities/ApplicationGrantDownscoped.cs",
+    "src/WorkOS.net/Entities/ApplicationGrantDownscopedData.cs",
+    "src/WorkOS.net/Entities/ApplicationGrantRevoked.cs",
+    "src/WorkOS.net/Entities/ApplicationGrantRevokedData.cs",
     "src/WorkOS.net/Entities/ApplicationTokenExchangeFailed.cs",
     "src/WorkOS.net/Entities/ApplicationTokenExchangeFailedData.cs",
     "src/WorkOS.net/Entities/ApplicationTokenExchangeFailedDataError.cs",
@@ -143,15 +160,15 @@
     "src/WorkOS.net/Entities/AuthenticationRadarRiskDetectedData.cs",
     "src/WorkOS.net/Entities/AuthenticationReauthenticationSucceeded.cs",
     "src/WorkOS.net/Entities/AuthenticationReauthenticationSucceededData.cs",
-    "src/WorkOS.net/Entities/AuthenticationSSOFailed.cs",
-    "src/WorkOS.net/Entities/AuthenticationSSOFailedData.cs",
-    "src/WorkOS.net/Entities/AuthenticationSSOFailedDataSSO.cs",
-    "src/WorkOS.net/Entities/AuthenticationSSOStarted.cs",
-    "src/WorkOS.net/Entities/AuthenticationSSOStartedData.cs",
-    "src/WorkOS.net/Entities/AuthenticationSSOSucceeded.cs",
-    "src/WorkOS.net/Entities/AuthenticationSSOSucceededData.cs",
-    "src/WorkOS.net/Entities/AuthenticationSSOTimedOut.cs",
-    "src/WorkOS.net/Entities/AuthenticationSSOTimedOutData.cs",
+    "src/WorkOS.net/Entities/AuthenticationSsoFailed.cs",
+    "src/WorkOS.net/Entities/AuthenticationSsoFailedData.cs",
+    "src/WorkOS.net/Entities/AuthenticationSsoFailedDataSso.cs",
+    "src/WorkOS.net/Entities/AuthenticationSsoStarted.cs",
+    "src/WorkOS.net/Entities/AuthenticationSsoStartedData.cs",
+    "src/WorkOS.net/Entities/AuthenticationSsoSucceeded.cs",
+    "src/WorkOS.net/Entities/AuthenticationSsoSucceededData.cs",
+    "src/WorkOS.net/Entities/AuthenticationSsoTimedOut.cs",
+    "src/WorkOS.net/Entities/AuthenticationSsoTimedOutData.cs",
     "src/WorkOS.net/Entities/AuthkitOAuthResource.cs",
     "src/WorkOS.net/Entities/AuthorizationCheck.cs",
     "src/WorkOS.net/Entities/AuthorizationCodeSessionAuthenticateRequest.cs",
@@ -165,6 +182,8 @@
     "src/WorkOS.net/Entities/BotDetection.cs",
     "src/WorkOS.net/Entities/BruteForceAttack.cs",
     "src/WorkOS.net/Entities/ClaimViewResponse.cs",
+    "src/WorkOS.net/Entities/ClaimViewResponseAgentProfile.cs",
+    "src/WorkOS.net/Entities/ClaimViewResponseResource.cs",
     "src/WorkOS.net/Entities/ClientApiTokenResponse.cs",
     "src/WorkOS.net/Entities/ClientCredentialsDataIntegrationVendedCredential.cs",
     "src/WorkOS.net/Entities/CodeChallengeNotFoundErrorBody.cs",
@@ -187,22 +206,22 @@
     "src/WorkOS.net/Entities/ConnectionDeleted.cs",
     "src/WorkOS.net/Entities/ConnectionDeletedData.cs",
     "src/WorkOS.net/Entities/ConnectionFinishErrorBody.cs",
-    "src/WorkOS.net/Entities/ConnectionSAMLCertificateRenewalRequired.cs",
-    "src/WorkOS.net/Entities/ConnectionSAMLCertificateRenewalRequiredData.cs",
-    "src/WorkOS.net/Entities/ConnectionSAMLCertificateRenewalRequiredDataCertificate.cs",
-    "src/WorkOS.net/Entities/ConnectionSAMLCertificateRenewalRequiredDataConnection.cs",
-    "src/WorkOS.net/Entities/ConnectionSAMLCertificateRenewed.cs",
-    "src/WorkOS.net/Entities/ConnectionSAMLCertificateRenewedData.cs",
-    "src/WorkOS.net/Entities/ConnectionSAMLCertificateRenewedDataCertificate.cs",
-    "src/WorkOS.net/Entities/ConnectionSAMLCertificateReplaced.cs",
-    "src/WorkOS.net/Entities/ConnectionSAMLCertificateReplacedData.cs",
-    "src/WorkOS.net/Entities/ConnectionSAMLCertificateReplacedDataCertificate.cs",
+    "src/WorkOS.net/Entities/ConnectionSamlCertificateRenewalRequired.cs",
+    "src/WorkOS.net/Entities/ConnectionSamlCertificateRenewalRequiredData.cs",
+    "src/WorkOS.net/Entities/ConnectionSamlCertificateRenewalRequiredDataCertificate.cs",
+    "src/WorkOS.net/Entities/ConnectionSamlCertificateRenewalRequiredDataConnection.cs",
+    "src/WorkOS.net/Entities/ConnectionSamlCertificateRenewed.cs",
+    "src/WorkOS.net/Entities/ConnectionSamlCertificateRenewedData.cs",
+    "src/WorkOS.net/Entities/ConnectionSamlCertificateRenewedDataCertificate.cs",
+    "src/WorkOS.net/Entities/ConnectionSamlCertificateReplaced.cs",
+    "src/WorkOS.net/Entities/ConnectionSamlCertificateReplacedData.cs",
+    "src/WorkOS.net/Entities/ConnectionSamlCertificateReplacedDataCertificate.cs",
     "src/WorkOS.net/Entities/ConnectionTypeNotUpdatableErrorBody.cs",
     "src/WorkOS.net/Entities/CorsOriginResponse.cs",
     "src/WorkOS.net/Entities/CreateConnectionAttributeMaps.cs",
     "src/WorkOS.net/Entities/CreateConnectionKeyPair.cs",
     "src/WorkOS.net/Entities/CreateConnectionOidcOptions.cs",
-    "src/WorkOS.net/Entities/CreateConnectionSAMLOptions.cs",
+    "src/WorkOS.net/Entities/CreateConnectionSamlOptions.cs",
     "src/WorkOS.net/Entities/CreateConnectionStandardAttributes.cs",
     "src/WorkOS.net/Entities/CreateDataKeyResponse.cs",
     "src/WorkOS.net/Entities/CreateM2MApplication.cs",
@@ -230,7 +249,9 @@
     "src/WorkOS.net/Entities/DataIntegrationsListResponseData.cs",
     "src/WorkOS.net/Entities/DataIntegrationsListResponseDataConnectedAccount.cs",
     "src/WorkOS.net/Entities/DecryptResponse.cs",
+    "src/WorkOS.net/Entities/DefaultRedirectUriRequiredErrorBody.cs",
     "src/WorkOS.net/Entities/DeleteObjectResponse.cs",
+    "src/WorkOS.net/Entities/DeleteVaultKeyResponse.cs",
     "src/WorkOS.net/Entities/DeviceAuthorizationResponse.cs",
     "src/WorkOS.net/Entities/DeviceCodeSessionAuthenticateRequest.cs",
     "src/WorkOS.net/Entities/Directory.cs",
@@ -347,14 +368,16 @@
     "src/WorkOS.net/Entities/GroupUpdated.cs",
     "src/WorkOS.net/Entities/IdpMetadataFetchFailedErrorBody.cs",
     "src/WorkOS.net/Entities/ImpossibleTravel.cs",
+    "src/WorkOS.net/Entities/InsufficientScopeErrorBodyWithRequiredScope.cs",
     "src/WorkOS.net/Entities/InvalidClientOAuthErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidConnectionOAuthErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidCredentialsErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidEmailErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidGrantOAuthErrorBody.cs",
-    "src/WorkOS.net/Entities/InvalidIdpSSOUrlErrorBody.cs",
+    "src/WorkOS.net/Entities/InvalidIdpSsoUrlErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidLinkAuthorizationCodeOAuthErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidLocaleErrorBody.cs",
+    "src/WorkOS.net/Entities/InvalidLogoutUriErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidMetadataErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidOneTimeCodeErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidOrganizationIdErrorBody.cs",
@@ -368,6 +391,7 @@
     "src/WorkOS.net/Entities/InvalidRequestParametersErrorBodyWithErrors.cs",
     "src/WorkOS.net/Entities/InvalidRoleErrorBody.cs",
     "src/WorkOS.net/Entities/InvalidUrlErrorBody.cs",
+    "src/WorkOS.net/Entities/InvalidWildcardLogoutUriErrorBody.cs",
     "src/WorkOS.net/Entities/Invitation.cs",
     "src/WorkOS.net/Entities/InvitationAccepted.cs",
     "src/WorkOS.net/Entities/InvitationAcceptedData.cs",
@@ -385,9 +409,10 @@
     "src/WorkOS.net/Entities/ItContact.cs",
     "src/WorkOS.net/Entities/ItContactList.cs",
     "src/WorkOS.net/Entities/ItContactListListMetadata.cs",
-    "src/WorkOS.net/Entities/JWTTemplateResponse.cs",
     "src/WorkOS.net/Entities/JwksResponse.cs",
     "src/WorkOS.net/Entities/JwksResponseKeys.cs",
+    "src/WorkOS.net/Entities/JwtTemplateResponse.cs",
+    "src/WorkOS.net/Entities/LogoutUri.cs",
     "src/WorkOS.net/Entities/MagicAuth.cs",
     "src/WorkOS.net/Entities/MagicAuthCodeSessionAuthenticateRequest.cs",
     "src/WorkOS.net/Entities/MagicAuthCreated.cs",
@@ -398,7 +423,7 @@
     "src/WorkOS.net/Entities/MfaEnrollmentOAuthErrorBody.cs",
     "src/WorkOS.net/Entities/MfaTotpSessionAuthenticateRequest.cs",
     "src/WorkOS.net/Entities/MultipleRolesNotEnabledErrorBody.cs",
-    "src/WorkOS.net/Entities/MustUseSSOForSelectedOrganizationMessageErrorBody.cs",
+    "src/WorkOS.net/Entities/MustUseSsoForSelectedOrganizationMessageErrorBody.cs",
     "src/WorkOS.net/Entities/NewConnectApplicationSecret.cs",
     "src/WorkOS.net/Entities/NormalizedEmail.cs",
     "src/WorkOS.net/Entities/OAuthDataIntegrationVendedCredential.cs",
@@ -454,7 +479,7 @@
     "src/WorkOS.net/Entities/PasswordStrengthErrorErrorBodyWithErrors.cs",
     "src/WorkOS.net/Entities/PatchConnectionAttributeMaps.cs",
     "src/WorkOS.net/Entities/PatchConnectionOidcOptions.cs",
-    "src/WorkOS.net/Entities/PatchConnectionSAMLOptions.cs",
+    "src/WorkOS.net/Entities/PatchConnectionSamlOptions.cs",
     "src/WorkOS.net/Entities/PermissionCreated.cs",
     "src/WorkOS.net/Entities/PermissionDeleted.cs",
     "src/WorkOS.net/Entities/PermissionUpdated.cs",
@@ -474,6 +499,12 @@
     "src/WorkOS.net/Entities/PolicyDeniedErrorBody.cs",
     "src/WorkOS.net/Entities/PortalLinkResponse.cs",
     "src/WorkOS.net/Entities/Profile.cs",
+    "src/WorkOS.net/Entities/ProtectedResource.cs",
+    "src/WorkOS.net/Entities/ProtectedResourceCreated.cs",
+    "src/WorkOS.net/Entities/ProtectedResourceDeleted.cs",
+    "src/WorkOS.net/Entities/ProtectedResourcePermission.cs",
+    "src/WorkOS.net/Entities/ProtectedResourceUpdated.cs",
+    "src/WorkOS.net/Entities/ProtectedResourcesCreateRequestPermission.cs",
     "src/WorkOS.net/Entities/RadarChallenge.cs",
     "src/WorkOS.net/Entities/RadarChallengeCreated.cs",
     "src/WorkOS.net/Entities/RadarChallengeCreatedData.cs",
@@ -487,8 +518,8 @@
     "src/WorkOS.net/Entities/RadarDetectionDomainSignUps.cs",
     "src/WorkOS.net/Entities/RadarDetectionEvidence.cs",
     "src/WorkOS.net/Entities/RadarDetectionEvidenceRestriction.cs",
+    "src/WorkOS.net/Entities/RadarDetectionIPSignUps.cs",
     "src/WorkOS.net/Entities/RadarDetectionImpossibleTravelDetails.cs",
-    "src/WorkOS.net/Entities/RadarDetectionIpSignUps.cs",
     "src/WorkOS.net/Entities/RadarDetectionList.cs",
     "src/WorkOS.net/Entities/RadarDetectionLocation.cs",
     "src/WorkOS.net/Entities/RadarDetectionPreviousAttempt.cs",
@@ -524,15 +555,11 @@
     "src/WorkOS.net/Entities/RoleDeleted.cs",
     "src/WorkOS.net/Entities/RoleList.cs",
     "src/WorkOS.net/Entities/RoleUpdated.cs",
-    "src/WorkOS.net/Entities/SAMLIdpSigningCertificate.cs",
-    "src/WorkOS.net/Entities/SAMLIdpSigningCertificateList.cs",
-    "src/WorkOS.net/Entities/SAMLSpEncryptionCertificate.cs",
-    "src/WorkOS.net/Entities/SAMLSpEncryptionCertificateList.cs",
-    "src/WorkOS.net/Entities/SAMLSpSigningCertificate.cs",
-    "src/WorkOS.net/Entities/SSOAuthorizeUrlResponse.cs",
-    "src/WorkOS.net/Entities/SSOLogoutAuthorizeResponse.cs",
-    "src/WorkOS.net/Entities/SSORequiredOAuthErrorBodyWithConnectionIdsListEmail.cs",
-    "src/WorkOS.net/Entities/SSOTokenResponse.cs",
+    "src/WorkOS.net/Entities/SamlIdpSigningCertificate.cs",
+    "src/WorkOS.net/Entities/SamlIdpSigningCertificateList.cs",
+    "src/WorkOS.net/Entities/SamlSpEncryptionCertificate.cs",
+    "src/WorkOS.net/Entities/SamlSpEncryptionCertificateList.cs",
+    "src/WorkOS.net/Entities/SamlSpSigningCertificate.cs",
     "src/WorkOS.net/Entities/SendRadarSmsChallengeResponse.cs",
     "src/WorkOS.net/Entities/SessionCreated.cs",
     "src/WorkOS.net/Entities/SessionCreatedData.cs",
@@ -543,6 +570,10 @@
     "src/WorkOS.net/Entities/SmsChallengeQuotaReachedErrorBody.cs",
     "src/WorkOS.net/Entities/SmsChallengeRateLimitedErrorBody.cs",
     "src/WorkOS.net/Entities/SmsSignIn.cs",
+    "src/WorkOS.net/Entities/SsoAuthorizeUrlResponse.cs",
+    "src/WorkOS.net/Entities/SsoLogoutAuthorizeResponse.cs",
+    "src/WorkOS.net/Entities/SsoRequiredOAuthErrorBodyWithConnectionIdsListEmail.cs",
+    "src/WorkOS.net/Entities/SsoTokenResponse.cs",
     "src/WorkOS.net/Entities/StaleAccount.cs",
     "src/WorkOS.net/Entities/SubResourceScopedRoleNotAllowedErrorBodyWithRoleSlug.cs",
     "src/WorkOS.net/Entities/Team.cs",
@@ -596,6 +627,10 @@
     "src/WorkOS.net/Entities/VaultKekCreated.cs",
     "src/WorkOS.net/Entities/VaultKekCreatedData.cs",
     "src/WorkOS.net/Entities/VaultKekDeleted.cs",
+    "src/WorkOS.net/Entities/VaultKey.cs",
+    "src/WorkOS.net/Entities/VaultKeyMetadataResponse.cs",
+    "src/WorkOS.net/Entities/VaultKeyRotation.cs",
+    "src/WorkOS.net/Entities/VaultKeySummary.cs",
     "src/WorkOS.net/Entities/VaultMetadataRead.cs",
     "src/WorkOS.net/Entities/VaultNamesListed.cs",
     "src/WorkOS.net/Entities/VaultNamesListedData.cs",
@@ -611,13 +646,20 @@
     "src/WorkOS.net/Entities/WaitlistUserCreated.cs",
     "src/WorkOS.net/Entities/WaitlistUserDenied.cs",
     "src/WorkOS.net/Entities/WebhookEndpoint.cs",
+    "src/WorkOS.net/Entities/WildcardDefaultRedirectUriNotAllowedErrorBody.cs",
     "src/WorkOS.net/Enums/AgentAdminValidateCredentialRequestType.cs",
+    "src/WorkOS.net/Enums/AgentBlueprintAllowedAuthMethods.cs",
     "src/WorkOS.net/Enums/AgentBlueprintCreatedDataInvocableAsInstanceTypes.cs",
+    "src/WorkOS.net/Enums/AgentBlueprintCreatedDataPermissionsEnforcement.cs",
     "src/WorkOS.net/Enums/AgentBlueprintsTokenMintTokenRequestType.cs",
     "src/WorkOS.net/Enums/AgentInstanceSessionStatus.cs",
     "src/WorkOS.net/Enums/AgentRegistrationCreatedDataKind.cs",
     "src/WorkOS.net/Enums/AgentRegistrationCreatedDataMethod.cs",
     "src/WorkOS.net/Enums/AgentRegistrationCreatedDataStatus.cs",
+    "src/WorkOS.net/Enums/ApplicationGrantCreatedDataApplicationActorKind.cs",
+    "src/WorkOS.net/Enums/ApplicationGrantCreatedDataApplicationAuthorizationKind.cs",
+    "src/WorkOS.net/Enums/ApplicationGrantCreatedDataAuthkitOAuthResourceKind.cs",
+    "src/WorkOS.net/Enums/ApplicationGrantCreatedDataKind.cs",
     "src/WorkOS.net/Enums/ApplicationsRegistrationTypes.cs",
     "src/WorkOS.net/Enums/AuditLogConfigurationLogStreamState.cs",
     "src/WorkOS.net/Enums/AuditLogConfigurationLogStreamType.cs",
@@ -640,7 +682,7 @@
     "src/WorkOS.net/Enums/ConnectionCreationConflictErrorBodyCode.cs",
     "src/WorkOS.net/Enums/ConnectionCreationNotFoundErrorBodyCode.cs",
     "src/WorkOS.net/Enums/ConnectionFinishErrorBodyCode.cs",
-    "src/WorkOS.net/Enums/ConnectionSAMLCertificateRenewalRequiredDataCertificateCertificateType.cs",
+    "src/WorkOS.net/Enums/ConnectionSamlCertificateRenewalRequiredDataCertificateCertificateType.cs",
     "src/WorkOS.net/Enums/ConnectionState.cs",
     "src/WorkOS.net/Enums/ConnectionType.cs",
     "src/WorkOS.net/Enums/ConnectionsConnectionType.cs",
@@ -677,11 +719,12 @@
     "src/WorkOS.net/Enums/OrganizationDomainVerificationFailedDataReason.cs",
     "src/WorkOS.net/Enums/OrganizationMembershipCreatedDataStatus.cs",
     "src/WorkOS.net/Enums/PaginationOrder.cs",
+    "src/WorkOS.net/Enums/ProtectedResourceKind.cs",
     "src/WorkOS.net/Enums/RadarDetectionAuthMethod.cs",
     "src/WorkOS.net/Enums/RadarDetectionBotDetectionDetailsBrowserSignals.cs",
     "src/WorkOS.net/Enums/RadarDetectionBotDetectionDetailsDecidedBy.cs",
     "src/WorkOS.net/Enums/RadarDetectionBotDetectionDetailsEmailPattern.cs",
-    "src/WorkOS.net/Enums/RadarDetectionBotDetectionDetailsIpRisk.cs",
+    "src/WorkOS.net/Enums/RadarDetectionBotDetectionDetailsIPRisk.cs",
     "src/WorkOS.net/Enums/RadarDetectionBotDetectionSignalAction.cs",
     "src/WorkOS.net/Enums/RadarDetectionBruteForceAttackDetailsMatchedOn.cs",
     "src/WorkOS.net/Enums/RadarDetectionChallengeType.cs",
@@ -695,10 +738,10 @@
     "src/WorkOS.net/Enums/RadarStandaloneResponseVerdict.cs",
     "src/WorkOS.net/Enums/ResourceExportCompletedDataResourceType.cs",
     "src/WorkOS.net/Enums/RoleType.cs",
-    "src/WorkOS.net/Enums/SSOGrantType.cs",
-    "src/WorkOS.net/Enums/SSOProvider.cs",
     "src/WorkOS.net/Enums/SessionCreatedDataAuthMethod.cs",
     "src/WorkOS.net/Enums/SmsSignInTrigger.cs",
+    "src/WorkOS.net/Enums/SsoGrantType.cs",
+    "src/WorkOS.net/Enums/SsoProvider.cs",
     "src/WorkOS.net/Enums/TeamProductionState.cs",
     "src/WorkOS.net/Enums/UpdateAuditLogsRetentionRetentionPeriod.cs",
     "src/WorkOS.net/Enums/UpdateWebhookEndpointStatus.cs",
@@ -709,6 +752,7 @@
     "src/WorkOS.net/Enums/UserRoleAssignmentSourceType.cs",
     "src/WorkOS.net/Enums/VaultByokKeyProvider.cs",
     "src/WorkOS.net/Enums/VaultDataCreatedDataActorSource.cs",
+    "src/WorkOS.net/Enums/VaultKeyProvider.cs",
     "src/WorkOS.net/Enums/VaultOrder.cs",
     "src/WorkOS.net/Enums/WidgetSessionTokenScopes.cs",
     "src/WorkOS.net/Services/AdminPortal/AdminPortalService.cs",
@@ -746,14 +790,14 @@
     "src/WorkOS.net/Services/OrganizationsIssuerTrusts/_interfaces/OrganizationsIssuerTrustsOptions.cs",
     "src/WorkOS.net/Services/Pipes/PipesService.cs",
     "src/WorkOS.net/Services/Pipes/_interfaces/PipesOptions.cs",
-    "src/WorkOS.net/Services/PipesProvider/PipesProviderService.cs",
-    "src/WorkOS.net/Services/PipesProvider/_interfaces/PipesProviderOptions.cs",
     "src/WorkOS.net/Services/PlatformTeams/PlatformTeamsService.cs",
     "src/WorkOS.net/Services/PlatformTeams/_interfaces/PlatformTeamsOptions.cs",
+    "src/WorkOS.net/Services/ProtectedResources/ProtectedResourcesService.cs",
+    "src/WorkOS.net/Services/ProtectedResources/_interfaces/ProtectedResourcesOptions.cs",
     "src/WorkOS.net/Services/Radar/RadarService.cs",
     "src/WorkOS.net/Services/Radar/_interfaces/RadarOptions.cs",
-    "src/WorkOS.net/Services/SSO/SSOService.cs",
-    "src/WorkOS.net/Services/SSO/_interfaces/SSOOptions.cs",
+    "src/WorkOS.net/Services/Sso/SsoService.cs",
+    "src/WorkOS.net/Services/Sso/_interfaces/SsoOptions.cs",
     "src/WorkOS.net/Services/UserManagement/UserManagementService.cs",
     "src/WorkOS.net/Services/UserManagement/_interfaces/UserManagementOptions.cs",
     "src/WorkOS.net/Services/UserManagement/_interfaces/UserManagementWrapperOptions.cs",
@@ -779,11 +823,11 @@
     "test/WorkOSTests/Tests/OrganizationMembershipServiceTest.cs",
     "test/WorkOSTests/Tests/OrganizationsIssuerTrustsServiceTest.cs",
     "test/WorkOSTests/Tests/OrganizationsServiceTest.cs",
-    "test/WorkOSTests/Tests/PipesProviderServiceTest.cs",
     "test/WorkOSTests/Tests/PipesServiceTest.cs",
     "test/WorkOSTests/Tests/PlatformTeamsServiceTest.cs",
+    "test/WorkOSTests/Tests/ProtectedResourcesServiceTest.cs",
     "test/WorkOSTests/Tests/RadarServiceTest.cs",
-    "test/WorkOSTests/Tests/SSOServiceTest.cs",
+    "test/WorkOSTests/Tests/SsoServiceTest.cs",
     "test/WorkOSTests/Tests/UserManagementServiceTest.cs",
     "test/WorkOSTests/Tests/VaultServiceTest.cs",
     "test/WorkOSTests/Tests/WebhooksServiceTest.cs",
@@ -855,6 +899,12 @@
     "test/WorkOSTests/testdata/agent_blueprints_update_request_session_setting_nulls.json",
     "test/WorkOSTests/testdata/agent_credential_validation.json",
     "test/WorkOSTests/testdata/agent_credential_validation_nulls.json",
+    "test/WorkOSTests/testdata/agent_identity_deleted.json",
+    "test/WorkOSTests/testdata/agent_identity_deleted_data.json",
+    "test/WorkOSTests/testdata/agent_identity_deleted_nulls.json",
+    "test/WorkOSTests/testdata/agent_identity_merged.json",
+    "test/WorkOSTests/testdata/agent_identity_merged_data.json",
+    "test/WorkOSTests/testdata/agent_identity_merged_nulls.json",
     "test/WorkOSTests/testdata/agent_instance.json",
     "test/WorkOSTests/testdata/agent_instance_created.json",
     "test/WorkOSTests/testdata/agent_instance_created_data.json",
@@ -942,9 +992,30 @@
     "test/WorkOSTests/testdata/api_key_updated_nulls.json",
     "test/WorkOSTests/testdata/api_key_validation_response.json",
     "test/WorkOSTests/testdata/api_key_validation_response_nulls.json",
+    "test/WorkOSTests/testdata/application_client_access_denied.json",
+    "test/WorkOSTests/testdata/application_client_access_denied_data.json",
+    "test/WorkOSTests/testdata/application_client_access_denied_data_nulls.json",
+    "test/WorkOSTests/testdata/application_client_access_denied_nulls.json",
     "test/WorkOSTests/testdata/application_consent_required_error_body.json",
     "test/WorkOSTests/testdata/application_credentials_list_item.json",
     "test/WorkOSTests/testdata/application_credentials_list_item_nulls.json",
+    "test/WorkOSTests/testdata/application_grant_created.json",
+    "test/WorkOSTests/testdata/application_grant_created_data.json",
+    "test/WorkOSTests/testdata/application_grant_created_data_application_actor.json",
+    "test/WorkOSTests/testdata/application_grant_created_data_application_actor_nulls.json",
+    "test/WorkOSTests/testdata/application_grant_created_data_application_authorization.json",
+    "test/WorkOSTests/testdata/application_grant_created_data_application_authorization_nulls.json",
+    "test/WorkOSTests/testdata/application_grant_created_data_authkit_oauth_resource.json",
+    "test/WorkOSTests/testdata/application_grant_created_data_nulls.json",
+    "test/WorkOSTests/testdata/application_grant_created_nulls.json",
+    "test/WorkOSTests/testdata/application_grant_downscoped.json",
+    "test/WorkOSTests/testdata/application_grant_downscoped_data.json",
+    "test/WorkOSTests/testdata/application_grant_downscoped_data_nulls.json",
+    "test/WorkOSTests/testdata/application_grant_downscoped_nulls.json",
+    "test/WorkOSTests/testdata/application_grant_revoked.json",
+    "test/WorkOSTests/testdata/application_grant_revoked_data.json",
+    "test/WorkOSTests/testdata/application_grant_revoked_data_nulls.json",
+    "test/WorkOSTests/testdata/application_grant_revoked_nulls.json",
     "test/WorkOSTests/testdata/application_token_exchange_failed.json",
     "test/WorkOSTests/testdata/application_token_exchange_failed_data.json",
     "test/WorkOSTests/testdata/application_token_exchange_failed_data_error.json",
@@ -1129,7 +1200,11 @@
     "test/WorkOSTests/testdata/check_authorization.json",
     "test/WorkOSTests/testdata/check_authorization_nulls.json",
     "test/WorkOSTests/testdata/claim_view_response.json",
+    "test/WorkOSTests/testdata/claim_view_response_agent_client.json",
+    "test/WorkOSTests/testdata/claim_view_response_agent_profile.json",
+    "test/WorkOSTests/testdata/claim_view_response_nulls.json",
     "test/WorkOSTests/testdata/claim_view_response_organization.json",
+    "test/WorkOSTests/testdata/claim_view_response_resource.json",
     "test/WorkOSTests/testdata/client_api_token.json",
     "test/WorkOSTests/testdata/client_api_token_response.json",
     "test/WorkOSTests/testdata/client_credentials_data_integration_vended_credential.json",
@@ -1316,9 +1391,11 @@
     "test/WorkOSTests/testdata/data_integrations_vend_credentials_request_nulls.json",
     "test/WorkOSTests/testdata/decrypt_request.json",
     "test/WorkOSTests/testdata/decrypt_response.json",
+    "test/WorkOSTests/testdata/default_redirect_uri_required_error_body.json",
     "test/WorkOSTests/testdata/delete_group_role_assignments_by_criteria.json",
     "test/WorkOSTests/testdata/delete_group_role_assignments_by_criteria_nulls.json",
     "test/WorkOSTests/testdata/delete_object_response.json",
+    "test/WorkOSTests/testdata/delete_vault_key_response.json",
     "test/WorkOSTests/testdata/device_authorization_response.json",
     "test/WorkOSTests/testdata/device_authorization_response_nulls.json",
     "test/WorkOSTests/testdata/device_code_session_authenticate_request.json",
@@ -1586,6 +1663,8 @@
     "test/WorkOSTests/testdata/idp_metadata_fetch_failed_error_body.json",
     "test/WorkOSTests/testdata/impossible_travel.json",
     "test/WorkOSTests/testdata/impossible_travel_nulls.json",
+    "test/WorkOSTests/testdata/insufficient_scope_error_body_with_required_scope.json",
+    "test/WorkOSTests/testdata/insufficient_scope_error_body_with_required_scope_nulls.json",
     "test/WorkOSTests/testdata/invalid_client_oauth_error_body.json",
     "test/WorkOSTests/testdata/invalid_connection_oauth_error_body.json",
     "test/WorkOSTests/testdata/invalid_credentials_error_body.json",
@@ -1594,6 +1673,7 @@
     "test/WorkOSTests/testdata/invalid_idp_sso_url_error_body.json",
     "test/WorkOSTests/testdata/invalid_link_authorization_code_oauth_error_body.json",
     "test/WorkOSTests/testdata/invalid_locale_error_body.json",
+    "test/WorkOSTests/testdata/invalid_logout_uri_error_body.json",
     "test/WorkOSTests/testdata/invalid_metadata_error_body.json",
     "test/WorkOSTests/testdata/invalid_one_time_code_error_body.json",
     "test/WorkOSTests/testdata/invalid_organization_id_error_body.json",
@@ -1607,6 +1687,7 @@
     "test/WorkOSTests/testdata/invalid_request_parameters_error_body_with_errors.json",
     "test/WorkOSTests/testdata/invalid_role_error_body.json",
     "test/WorkOSTests/testdata/invalid_url_error_body.json",
+    "test/WorkOSTests/testdata/invalid_wildcard_logout_uri_error_body.json",
     "test/WorkOSTests/testdata/invitation.json",
     "test/WorkOSTests/testdata/invitation_accepted.json",
     "test/WorkOSTests/testdata/invitation_accepted_data.json",
@@ -1686,10 +1767,13 @@
     "test/WorkOSTests/testdata/list_empty_flag.json",
     "test/WorkOSTests/testdata/list_empty_group.json",
     "test/WorkOSTests/testdata/list_empty_group_role_assignment.json",
+    "test/WorkOSTests/testdata/list_empty_logout_uri.json",
     "test/WorkOSTests/testdata/list_empty_object_summary.json",
     "test/WorkOSTests/testdata/list_empty_organization.json",
     "test/WorkOSTests/testdata/list_empty_organization_api_key.json",
     "test/WorkOSTests/testdata/list_empty_organization_authorized_connect_application_list_data.json",
+    "test/WorkOSTests/testdata/list_empty_protected_resource.json",
+    "test/WorkOSTests/testdata/list_empty_protected_resource_permission.json",
     "test/WorkOSTests/testdata/list_empty_redirect_uri.json",
     "test/WorkOSTests/testdata/list_empty_user.json",
     "test/WorkOSTests/testdata/list_empty_user_api_key.json",
@@ -1698,16 +1782,20 @@
     "test/WorkOSTests/testdata/list_empty_user_organization_membership_base_list_data.json",
     "test/WorkOSTests/testdata/list_empty_user_role_assignment.json",
     "test/WorkOSTests/testdata/list_empty_user_sessions_list_item.json",
+    "test/WorkOSTests/testdata/list_empty_vault_key_summary.json",
     "test/WorkOSTests/testdata/list_empty_waitlist_entry.json",
     "test/WorkOSTests/testdata/list_empty_webhook_endpoint.json",
     "test/WorkOSTests/testdata/list_event_schema.json",
     "test/WorkOSTests/testdata/list_flag.json",
     "test/WorkOSTests/testdata/list_group.json",
     "test/WorkOSTests/testdata/list_group_role_assignment.json",
+    "test/WorkOSTests/testdata/list_logout_uri.json",
     "test/WorkOSTests/testdata/list_object_summary.json",
     "test/WorkOSTests/testdata/list_organization.json",
     "test/WorkOSTests/testdata/list_organization_api_key.json",
     "test/WorkOSTests/testdata/list_organization_authorized_connect_application_list_data.json",
+    "test/WorkOSTests/testdata/list_protected_resource.json",
+    "test/WorkOSTests/testdata/list_protected_resource_permission.json",
     "test/WorkOSTests/testdata/list_redirect_uri.json",
     "test/WorkOSTests/testdata/list_user.json",
     "test/WorkOSTests/testdata/list_user_api_key.json",
@@ -1716,8 +1804,11 @@
     "test/WorkOSTests/testdata/list_user_organization_membership_base_list_data.json",
     "test/WorkOSTests/testdata/list_user_role_assignment.json",
     "test/WorkOSTests/testdata/list_user_sessions_list_item.json",
+    "test/WorkOSTests/testdata/list_vault_key_summary.json",
     "test/WorkOSTests/testdata/list_waitlist_entry.json",
     "test/WorkOSTests/testdata/list_webhook_endpoint.json",
+    "test/WorkOSTests/testdata/logout_uri.json",
+    "test/WorkOSTests/testdata/logout_uris_create_request.json",
     "test/WorkOSTests/testdata/magic_auth.json",
     "test/WorkOSTests/testdata/magic_auth_code_session_authenticate_request.json",
     "test/WorkOSTests/testdata/magic_auth_code_session_authenticate_request_nulls.json",
@@ -1918,6 +2009,21 @@
     "test/WorkOSTests/testdata/portal_link_response.json",
     "test/WorkOSTests/testdata/profile.json",
     "test/WorkOSTests/testdata/profile_nulls.json",
+    "test/WorkOSTests/testdata/protected_resource.json",
+    "test/WorkOSTests/testdata/protected_resource_created.json",
+    "test/WorkOSTests/testdata/protected_resource_created_nulls.json",
+    "test/WorkOSTests/testdata/protected_resource_deleted.json",
+    "test/WorkOSTests/testdata/protected_resource_deleted_nulls.json",
+    "test/WorkOSTests/testdata/protected_resource_permission.json",
+    "test/WorkOSTests/testdata/protected_resource_updated.json",
+    "test/WorkOSTests/testdata/protected_resource_updated_nulls.json",
+    "test/WorkOSTests/testdata/protected_resources_create_request.json",
+    "test/WorkOSTests/testdata/protected_resources_create_request_nulls.json",
+    "test/WorkOSTests/testdata/protected_resources_create_request_permission.json",
+    "test/WorkOSTests/testdata/protected_resources_link_permission_request.json",
+    "test/WorkOSTests/testdata/protected_resources_link_permissions_request.json",
+    "test/WorkOSTests/testdata/protected_resources_link_permissions_request_permission.json",
+    "test/WorkOSTests/testdata/protected_resources_update_request.json",
     "test/WorkOSTests/testdata/radar_challenge.json",
     "test/WorkOSTests/testdata/radar_challenge_created.json",
     "test/WorkOSTests/testdata/radar_challenge_created_data.json",
@@ -2106,6 +2212,8 @@
     "test/WorkOSTests/testdata/update_organization_nulls.json",
     "test/WorkOSTests/testdata/update_organization_role.json",
     "test/WorkOSTests/testdata/update_organization_role_nulls.json",
+    "test/WorkOSTests/testdata/update_redirect_uri.json",
+    "test/WorkOSTests/testdata/update_redirect_uri_nulls.json",
     "test/WorkOSTests/testdata/update_role.json",
     "test/WorkOSTests/testdata/update_role_nulls.json",
     "test/WorkOSTests/testdata/update_user.json",
@@ -2114,6 +2222,8 @@
     "test/WorkOSTests/testdata/update_user_organization_membership_nulls.json",
     "test/WorkOSTests/testdata/update_user_organization_membership_with_role_slug.json",
     "test/WorkOSTests/testdata/update_user_organization_membership_with_role_slugs.json",
+    "test/WorkOSTests/testdata/update_vault_key_request.json",
+    "test/WorkOSTests/testdata/update_vault_key_response.json",
     "test/WorkOSTests/testdata/update_webhook_endpoint.json",
     "test/WorkOSTests/testdata/update_webhook_endpoint_nulls.json",
     "test/WorkOSTests/testdata/user.json",
@@ -2197,6 +2307,14 @@
     "test/WorkOSTests/testdata/vault_kek_deleted.json",
     "test/WorkOSTests/testdata/vault_kek_deleted_data.json",
     "test/WorkOSTests/testdata/vault_kek_deleted_nulls.json",
+    "test/WorkOSTests/testdata/vault_key.json",
+    "test/WorkOSTests/testdata/vault_key_metadata_request.json",
+    "test/WorkOSTests/testdata/vault_key_metadata_response.json",
+    "test/WorkOSTests/testdata/vault_key_metadata_response_nulls.json",
+    "test/WorkOSTests/testdata/vault_key_nulls.json",
+    "test/WorkOSTests/testdata/vault_key_rotation.json",
+    "test/WorkOSTests/testdata/vault_key_rotation_nulls.json",
+    "test/WorkOSTests/testdata/vault_key_summary.json",
     "test/WorkOSTests/testdata/vault_metadata_read.json",
     "test/WorkOSTests/testdata/vault_metadata_read_data.json",
     "test/WorkOSTests/testdata/vault_metadata_read_nulls.json",
@@ -2221,9 +2339,11 @@
     "test/WorkOSTests/testdata/waitlist_user_denied_nulls.json",
     "test/WorkOSTests/testdata/waitlist_user_nulls.json",
     "test/WorkOSTests/testdata/webhook_endpoint.json",
+    "test/WorkOSTests/testdata/webhook_endpoint_nulls.json",
     "test/WorkOSTests/testdata/widget_session_token.json",
     "test/WorkOSTests/testdata/widget_session_token_nulls.json",
-    "test/WorkOSTests/testdata/widget_session_token_response.json"
+    "test/WorkOSTests/testdata/widget_session_token_response.json",
+    "test/WorkOSTests/testdata/wildcard_default_redirect_uri_not_allowed_error_body.json"
   ],
   "operations": {
     "GET /agents/blueprints": {
@@ -2260,6 +2380,10 @@
     },
     "POST /agents/credentials/validate": {
       "sdkMethod": "CreateValidateAsync",
+      "service": "agents"
+    },
+    "GET /agents/registrations": {
+      "sdkMethod": "ListRegistrationsAsync",
       "service": "agents"
     },
     "GET /agents/registrations/{id}": {
@@ -2551,39 +2675,39 @@
       "service": "sso"
     },
     "GET /connections/{connectionId}/saml_idp_signing_certs": {
-      "sdkMethod": "ListConnectionSAMLIdpSigningCertsAsync",
+      "sdkMethod": "ListConnectionSamlIdpSigningCertsAsync",
       "service": "sso"
     },
     "POST /connections/{connectionId}/saml_idp_signing_certs": {
-      "sdkMethod": "CreateConnectionSAMLIdpSigningCertAsync",
+      "sdkMethod": "CreateConnectionSamlIdpSigningCertAsync",
       "service": "sso"
     },
     "DELETE /connections/{connectionId}/saml_idp_signing_certs/{certificateId}": {
-      "sdkMethod": "DeleteConnectionSAMLIdpSigningCertAsync",
+      "sdkMethod": "DeleteConnectionSamlIdpSigningCertAsync",
       "service": "sso"
     },
     "GET /connections/{connectionId}/saml_sp_encryption_certs": {
-      "sdkMethod": "ListConnectionSAMLSpEncryptionCertsAsync",
+      "sdkMethod": "ListConnectionSamlSpEncryptionCertsAsync",
       "service": "sso"
     },
     "POST /connections/{connectionId}/saml_sp_encryption_certs": {
-      "sdkMethod": "CreateConnectionSAMLSpEncryptionCertAsync",
+      "sdkMethod": "CreateConnectionSamlSpEncryptionCertAsync",
       "service": "sso"
     },
     "DELETE /connections/{connectionId}/saml_sp_encryption_certs/{certificateId}": {
-      "sdkMethod": "DeleteConnectionSAMLSpEncryptionCertAsync",
+      "sdkMethod": "DeleteConnectionSamlSpEncryptionCertAsync",
       "service": "sso"
     },
     "GET /connections/{connectionId}/saml_sp_signing_cert": {
-      "sdkMethod": "ListConnectionSAMLSpSigningCertAsync",
+      "sdkMethod": "ListConnectionSamlSpSigningCertAsync",
       "service": "sso"
     },
     "POST /connections/{connectionId}/saml_sp_signing_cert": {
-      "sdkMethod": "CreateConnectionSAMLSpSigningCertAsync",
+      "sdkMethod": "CreateConnectionSamlSpSigningCertAsync",
       "service": "sso"
     },
     "DELETE /connections/{connectionId}/saml_sp_signing_cert/{certificateId}": {
-      "sdkMethod": "DeleteConnectionSAMLSpSigningCertAsync",
+      "sdkMethod": "DeleteConnectionSamlSpSigningCertAsync",
       "service": "sso"
     },
     "GET /connections/{id}": {
@@ -2597,70 +2721,6 @@
     "DELETE /connections/{id}": {
       "sdkMethod": "DeleteConnectionAsync",
       "service": "sso"
-    },
-    "GET /data-integrations": {
-      "sdkMethod": "ListDataIntegrationsAsync",
-      "service": "pipes"
-    },
-    "POST /data-integrations": {
-      "sdkMethod": "CreateDataIntegrationAsync",
-      "service": "pipes"
-    },
-    "POST /data-integrations/finish": {
-      "sdkMethod": "FinishConnectionAsync",
-      "service": "pipes"
-    },
-    "GET /data-integrations/{slug}": {
-      "sdkMethod": "GetDataIntegrationAsync",
-      "service": "pipes"
-    },
-    "PUT /data-integrations/{slug}": {
-      "sdkMethod": "UpdateDataIntegrationAsync",
-      "service": "pipes"
-    },
-    "DELETE /data-integrations/{slug}": {
-      "sdkMethod": "DeleteDataIntegrationAsync",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{slug}/api-key": {
-      "sdkMethod": "CreateDataIntegrationApiKeyAsync",
-      "service": "pipes"
-    },
-    "PUT /data-integrations/{slug}/api-key": {
-      "sdkMethod": "UpdateDataIntegrationApiKeyAsync",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{slug}/authorize": {
-      "sdkMethod": "AuthorizeDataIntegrationAsync",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{slug}/client-credentials": {
-      "sdkMethod": "CreateDataIntegrationClientCredentialAsync",
-      "service": "pipes"
-    },
-    "PUT /data-integrations/{slug}/client-credentials": {
-      "sdkMethod": "UpdateDataIntegrationClientCredentialsAsync",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{slug}/credentials": {
-      "sdkMethod": "CreateDataIntegrationCredentialAsync",
-      "service": "pipes"
-    },
-    "GET /data-integrations/{slug}/organization": {
-      "sdkMethod": "ListDataIntegrationOrganizationAsync",
-      "service": "pipes"
-    },
-    "PUT /data-integrations/{slug}/organization": {
-      "sdkMethod": "UpdateDataIntegrationOrganizationAsync",
-      "service": "pipes"
-    },
-    "DELETE /data-integrations/{slug}/organization": {
-      "sdkMethod": "DeleteDataIntegrationOrganizationAsync",
-      "service": "pipes"
-    },
-    "POST /data-integrations/{provider}/token": {
-      "sdkMethod": "GetAccessTokenAsync",
-      "service": "pipes"
     },
     "GET /directories": {
       "sdkMethod": "ListAsync",
@@ -2774,6 +2834,14 @@
       "sdkMethod": "UpdateAuditLogsRetentionAsync",
       "service": "audit_logs"
     },
+    "GET /organizations/{organizationId}/data_integration_configurations": {
+      "sdkMethod": "ListDataIntegrationConfigurationsAsync",
+      "service": "pipes"
+    },
+    "PUT /organizations/{organizationId}/data_integration_configurations/{slug}": {
+      "sdkMethod": "UpdateDataIntegrationConfigurationAsync",
+      "service": "pipes"
+    },
     "GET /organizations/{organizationId}/api_keys": {
       "sdkMethod": "ListOrganizationApiKeysAsync",
       "service": "api_keys"
@@ -2781,14 +2849,6 @@
     "POST /organizations/{organizationId}/api_keys": {
       "sdkMethod": "CreateOrganizationApiKeyAsync",
       "service": "api_keys"
-    },
-    "GET /organizations/{organizationId}/data_integration_configurations": {
-      "sdkMethod": "ListOrganizationDataIntegrationConfigurationsAsync",
-      "service": "pipes_provider"
-    },
-    "PUT /organizations/{organizationId}/data_integration_configurations/{slug}": {
-      "sdkMethod": "UpdateOrganizationDataIntegrationConfigurationAsync",
-      "service": "pipes_provider"
     },
     "GET /organizations/{organizationId}/feature-flags": {
       "sdkMethod": "ListOrganizationFeatureFlagsAsync",
@@ -2909,6 +2969,62 @@
     "POST /portal/revoke_link": {
       "sdkMethod": "RevokeLinkAsync",
       "service": "admin_portal"
+    },
+    "GET /protected_resources": {
+      "sdkMethod": "ListAsync",
+      "service": "protected_resources"
+    },
+    "POST /protected_resources": {
+      "sdkMethod": "CreateAsync",
+      "service": "protected_resources"
+    },
+    "GET /protected_resources/{id}": {
+      "sdkMethod": "GetAsync",
+      "service": "protected_resources"
+    },
+    "PATCH /protected_resources/{id}": {
+      "sdkMethod": "UpdateAsync",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}": {
+      "sdkMethod": "DeleteAsync",
+      "service": "protected_resources"
+    },
+    "PUT /protected_resources/{id}/agent_blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "UpdateAgentBlueprintAsync",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}/agent_blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "DeleteAgentBlueprintAsync",
+      "service": "protected_resources"
+    },
+    "GET /protected_resources/{id}/indicators": {
+      "sdkMethod": "ListIndicatorsAsync",
+      "service": "protected_resources"
+    },
+    "PUT /protected_resources/{id}/indicators/{indicator_id}": {
+      "sdkMethod": "UpdateIndicatorAsync",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}/indicators/{indicator_id}": {
+      "sdkMethod": "DeleteIndicatorAsync",
+      "service": "protected_resources"
+    },
+    "GET /protected_resources/{id}/permissions": {
+      "sdkMethod": "ListPermissionsAsync",
+      "service": "protected_resources"
+    },
+    "POST /protected_resources/{id}/permissions": {
+      "sdkMethod": "CreatePermissionAsync",
+      "service": "protected_resources"
+    },
+    "PUT /protected_resources/{id}/permissions/{permission_slug}": {
+      "sdkMethod": "UpdatePermissionAsync",
+      "service": "protected_resources"
+    },
+    "DELETE /protected_resources/{id}/permissions/{permission_slug}": {
+      "sdkMethod": "DeletePermissionAsync",
+      "service": "protected_resources"
     },
     "POST /radar/attempts": {
       "sdkMethod": "CreateAttemptAsync",
@@ -3034,6 +3150,10 @@
       "sdkMethod": "GetByExternalIdAsync",
       "service": "user_management"
     },
+    "GET /user_management/users/identities/{provider}/{idp_id}": {
+      "sdkMethod": "GetIdentityAsync",
+      "service": "user_management"
+    },
     "GET /user_management/users/{id}": {
       "sdkMethod": "GetAsync",
       "service": "user_management"
@@ -3099,11 +3219,23 @@
       "service": "user_management"
     },
     "GET /user_management/jwt_template": {
-      "sdkMethod": "ListJWTTemplateAsync",
+      "sdkMethod": "ListJwtTemplateAsync",
       "service": "user_management"
     },
     "PUT /user_management/jwt_template": {
-      "sdkMethod": "UpdateJWTTemplateAsync",
+      "sdkMethod": "UpdateJwtTemplateAsync",
+      "service": "user_management"
+    },
+    "GET /user_management/logout_uris": {
+      "sdkMethod": "ListLogoutUrisAsync",
+      "service": "user_management"
+    },
+    "POST /user_management/logout_uris": {
+      "sdkMethod": "CreateLogoutUrisAsync",
+      "service": "user_management"
+    },
+    "DELETE /user_management/logout_uris/{id}": {
+      "sdkMethod": "DeleteLogoutUrisAsync",
       "service": "user_management"
     },
     "POST /user_management/magic_auth": {
@@ -3152,6 +3284,14 @@
     },
     "POST /user_management/redirect_uris": {
       "sdkMethod": "CreateRedirectUriAsync",
+      "service": "user_management"
+    },
+    "GET /user_management/redirect_uris/{id}": {
+      "sdkMethod": "GetRedirectUrisAsync",
+      "service": "user_management"
+    },
+    "PATCH /user_management/redirect_uris/{id}": {
+      "sdkMethod": "UpdateRedirectUrisAsync",
       "service": "user_management"
     },
     "DELETE /user_management/redirect_uris/{id}": {
@@ -3226,6 +3366,10 @@
       "sdkMethod": "CreateWaitlistEntryAsync",
       "service": "user_management"
     },
+    "GET /vault/v1/keys": {
+      "sdkMethod": "ListKeysAsync",
+      "service": "vault"
+    },
     "POST /vault/v1/keys/data-key": {
       "sdkMethod": "CreateDataKeyAsync",
       "service": "vault"
@@ -3234,8 +3378,24 @@
       "sdkMethod": "CreateDecryptAsync",
       "service": "vault"
     },
+    "PUT /vault/v1/keys/metadata": {
+      "sdkMethod": "UpdateMetadataAsync",
+      "service": "vault"
+    },
     "POST /vault/v1/keys/rekey": {
       "sdkMethod": "CreateRekeyAsync",
+      "service": "vault"
+    },
+    "GET /vault/v1/keys/{id}": {
+      "sdkMethod": "GetKeyAsync",
+      "service": "vault"
+    },
+    "PUT /vault/v1/keys/{id}": {
+      "sdkMethod": "UpdateKeyAsync",
+      "service": "vault"
+    },
+    "DELETE /vault/v1/keys/{id}": {
+      "sdkMethod": "DeleteKeyAsync",
       "service": "vault"
     },
     "GET /vault/v1/kv": {
@@ -3338,6 +3498,70 @@
       "sdkMethod": "GetExportAsync",
       "service": "audit_logs"
     },
+    "GET /data-integrations": {
+      "sdkMethod": "ListDataIntegrationsAsync",
+      "service": "pipes"
+    },
+    "POST /data-integrations": {
+      "sdkMethod": "CreateDataIntegrationAsync",
+      "service": "pipes"
+    },
+    "POST /data-integrations/finish": {
+      "sdkMethod": "FinishConnectionAsync",
+      "service": "pipes"
+    },
+    "GET /data-integrations/{slug}": {
+      "sdkMethod": "GetDataIntegrationAsync",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}": {
+      "sdkMethod": "UpdateDataIntegrationAsync",
+      "service": "pipes"
+    },
+    "DELETE /data-integrations/{slug}": {
+      "sdkMethod": "DeleteDataIntegrationAsync",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/api-key": {
+      "sdkMethod": "CreateDataIntegrationApiKeyAsync",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}/api-key": {
+      "sdkMethod": "UpdateDataIntegrationApiKeyAsync",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/authorize": {
+      "sdkMethod": "AuthorizeDataIntegrationAsync",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/client-credentials": {
+      "sdkMethod": "CreateDataIntegrationClientCredentialAsync",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}/client-credentials": {
+      "sdkMethod": "UpdateDataIntegrationClientCredentialsAsync",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{slug}/credentials": {
+      "sdkMethod": "CreateDataIntegrationCredentialAsync",
+      "service": "pipes"
+    },
+    "GET /data-integrations/{slug}/organization": {
+      "sdkMethod": "ListDataIntegrationOrganizationAsync",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}/organization": {
+      "sdkMethod": "UpdateDataIntegrationOrganizationAsync",
+      "service": "pipes"
+    },
+    "DELETE /data-integrations/{slug}/organization": {
+      "sdkMethod": "DeleteDataIntegrationOrganizationAsync",
+      "service": "pipes"
+    },
+    "POST /data-integrations/{provider}/token": {
+      "sdkMethod": "GetAccessTokenAsync",
+      "service": "pipes"
+    },
     "GET /directory_groups": {
       "sdkMethod": "ListGroupsAsync",
       "service": "directory_sync"
@@ -3353,14 +3577,6 @@
     "GET /directory_users/{id}": {
       "sdkMethod": "GetUserAsync",
       "service": "directory_sync"
-    },
-    "GET /agents/registrations": {
-      "sdkMethod": "ListRegistrationsAsync",
-      "service": "agents"
-    },
-    "GET /user_management/users/identities/{provider}/{idp_id}": {
-      "sdkMethod": "GetIdentityAsync",
-      "service": "user_management"
     }
   }
 }
