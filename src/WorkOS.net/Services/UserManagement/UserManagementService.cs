@@ -1035,16 +1035,16 @@ namespace WorkOS
         /// </remarks>
         /// <param name="requestOptions">Per-request configuration overrides.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
-        /// <returns>The <see cref="JWTTemplateResponse"/> result.</returns>
-        public virtual async Task<JWTTemplateResponse> ListJWTTemplateAsync(RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        /// <returns>The <see cref="JwtTemplateResponse"/> result.</returns>
+        public virtual async Task<JwtTemplateResponse> ListJwtTemplateAsync(RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
         {
-            return await this.GetAsync<JWTTemplateResponse>("/user_management/jwt_template", null, requestOptions, cancellationToken);
+            return await this.GetAsync<JwtTemplateResponse>("/user_management/jwt_template", null, requestOptions, cancellationToken);
         }
 
-        /// <summary>Compatibility wrapper for <see cref="ListJWTTemplateAsync"/>.</summary>
-        public virtual Task<JWTTemplateResponse> ListJWTTemplate(RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        /// <summary>Compatibility wrapper for <see cref="ListJwtTemplateAsync"/>.</summary>
+        public virtual Task<JwtTemplateResponse> ListJwtTemplate(RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
         {
-            return this.ListJWTTemplateAsync(requestOptions, cancellationToken);
+            return this.ListJwtTemplateAsync(requestOptions, cancellationToken);
         }
 
         /// <summary>Update JWT template</summary>
@@ -1054,16 +1054,82 @@ namespace WorkOS
         /// <param name="options">Request options.</param>
         /// <param name="requestOptions">Per-request configuration overrides.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
-        /// <returns>The <see cref="JWTTemplateResponse"/> result.</returns>
-        public virtual async Task<JWTTemplateResponse> UpdateJWTTemplateAsync(UserManagementUpdateJWTTemplateOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        /// <returns>The <see cref="JwtTemplateResponse"/> result.</returns>
+        public virtual async Task<JwtTemplateResponse> UpdateJwtTemplateAsync(UserManagementUpdateJwtTemplateOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
         {
-            return await this.PutAsync<JWTTemplateResponse>("/user_management/jwt_template", options, requestOptions, cancellationToken);
+            return await this.PutAsync<JwtTemplateResponse>("/user_management/jwt_template", options, requestOptions, cancellationToken);
         }
 
-        /// <summary>Compatibility wrapper for <see cref="UpdateJWTTemplateAsync"/>.</summary>
-        public virtual Task<JWTTemplateResponse> UpdateJWTTemplate(UserManagementUpdateJWTTemplateOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        /// <summary>Compatibility wrapper for <see cref="UpdateJwtTemplateAsync"/>.</summary>
+        public virtual Task<JwtTemplateResponse> UpdateJwtTemplate(UserManagementUpdateJwtTemplateOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
         {
-            return this.UpdateJWTTemplateAsync(options, requestOptions, cancellationToken);
+            return this.UpdateJwtTemplateAsync(options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>List logout URIs</summary>
+        /// <remarks>
+        /// Lists the logout URIs of the API key's application.
+        /// </remarks>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>A page of <see cref="LogoutUri"/> results.</returns>
+        public virtual async Task<WorkOSList<LogoutUri>> ListLogoutUrisAsync(UserManagementListLogoutUrisOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.GetAsync<WorkOSList<LogoutUri>>("/user_management/logout_uris", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="ListLogoutUrisAsync"/>.</summary>
+        public virtual Task<WorkOSList<LogoutUri>> ListLogoutUris(UserManagementListLogoutUrisOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.ListLogoutUrisAsync(options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Auto-paging variant of <see cref="ListLogoutUrisAsync"/>. Yields individual items across all pages.</summary>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>An async sequence of <see cref="LogoutUri"/> items.</returns>
+        public virtual IAsyncEnumerable<LogoutUri> ListLogoutUrisAutoPagingAsync(UserManagementListLogoutUrisOptions? options = null, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.ListAutoPagingAsync<LogoutUri>("/user_management/logout_uris", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Create a logout URI</summary>
+        /// <remarks>
+        /// Creates a new logout URI for the API key's application. The first logout URI of an application becomes its default.
+        /// </remarks>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="LogoutUri"/> result.</returns>
+        public virtual async Task<LogoutUri> CreateLogoutUrisAsync(UserManagementCreateLogoutUrisOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.PostAsync<LogoutUri>("/user_management/logout_uris", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="CreateLogoutUrisAsync"/>.</summary>
+        public virtual Task<LogoutUri> CreateLogoutUris(UserManagementCreateLogoutUrisOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.CreateLogoutUrisAsync(options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Delete a logout URI</summary>
+        /// <remarks>
+        /// Deletes a logout URI from the API key's application. If it was the default, the application's oldest remaining logout URI becomes the default.
+        /// </remarks>
+        /// <param name="id">The ID of the logout URI to delete.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        public virtual async Task DeleteLogoutUrisAsync(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            await this.DeleteAsync($"/user_management/logout_uris/{Uri.EscapeDataString(id)}", null, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="DeleteLogoutUrisAsync"/>.</summary>
+        public virtual Task DeleteLogoutUris(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.DeleteLogoutUrisAsync(id, requestOptions, cancellationToken);
         }
 
         /// <summary>Create a Magic Auth code</summary>
@@ -1150,6 +1216,45 @@ namespace WorkOS
         public virtual Task<RedirectUri> CreateRedirectUri(UserManagementCreateRedirectUriOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
         {
             return this.CreateRedirectUriAsync(options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Get a redirect URI</summary>
+        /// <remarks>
+        /// Gets a redirect URI of an application.
+        /// </remarks>
+        /// <param name="id">The ID of the redirect URI.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="RedirectUri"/> result.</returns>
+        public virtual async Task<RedirectUri> GetRedirectUrisAsync(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.GetAsync<RedirectUri>($"/user_management/redirect_uris/{Uri.EscapeDataString(id)}", null, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="GetRedirectUrisAsync"/>.</summary>
+        public virtual Task<RedirectUri> GetRedirectUris(string id, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.GetRedirectUrisAsync(id, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Update a redirect URI</summary>
+        /// <remarks>
+        /// Updates a redirect URI. Setting `default` to `true` makes it the application's default redirect URI in place of the previous one. An application always has one default, so `default` cannot be set to `false` on the current default; set another redirect URI as the default instead.
+        /// </remarks>
+        /// <param name="id">The ID of the redirect URI to update.</param>
+        /// <param name="options">Request options.</param>
+        /// <param name="requestOptions">Per-request configuration overrides.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The <see cref="RedirectUri"/> result.</returns>
+        public virtual async Task<RedirectUri> UpdateRedirectUrisAsync(string id, UserManagementUpdateRedirectUrisOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return await this.PatchAsync<RedirectUri>($"/user_management/redirect_uris/{Uri.EscapeDataString(id)}", options, requestOptions, cancellationToken);
+        }
+
+        /// <summary>Compatibility wrapper for <see cref="UpdateRedirectUrisAsync"/>.</summary>
+        public virtual Task<RedirectUri> UpdateRedirectUris(string id, UserManagementUpdateRedirectUrisOptions options, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)
+        {
+            return this.UpdateRedirectUrisAsync(id, options, requestOptions, cancellationToken);
         }
 
         /// <summary>Delete a redirect URI</summary>

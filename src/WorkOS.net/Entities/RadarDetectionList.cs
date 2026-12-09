@@ -21,6 +21,8 @@ namespace WorkOS
         public string? Name { get; set; }
 
         /// <summary>Whether WorkOS maintains the list.</summary>
-        public bool WorkosManaged { get; set; }
+        [JsonProperty("workos_managed")]
+        [STJS.JsonPropertyName("workos_managed")]
+        public bool WorkOSManaged { get; set; }
     }
 }

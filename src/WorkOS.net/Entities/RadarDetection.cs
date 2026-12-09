@@ -36,7 +36,7 @@ namespace WorkOS
         public RadarDetectionEvidence? Evidence { get; set; }
 
         /// <summary>The IP address of the attempt.</summary>
-        public string IpAddress { get; set; } = default!;
+        public string IPAddress { get; set; } = default!;
 
         /// <summary>Where the IP address is located.</summary>
         public RadarDetectionLocation Location { get; set; } = default!;

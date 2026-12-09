@@ -11,7 +11,7 @@ namespace WorkOS
         /// <summary>Slug of the permission.</summary>
         public string Slug { get; set; } = default!;
 
-        /// <summary>Instance types whose sessions receive the permission: `delegated`, `autonomous`, or both.</summary>
+        /// <summary>Instance types whose sessions receive the permission: any of `delegated`, `autonomous`, and `anonymous`.</summary>
         public List<AgentBlueprintCreatedDataInvocableAsInstanceTypes> InstanceTypes { get; set; } = default!;
     }
 }

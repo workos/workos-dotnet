@@ -12,7 +12,7 @@ namespace WorkOS
         public string AttemptId { get; set; } = default!;
 
         /// <summary>The IP address of the earlier attempt.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>The user agent of the earlier attempt.</summary>
         public string? UserAgent { get; set; }

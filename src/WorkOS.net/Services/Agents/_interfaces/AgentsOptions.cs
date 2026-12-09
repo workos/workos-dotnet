@@ -21,6 +21,12 @@ namespace WorkOS
         /// <summary>Human-readable description of the agent blueprint.</summary>
         public string? Description { get; set; }
 
+        /// <summary>How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. Defaults to `rbac`. `static` is only available to teams in the protected resources beta.</summary>
+        public AgentBlueprintCreatedDataPermissionsEnforcement? PermissionsEnforcement { get; set; }
+
+        /// <summary>Authorization methods that may mint grants or sessions for this blueprint, within what the environment allows: `api_key`, `mcp`, `ema`, and `agent_registration`. Defaults to `api_key`, `mcp` and `ema`. An empty list allows none.</summary>
+        public List<AgentBlueprintAllowedAuthMethods>? AllowedAuthMethods { get; set; }
+
         /// <summary>Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.</summary>
         public List<OneOf.OneOf<AgentBlueprintsCreateRequestPermission, string>>? Permissions { get; set; }
 
@@ -43,6 +49,15 @@ namespace WorkOS
 
         /// <summary>Human-readable description of the agent blueprint. Pass `null` to clear it.</summary>
         public string? Description { get; set; }
+
+        /// <summary>How delegated access token permissions are derived: `rbac` keeps only the permissions the user's current roles still hold, `static` keeps every delegated permission regardless of the user's roles. `static` is only available to teams in the protected resources beta.</summary>
+        public AgentBlueprintCreatedDataPermissionsEnforcement? PermissionsEnforcement { get; set; }
+
+        /// <summary>Authorization methods that may mint grants or sessions for this blueprint. Removing a method refuses new grants and sessions through it at once; grants already issued through it stay live unless `revoke_existing_grants` is `true`.</summary>
+        public List<AgentBlueprintAllowedAuthMethods>? AllowedAuthMethods { get; set; }
+
+        /// <summary>When `true`, revokes the live grants of this blueprint's agents that were issued through an authorization method the blueprint no longer allows after this update. Defaults to `false`.</summary>
+        public bool? RevokeExistingGrants { get; set; }
 
         /// <summary>Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.</summary>
         public List<OneOf.OneOf<AgentBlueprintsCreateRequestPermission, string>>? Permissions { get; set; }

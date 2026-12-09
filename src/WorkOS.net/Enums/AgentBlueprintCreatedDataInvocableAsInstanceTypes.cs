@@ -18,5 +18,7 @@ namespace WorkOS
         Delegated,
         [EnumMember(Value = "autonomous")]
         Autonomous,
+        [EnumMember(Value = "anonymous")]
+        Anonymous,
     }
 }

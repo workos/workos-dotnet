@@ -83,14 +83,14 @@ namespace WorkOSTests
                 HttpClient = new HttpClient(api),
             });
             var passwordOptions = new AuthenticateWithPasswordOptions { Email = "user@example.com", Password = "password" };
-            var tokenOptions = new SSOGetProfileAndTokenOptions { Code = "code_123" };
+            var tokenOptions = new SsoGetProfileAndTokenOptions { Code = "code_123" };
 
             var error = await Assert.ThrowsAsync<InvalidOperationException>(
                 () => client.UserManagement.AuthenticateWithPasswordAsync(passwordOptions));
             Assert.StartsWith("AuthenticateWithPasswordAsync needs an API key: ", error.Message);
 
             error = await Assert.ThrowsAsync<InvalidOperationException>(
-                () => client.SSO.GetProfileAndTokenAsync(tokenOptions));
+                () => client.Sso.GetProfileAndTokenAsync(tokenOptions));
             Assert.StartsWith("GetProfileAndTokenAsync needs an API key: ", error.Message);
 
             Assert.Equal(0, api.Count);

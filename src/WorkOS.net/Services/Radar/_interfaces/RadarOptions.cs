@@ -11,7 +11,7 @@ namespace WorkOS
     public class RadarCreateAttemptOptions : BaseOptions
     {
         /// <summary>The IP address of the request to assess.</summary>
-        public string IpAddress { get; set; } = default!;
+        public string IPAddress { get; set; } = default!;
 
         /// <summary>The user agent string of the request to assess.</summary>
         public string UserAgent { get; set; } = default!;

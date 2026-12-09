@@ -1,6 +1,8 @@
 {
   "name": "Prospecting Agent",
   "description": null,
+  "permissions_enforcement": null,
+  "allowed_auth_methods": null,
   "permissions": null,
   "invocable_by": null,
   "invocable_as": null,

@@ -13,8 +13,17 @@ namespace WorkOS
         /// <summary>The client ID of the application that made the token request.</summary>
         public string ClientId { get; set; } = default!;
 
-        /// <summary>The issuer the presented token claims. It is not verified, and is `null` when the token could not be read.</summary>
+        /// <summary>The issuer the presented token claims. It is verified only when `signature_verified` is `true`, and is `null` when the token could not be read.</summary>
         public string? Issuer { get; set; }
+
+        /// <summary>The email address the presented token names. WorkOS has not verified it, and it is `null` when the token could not be read or names no email address.</summary>
+        public string? UnverifiedEmail { get; set; }
+
+        /// <summary>The domain of the email address the presented token names. WorkOS has not verified the domain, and it is `null` when the token could not be read or names no email address.</summary>
+        public string? UnverifiedEmailDomain { get; set; }
+
+        /// <summary>Whether the signature of the presented token was verified before the exchange failed.</summary>
+        public bool? SignatureVerified { get; set; }
 
         /// <summary>Why the token exchange failed.</summary>
         public ApplicationTokenExchangeFailedDataError Error { get; set; } = default!;

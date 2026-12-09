@@ -38,7 +38,7 @@ namespace WorkOS
         /// <summary>The Content-Type used when exchanging the token request.</summary>
         public string? TokenBodyContentType { get; set; }
 
-        /// <summary>How client credentials are sent when exchanging authorization codes and refreshing tokens.</summary>
+        /// <summary>How client credentials are sent when exchanging authorization codes and refreshing tokens. Use `none` for public OAuth clients with PKCE and no client secret.</summary>
         public CustomProviderDefinitionAuthenticateVia? AuthenticateVia { get; set; }
     }
 }

@@ -314,7 +314,12 @@ namespace WorkOS
             // mutates state the caller still holds a reference to. The
             // first request uses the untouched clone; subsequent pages
             // update only our copy.
-            var workingOptions = request.Options?.Clone();
+            //
+            // A caller that gives no options still needs a place for the
+            // cursor. Without one, each request is the first request again
+            // and the loop does not end. The stand-in has no order, so the
+            // first request stays as it was: it has no query parameters.
+            BaseOptions workingOptions = request.Options?.Clone() ?? new ListOptions { Order = null };
             var workingRequest = new WorkOSRequest
             {
                 Method = request.Method,

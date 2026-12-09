@@ -15,7 +15,7 @@ namespace WorkOS
         Unknown,
 
         [EnumMember(Value = "azure scim v2.0")]
-        AzureSCIMV20,
+        AzureScimV20,
         [EnumMember(Value = "bamboohr")]
         Bamboohr,
         [EnumMember(Value = "breathe hr")]
@@ -23,31 +23,31 @@ namespace WorkOS
         [EnumMember(Value = "cezanne hr")]
         CezanneHr,
         [EnumMember(Value = "cyberark scim v2.0")]
-        CyberarkSCIMV20,
+        CyberarkScimV20,
         [EnumMember(Value = "fourth hr")]
         FourthHr,
         [EnumMember(Value = "generic scim v2.0")]
-        GenericSCIMV20,
+        GenericScimV20,
         [EnumMember(Value = "gsuite directory")]
         GsuiteDirectory,
         [EnumMember(Value = "hibob")]
         Hibob,
         [EnumMember(Value = "sailpoint scim v2.0")]
-        SailpointSCIMV20,
+        SailpointScimV20,
         [EnumMember(Value = "jump cloud scim v2.0")]
-        JumpCloudSCIMV20,
+        JumpCloudScimV20,
         [EnumMember(Value = "okta scim v2.0")]
-        OktaSCIMV20,
+        OktaScimV20,
         [EnumMember(Value = "onelogin scim v2.0")]
-        OneloginSCIMV20,
+        OneloginScimV20,
         [EnumMember(Value = "people hr")]
         PeopleHr,
         [EnumMember(Value = "personio")]
         Personio,
         [EnumMember(Value = "pingfederate scim v2.0")]
-        PingfederateSCIMV20,
+        PingfederateScimV20,
         [EnumMember(Value = "rippling scim v2.0")]
-        RipplingSCIMV20,
+        RipplingScimV20,
         [EnumMember(Value = "s3")]
         S3,
         [EnumMember(Value = "sftp")]

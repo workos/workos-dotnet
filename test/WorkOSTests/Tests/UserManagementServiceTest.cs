@@ -524,11 +524,11 @@ namespace WorkOSTests
         }
 
         [Fact]
-        public async Task TestListJWTTemplateAsync()
+        public async Task TestListJwtTemplateAsync()
         {
             var fixture = System.IO.File.ReadAllText("testdata/jwt_template_response.json");
             this.httpMock.MockResponse(HttpMethod.Get, "/user_management/jwt_template", HttpStatusCode.OK, fixture);
-            var result = await this.service.ListJWTTemplateAsync();
+            var result = await this.service.ListJwtTemplateAsync();
             Assert.NotNull(result);
             Assert.Equal("{\"urn:myapp:full_name\": \"{{user.first_name}} {{user.last_name}}\", \"urn:myapp:email\": \"{{user.email}}\"}", result.Content);
             Assert.Equal("2026-01-15T12:00:00.000Z", result.CreatedAt);
@@ -536,18 +536,61 @@ namespace WorkOSTests
         }
 
         [Fact]
-        public async Task TestUpdateJWTTemplateAsync()
+        public async Task TestUpdateJwtTemplateAsync()
         {
             var fixture = System.IO.File.ReadAllText("testdata/jwt_template_response.json");
             this.httpMock.MockResponse(HttpMethod.Put, "/user_management/jwt_template", HttpStatusCode.OK, fixture);
-            var options = new UserManagementUpdateJWTTemplateOptions();
+            var options = new UserManagementUpdateJwtTemplateOptions();
             options.Content = "test_content";
-            var result = await this.service.UpdateJWTTemplateAsync(options);
+            var result = await this.service.UpdateJwtTemplateAsync(options);
             Assert.NotNull(result);
             Assert.Equal("{\"urn:myapp:full_name\": \"{{user.first_name}} {{user.last_name}}\", \"urn:myapp:email\": \"{{user.email}}\"}", result.Content);
             Assert.Equal("2026-01-15T12:00:00.000Z", result.CreatedAt);
             this.httpMock.AssertRequestWasMade(HttpMethod.Put, "/user_management/jwt_template");
             await this.httpMock.AssertRequestBodyContainsAsync("content", "test_content");
+        }
+
+        [Fact]
+        public async Task TestListLogoutUrisAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/list_logout_uri.json");
+            this.httpMock.MockResponse(HttpMethod.Get, "/user_management/logout_uris", HttpStatusCode.OK, fixture);
+            var result = await this.service.ListLogoutUrisAsync(new UserManagementListLogoutUrisOptions());
+            Assert.NotNull(result);
+            Assert.NotEmpty(result.Data);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/user_management/logout_uris");
+        }
+
+        [Fact]
+        public async Task TestListLogoutUrisAsyncEmpty()
+        {
+            this.httpMock.MockResponse(HttpMethod.Get, "/user_management/logout_uris", HttpStatusCode.OK, "{\"data\":[],\"list_metadata\":{\"before\":null,\"after\":null}}");
+            var result = await this.service.ListLogoutUrisAsync(new UserManagementListLogoutUrisOptions());
+            Assert.NotNull(result);
+            Assert.Empty(result.Data);
+        }
+
+        [Fact]
+        public async Task TestCreateLogoutUrisAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/logout_uri.json");
+            this.httpMock.MockResponse(HttpMethod.Post, "/user_management/logout_uris", HttpStatusCode.OK, fixture);
+            var options = new UserManagementCreateLogoutUrisOptions();
+            options.Uri = "test_uri";
+            var result = await this.service.CreateLogoutUrisAsync(options);
+            Assert.NotNull(result);
+            Assert.Equal("logout_uri_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
+            Assert.Equal("https://example.com/signed-out", result.Uri);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Post, "/user_management/logout_uris");
+            await this.httpMock.AssertRequestBodyContainsAsync("uri", "test_uri");
+        }
+
+        [Fact]
+        public async Task TestDeleteLogoutUrisAsync()
+        {
+            this.httpMock.MockResponse(HttpMethod.Delete, "/user_management/logout_uris/test_id", HttpStatusCode.NoContent, "");
+            await this.service.DeleteLogoutUrisAsync("test_id");
+            this.httpMock.AssertRequestWasMade(HttpMethod.Delete, "/user_management/logout_uris/test_id");
         }
 
         [Fact]
@@ -613,6 +656,32 @@ namespace WorkOSTests
             Assert.Equal("2026-01-15T12:00:00.000Z", result.CreatedAt);
             this.httpMock.AssertRequestWasMade(HttpMethod.Post, "/user_management/redirect_uris");
             await this.httpMock.AssertRequestBodyContainsAsync("uri", "test_uri");
+        }
+
+        [Fact]
+        public async Task TestGetRedirectUrisAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/redirect_uri.json");
+            this.httpMock.MockResponse(HttpMethod.Get, "/user_management/redirect_uris/test_id", HttpStatusCode.OK, fixture);
+            var result = await this.service.GetRedirectUrisAsync("test_id");
+            Assert.NotNull(result);
+            Assert.Equal("redir_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
+            Assert.Equal("https://example.com/callback", result.Uri);
+            Assert.Equal("2026-01-15T12:00:00.000Z", result.CreatedAt);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/user_management/redirect_uris/test_id");
+        }
+
+        [Fact]
+        public async Task TestUpdateRedirectUrisAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/redirect_uri.json");
+            this.httpMock.MockResponse(HttpMethod.Patch, "/user_management/redirect_uris/test_id", HttpStatusCode.OK, fixture);
+            var result = await this.service.UpdateRedirectUrisAsync("test_id", new UserManagementUpdateRedirectUrisOptions());
+            Assert.NotNull(result);
+            Assert.Equal("redir_01EHZNVPK3SFK441A1RGBFSHRT", result.Id);
+            Assert.Equal("https://example.com/callback", result.Uri);
+            Assert.Equal("2026-01-15T12:00:00.000Z", result.CreatedAt);
+            this.httpMock.AssertRequestWasMade(HttpMethod.Patch, "/user_management/redirect_uris/test_id");
         }
 
         [Fact]
@@ -930,6 +999,38 @@ namespace WorkOSTests
 
             var items = new List<Invitation>();
             await foreach (var item in this.service.ListInvitationsAutoPagingAsync(new UserManagementListInvitationsOptions()))
+            {
+                items.Add(item);
+            }
+
+            Assert.Empty(items);
+        }
+
+        [Fact]
+        public async Task TestListLogoutUrisAutoPagingAsync()
+        {
+            var fixture = System.IO.File.ReadAllText("testdata/logout_uri.json");
+            var page1 = "{\"data\":[" + fixture + "],\"list_metadata\":{\"before\":null,\"after\":\"cursor_123\"}}";
+            var page2 = "{\"data\":[" + fixture + "],\"list_metadata\":{\"before\":null,\"after\":null}}";
+            this.httpMock.MockSequentialResponses(HttpMethod.Get, "/user_management/logout_uris", HttpStatusCode.OK, new[] { page1, page2 });
+
+            var items = new List<LogoutUri>();
+            await foreach (var item in this.service.ListLogoutUrisAutoPagingAsync(new UserManagementListLogoutUrisOptions()))
+            {
+                items.Add(item);
+            }
+
+            Assert.Equal(2, items.Count);
+        }
+
+        [Fact]
+        public async Task TestListLogoutUrisAutoPagingAsyncEmpty()
+        {
+            var empty = "{\"data\":[],\"list_metadata\":{\"before\":null,\"after\":null}}";
+            this.httpMock.MockSequentialResponses(HttpMethod.Get, "/user_management/logout_uris", HttpStatusCode.OK, new[] { empty });
+
+            var items = new List<LogoutUri>();
+            await foreach (var item in this.service.ListLogoutUrisAutoPagingAsync(new UserManagementListLogoutUrisOptions()))
             {
                 items.Add(item);
             }
