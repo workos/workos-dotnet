@@ -19,6 +19,6 @@ namespace WorkOS
         [EnumMember(Value = "client_secret_basic")]
         ClientSecretBasic,
         [EnumMember(Value = "private_key_jwt")]
-        PrivateKeyJWT,
+        PrivateKeyJwt,
     }
 }
