@@ -17,6 +17,6 @@ namespace WorkOS
         [EnumMember(Value = "device_fingerprint_and_email")]
         DeviceFingerprintAndEmail,
         [EnumMember(Value = "ip_and_email")]
-        IpAndEmail,
+        IPAndEmail,
     }
 }

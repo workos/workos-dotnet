@@ -15,7 +15,7 @@ namespace WorkOS
         public RadarDetectionBotDetectionDetailsDecidedBy? DecidedBy { get; set; }
 
         /// <summary>Why the IP address is risky.</summary>
-        public List<RadarDetectionBotDetectionDetailsIpRisk>? IpRisk { get; set; }
+        public List<RadarDetectionBotDetectionDetailsIPRisk>? IPRisk { get; set; }
 
         /// <summary>Why the email address looks suspicious.</summary>
         public List<RadarDetectionBotDetectionDetailsEmailPattern>? EmailPattern { get; set; }
@@ -24,7 +24,7 @@ namespace WorkOS
         public List<RadarDetectionBotDetectionDetailsBrowserSignals>? BrowserSignals { get; set; }
 
         /// <summary>Recent sign-ups from this IP address.</summary>
-        public RadarDetectionIpSignUps? IpSignUps { get; set; }
+        public RadarDetectionIPSignUps? IPSignUps { get; set; }
 
         /// <summary>Recent sign-ups from this email domain.</summary>
         public RadarDetectionDomainSignUps? DomainSignUps { get; set; }

@@ -15,7 +15,7 @@ namespace WorkOS
         Unknown,
 
         [EnumMember(Value = "ip_address")]
-        IpAddress,
+        IPAddress,
         [EnumMember(Value = "domain")]
         Domain,
         [EnumMember(Value = "email")]
