@@ -39,6 +39,18 @@ jobs:
   # release-please hands an empty commit to every provider and, because of
   # exclude-paths, not to the SDK. Set "release-as" on that one package's entry
   # in release-please-config.json instead, and remove it once the release is out.
+  #
+  # A package that has no release yet gets the last 500 commits of the history,
+  # not only the commits after a release. The history has one empty commit
+  # with such a footer: 7eb65ae, with `Release-As: 6.6.0`. Without a limit,
+  # the first release of each provider gets the version 6.6.0 from it.
+  # "bootstrap-sha" in release-please-config.json is that limit. It is the
+  # commit of the v6.8.0 release, the last SDK release before the providers.
+  # For a package that has no release, release-please stops at that commit.
+  # The first version then comes from "initial-version" of the package.
+  # Keep "bootstrap-sha" after the first releases: a new provider needs it too.
+  # Do not move it to a commit that is newer than the last SDK release. While
+  # a package has no release, the SDK release PR then loses the older commits.
   release-please:
     runs-on: ubuntu-latest
     outputs:
@@ -64,7 +76,7 @@ jobs:
       # PR it lists first, which can be a provider's. enrich-release-pr edits
       # the SDK's CHANGELOG.md, so hand it the SDK's PR only: the one whose
       # title has no package name in it ("chore(main): release 6.8.0", not
-      # "chore(main): release WorkOS.WorkloadIdentity.Gcp 0.1.0"). Any failure
+      # "chore(main): release WorkOS.WorkloadIdentity.Gcp 1.0.0"). Any failure
       # here yields an empty output, which skips the enrichment and nothing else.
       - name: Select the SDK release PR
         id: sdk-pr
