@@ -1,5 +1,66 @@
 # Changelog
 
+## [7.0.0](https://github.com/workos/workos-dotnet/compare/v6.8.0...v7.0.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* The [v7 migration guide](https://github.com/workos/workos-dotnet/blob/main/docs/V7_MIGRATION_GUIDE.md) shows how to update your code for each breaking change in 7.0.0. Most of the changes are new names for symbols. Acronyms in names have a new letter case: `SSO` is now `Sso`, `SAML` is `Saml`, `JWT` is `Jwt`, `SCIM` is `Scim`, and `Ip` is `IP`. This renames 49 types, 56 properties, 22 methods and 114 enum members. For example, `client.SSO` is now `client.Sso`, and `IpAddress` is now `IPAddress`. To upgrade, build your application and correct each compiler error with the tables in the guide. ([#356](https://github.com/workos/workos-dotnet/issues/356))
+* **radar:** Change radar API surface ([#350](https://github.com/workos/workos-dotnet/issues/350))
+* **sso:** Change SSO API surface ([#350](https://github.com/workos/workos-dotnet/issues/350))
+* **user_management:** Change user management API surface ([#350](https://github.com/workos/workos-dotnet/issues/350))
+* **pipes:** Change Pipes API surface ([#350](https://github.com/workos/workos-dotnet/issues/350))
+* **session:** This release removes `SessionService.ValidAlgorithms`. The JWKS key that the token names now controls the signature algorithm. Delete each statement that sets or reads the property. ([#344](https://github.com/workos/workos-dotnet/issues/344))
+
+### Features
+
+* **agents:** Add endpoint `GET /agents/registrations` ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+* **agents:** Change agents API surface ([#340](https://github.com/workos/workos-dotnet/issues/340)) ([a5e9ffc](https://github.com/workos/workos-dotnet/commit/a5e9ffcb52fa54a48cb3f57120fd55ab508f8449))
+* **agents:** Update agents API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **connect:** Add Connect API surface ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+* **connect:** Add Connect API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **events:** Add events API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **organizations:** Add `deprecated_events` to `ErrorBodyCode` ([#357](https://github.com/workos/workos-dotnet/issues/357)) ([d7a40d5](https://github.com/workos/workos-dotnet/commit/d7a40d5b8ae3b7b6df27b8fc961c81007bd778ba))
+* **organizations:** Add organization API surface ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+* **organizations:** Add organization API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **pipes:** Add `none` to `DataIntegrationCustomProviderAuthenticateVia` ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **pipes:** Change Pipes API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **protected_resources:** Add protected resources API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **radar:** Change radar API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **session:** accept each JWT algorithm that the JWKS key can verify ([#344](https://github.com/workos/workos-dotnet/issues/344)) ([1f497ec](https://github.com/workos/workos-dotnet/commit/1f497ec2b7638e22d08c785527454595eca1e656))
+* **sso:** Add SSO API surface ([#340](https://github.com/workos/workos-dotnet/issues/340)) ([a5e9ffc](https://github.com/workos/workos-dotnet/commit/a5e9ffcb52fa54a48cb3f57120fd55ab508f8449))
+* **sso:** Change SSO API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **user_management:** Add user management API surface ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+* **user_management:** Add user management operations and models ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **user_management:** Change user management API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **vault:** Add vault operations and models ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **webhooks:** Add model `DeprecatedEventsErrorBody` ([#357](https://github.com/workos/workos-dotnet/issues/357)) ([d7a40d5](https://github.com/workos/workos-dotnet/commit/d7a40d5b8ae3b7b6df27b8fc961c81007bd778ba))
+* **webhooks:** Add webhook API surface ([#340](https://github.com/workos/workos-dotnet/issues/340)) ([a5e9ffc](https://github.com/workos/workos-dotnet/commit/a5e9ffcb52fa54a48cb3f57120fd55ab508f8449))
+* **webhooks:** Update webhook API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **workload-identity:** Add workload identity federation ([#339](https://github.com/workos/workos-dotnet/issues/339)) ([64b15f7](https://github.com/workos/workos-dotnet/commit/64b15f7fa56bdd99f00c9f621d4d8de9b7951180))
+
+
+### Bug Fixes
+
+* **actions:** Read v1 signatures and send a numeric timestamp ([#354](https://github.com/workos/workos-dotnet/issues/354)) ([497cddd](https://github.com/workos/workos-dotnet/commit/497cdddfe663cccc020829d701efae6c367ca4c5))
+* **agents:** Change the type of `ClaimViewResponse.user_code` ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **client:** cap Retry-After wait at 60 seconds ([#345](https://github.com/workos/workos-dotnet/issues/345)) ([857a4e5](https://github.com/workos/workos-dotnet/commit/857a4e5ee77e479dc1e7f152583ebdc76da2539d))
+* **client:** Send the cursor when auto-paging has no options ([#349](https://github.com/workos/workos-dotnet/issues/349)) ([6fa0d05](https://github.com/workos/workos-dotnet/commit/6fa0d055fbe961972897c72bad7e209a30b0b308))
+* **connect:** Change errors for endpoint `POST /authkit/oauth2/complete` ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+* **deps:crypto:** update crypto libraries to 8.25.0 ([#347](https://github.com/workos/workos-dotnet/issues/347)) ([b3cd8c1](https://github.com/workos/workos-dotnet/commit/b3cd8c13e7f1aa886a9d4c304767922c0992bc9d))
+* **events:** Updated model `EventSchema` ([#340](https://github.com/workos/workos-dotnet/issues/340)) ([a5e9ffc](https://github.com/workos/workos-dotnet/commit/a5e9ffcb52fa54a48cb3f57120fd55ab508f8449))
+* **events:** Updated model `EventSchema` ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **session:** accept ES256 access tokens and ignore unknown JWKS keys ([#343](https://github.com/workos/workos-dotnet/issues/343)) ([e75da40](https://github.com/workos/workos-dotnet/commit/e75da4078bd7dd60d9c5389bba7cda43a402dcd6))
+* **sso:** Update SSO API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **user_management:** Change errors for endpoint `POST /user_management/authenticate` ([#342](https://github.com/workos/workos-dotnet/issues/342)) ([5df1921](https://github.com/workos/workos-dotnet/commit/5df1921fbeed2ec5eaefd11a15c01aaadd3a327a))
+* **user_management:** Update user management API surface ([#350](https://github.com/workos/workos-dotnet/issues/350)) ([62c1d8c](https://github.com/workos/workos-dotnet/commit/62c1d8c0e213907215fdeceeebdd3beb30ae0971))
+* **webhooks:** Update webhook API surface ([#357](https://github.com/workos/workos-dotnet/issues/357)) ([d7a40d5](https://github.com/workos/workos-dotnet/commit/d7a40d5b8ae3b7b6df27b8fc961c81007bd778ba))
+
+
+### Documentation
+
+* Add the v7 migration guide and correct the 7.0.0 release notes ([#356](https://github.com/workos/workos-dotnet/issues/356)) ([3cf3936](https://github.com/workos/workos-dotnet/commit/3cf3936bd21bc8388069aa4a820b2025bc236d01))
+
 ## [6.8.0](https://github.com/workos/workos-dotnet/compare/v6.7.1...v6.8.0) (2026-11-13)
 
 * [#334](https://github.com/workos/workos-dotnet/pull/334) feat(generated)!: regenerate from spec (2 changes)
