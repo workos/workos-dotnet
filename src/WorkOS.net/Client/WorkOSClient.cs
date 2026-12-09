@@ -17,6 +17,12 @@ namespace WorkOS
     /// </summary>
     public partial class WorkOSClient : IDisposable
     {
+        /// <summary>
+        /// Upper bound applied to a server-supplied Retry-After value, so a
+        /// 429/503 carrying a very long hint cannot stall the call indefinitely.
+        /// </summary>
+        internal static readonly TimeSpan MaxRetryAfter = TimeSpan.FromSeconds(60);
+
         private readonly bool ownsHttpClient;
 
         // Every request authenticates through this, a static API key included.
@@ -365,8 +371,8 @@ namespace WorkOS
 
         /// <summary>
         /// The delay before a retry: exponential backoff with full jitter, and never less
-        /// than the previous response's <c>Retry-After</c>. Shared with the workload identity
-        /// token exchange, so both retry the same way.
+        /// than the previous response's <c>Retry-After</c> (capped at <see cref="MaxRetryAfter"/>).
+        /// Shared with the workload identity token exchange, so both retry the same way.
         /// </summary>
         /// <param name="attempt">The number of the attempt about to be made; the first retry is 1.</param>
         /// <param name="response">The response that is being retried, if there was one.</param>
@@ -399,6 +405,11 @@ namespace WorkOS
                 else
                 {
                     retryAfterDelay = TimeSpan.Zero;
+                }
+
+                if (retryAfterDelay > MaxRetryAfter)
+                {
+                    retryAfterDelay = MaxRetryAfter;
                 }
 
                 if (retryAfterDelay > delay)
