@@ -17,6 +17,9 @@ namespace WorkOS
         /// <summary>The agent instance session backing the token.</summary>
         public string AgentInstanceSessionId { get; set; } = default!;
 
+        /// <summary>The application grant backing the token, or `null` when the token is backed by an agent instance session.</summary>
+        public string? ApplicationGrantId { get; set; }
+
         /// <summary>The organization the agent acts within.</summary>
         public string OrganizationId { get; set; } = default!;
 

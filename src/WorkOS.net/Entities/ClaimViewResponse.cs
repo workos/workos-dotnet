@@ -18,10 +18,22 @@ namespace WorkOS
         [STJS.JsonIgnore(Condition = STJS.JsonIgnoreCondition.WhenWritingDefault)]
         public AgentRegistrationCreatedDataStatus Status { get; set; }
 
-        /// <summary>The user code the agent needs to complete the claim.</summary>
-        public string UserCode { get; set; } = default!;
+        /// <summary>The user code the agent needs to complete the claim. Null while the user must first consent at claim/approve.</summary>
+        public string? UserCode { get; set; }
 
         /// <summary>Organizations the user belongs to, offered as placement choices.</summary>
         public List<Actor> Organizations { get; set; } = default!;
+
+        /// <summary>The agent client asking for access. Present when consent is required.</summary>
+        public Actor? AgentClient { get; set; }
+
+        /// <summary>The resource the agent asks to access. Present when consent is required.</summary>
+        public ClaimViewResponseResource? Resource { get; set; }
+
+        /// <summary>The selected (or only) organization. Null while the user must choose one. Present when consent is required.</summary>
+        public Actor? Organization { get; set; }
+
+        /// <summary>Agent profiles the user may grant in the organization. Empty when none is eligible. Present when consent is required.</summary>
+        public List<ClaimViewResponseAgentProfile>? AgentProfiles { get; set; }
     }
 }

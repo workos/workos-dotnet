@@ -1,6 +1,9 @@
 {
   "name": null,
   "description": null,
+  "permissions_enforcement": null,
+  "allowed_auth_methods": null,
+  "revoke_existing_grants": null,
   "permissions": null,
   "invocable_by": null,
   "invocable_as": null,

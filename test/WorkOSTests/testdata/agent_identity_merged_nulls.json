@@ -1,0 +1,15 @@
+{
+  "object": "event",
+  "id": "event_01EHZNVPK3SFK441A1RGBFSHRT",
+  "event": "agent.identity.merged",
+  "data": {
+    "object": "agent_identity_merge",
+    "from_agent_identity_id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNZ",
+    "to_agent_identity_id": "agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY",
+    "agent_registration_id": "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY",
+    "environment_id": "environment_01EHWNCE74X7JSDV0X3SZ3KJNY",
+    "merged_at": "2024-01-15T10:32:00.000Z"
+  },
+  "created_at": "2026-01-15T12:00:00.000Z",
+  "context": null
+}
