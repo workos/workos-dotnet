@@ -34,6 +34,15 @@ defaults:
 # policy permits one package ID only. The token that nuget.org receives does not
 # name the job or the package, so the environment is the only value that
 # identifies the job. A new provider needs a new environment and a new policy.
+#
+# Each job attests its package before the push. If the attestation fails, the
+# job stops and nuget.org gets no package. GitHub keeps the attestation;
+# nuget.org does not keep it or show it. nuget.org adds its repository
+# signature to each package, and that changes the package digest. To verify a
+# package from nuget.org, remove that signature first:
+#
+#   zip -d <package>.nupkg .signature.p7s
+#   gh attestation verify <package>.nupkg --repo workos/workos-dotnet
 jobs:
   publish:
     name: Publish to NuGet
@@ -44,6 +53,7 @@ jobs:
     environment: WorkOS.net
     permissions:
       id-token: write
+      attestations: write
       contents: read
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -54,6 +64,11 @@ jobs:
 
       - name: Build
         run: dotnet pack -c Release src/WorkOS.net/WorkOS.net.csproj
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: src/WorkOS.net/bin/Release/WorkOS.net.*.nupkg
 
       - name: NuGet login (trusted publishing)
         id: login
@@ -75,6 +90,7 @@ jobs:
     environment: WorkOS.WorkloadIdentity.GitHubActions
     permissions:
       id-token: write
+      attestations: write
       contents: read
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -96,6 +112,11 @@ jobs:
           unzip -p src/WorkOS.WorkloadIdentity.GitHubActions/bin/Release/WorkOS.WorkloadIdentity.GitHubActions.*.nupkg '*.nuspec' \
             | grep -F "<dependency id=\"WorkOS.net\" version=\"${min}\""
 
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: src/WorkOS.WorkloadIdentity.GitHubActions/bin/Release/WorkOS.WorkloadIdentity.GitHubActions.*.nupkg
+
       - name: NuGet login (trusted publishing)
         id: login
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
@@ -116,6 +137,7 @@ jobs:
     environment: WorkOS.WorkloadIdentity.Gcp
     permissions:
       id-token: write
+      attestations: write
       contents: read
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -137,6 +159,11 @@ jobs:
           unzip -p src/WorkOS.WorkloadIdentity.Gcp/bin/Release/WorkOS.WorkloadIdentity.Gcp.*.nupkg '*.nuspec' \
             | grep -F "<dependency id=\"WorkOS.net\" version=\"${min}\""
 
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: src/WorkOS.WorkloadIdentity.Gcp/bin/Release/WorkOS.WorkloadIdentity.Gcp.*.nupkg
+
       - name: NuGet login (trusted publishing)
         id: login
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
@@ -157,6 +184,7 @@ jobs:
     environment: WorkOS.WorkloadIdentity.Aws
     permissions:
       id-token: write
+      attestations: write
       contents: read
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -177,6 +205,11 @@ jobs:
           min="$(dotnet msbuild src/WorkOS.WorkloadIdentity.Aws/WorkOS.WorkloadIdentity.Aws.csproj -getProperty:WorkOSSdkMinVersion)"
           unzip -p src/WorkOS.WorkloadIdentity.Aws/bin/Release/WorkOS.WorkloadIdentity.Aws.*.nupkg '*.nuspec' \
             | grep -F "<dependency id=\"WorkOS.net\" version=\"${min}\""
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: src/WorkOS.WorkloadIdentity.Aws/bin/Release/WorkOS.WorkloadIdentity.Aws.*.nupkg
 
       - name: NuGet login (trusted publishing)
         id: login
