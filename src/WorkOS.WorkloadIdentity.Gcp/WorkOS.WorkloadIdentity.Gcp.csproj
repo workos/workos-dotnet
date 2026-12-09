@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <Description>Google Cloud metadata server identity token provider for workload identity federation with WorkOS.net.</Description>
+    <AssemblyName>WorkOS.WorkloadIdentity.Gcp</AssemblyName>
+    <Authors>WorkOS</Authors>
+    <Copyright>Copyright © WorkOS</Copyright>
+    <PackageId>WorkOS.WorkloadIdentity.Gcp</PackageId>
+    <PackageProjectUrl>https://github.com/workos/workos-dotnet</PackageProjectUrl>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <RootNamespace>WorkOS.WorkloadIdentity</RootNamespace>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <VersionPrefix>0.0.0</VersionPrefix> <!--x-release-please-version -->
+    <Version>0.0.0</Version> <!--x-release-please-version -->
+  </PropertyGroup>
+
+  <!--
+    The lowest WorkOS.net version this package accepts. In the repo the SDK is a
+    ProjectReference; when packed it becomes a NuGet dependency on this version or later.
+  -->
+  <PropertyGroup>
+    <!-- The first WorkOS.net version that contains IIdentityTokenProvider. -->
+    <WorkOSSdkMinVersion>7.0.0</WorkOSSdkMinVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="" />
+    <None Include="README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WorkOS.net\WorkOS.net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Stylecop.Analyzers" Version="1.1.118">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <PropertyGroup>
+    <CodeAnalysisRuleSet>..\..\_stylecop\StyleCopRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>WorkOS.WorkloadIdentity.GcpTests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!--
+    A ProjectReference packs as "WorkOS.net >= the version in this checkout". Replace that
+    with the version above, so a provider release does not raise the lowest SDK version
+    that the provider accepts.
+  -->
+  <Target Name="SetWorkOSSdkVersionRange" BeforeTargets="GenerateNuspec">
+    <ItemGroup>
+      <_ProjectReferencesWithVersions Condition="'%(_ProjectReferencesWithVersions.Filename)' == 'WorkOS.net'">
+        <ProjectVersion>$(WorkOSSdkMinVersion)</ProjectVersion>
+      </_ProjectReferencesWithVersions>
+    </ItemGroup>
+  </Target>
+</Project>
