@@ -2,6 +2,9 @@
   "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
   "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
   "issuer": null,
+  "unverified_email": null,
+  "unverified_email_domain": null,
+  "signature_verified": null,
   "error": {
     "code": "invalid_grant",
     "message": "The assertion issuer is not trusted in this environment."
