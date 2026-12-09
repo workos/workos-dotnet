@@ -15,7 +15,7 @@ namespace WorkOS
         Unknown,
 
         [EnumMember(Value = "sso")]
-        SSO,
+        Sso,
         [EnumMember(Value = "dsync")]
         Dsync,
         [EnumMember(Value = "audit_logs")]

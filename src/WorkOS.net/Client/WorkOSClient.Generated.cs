@@ -32,15 +32,10 @@ namespace WorkOS
         /// <summary>Gets the <see cref="ClientApiService"/> for client api API operations.</summary>
         public virtual ClientApiService ClientApi => this.clientApi ??= new ClientApiService(this);
 
-        private SSOService sSO;
+        private SsoService sso;
 
-        /// <summary>Gets the <see cref="SSOService"/> for SSO API operations.</summary>
-        public virtual SSOService SSO => this.sSO ??= new SSOService(this);
-
-        private PipesService pipes;
-
-        /// <summary>Gets the <see cref="PipesService"/> for pipes API operations.</summary>
-        public virtual PipesService Pipes => this.pipes ??= new PipesService(this);
+        /// <summary>Gets the <see cref="SsoService"/> for sso API operations.</summary>
+        public virtual SsoService Sso => this.sso ??= new SsoService(this);
 
         private DirectorySyncService directorySync;
 
@@ -72,15 +67,15 @@ namespace WorkOS
         /// <summary>Gets the <see cref="ApiKeysService"/> for api keys API operations.</summary>
         public virtual ApiKeysService ApiKeys => this.apiKeys ??= new ApiKeysService(this);
 
-        private PipesProviderService pipesProvider;
-
-        /// <summary>Gets the <see cref="PipesProviderService"/> for pipes provider API operations.</summary>
-        public virtual PipesProviderService PipesProvider => this.pipesProvider ??= new PipesProviderService(this);
-
         private GroupsService groups;
 
         /// <summary>Gets the <see cref="GroupsService"/> for groups API operations.</summary>
         public virtual GroupsService Groups => this.groups ??= new GroupsService(this);
+
+        private PipesService pipes;
+
+        /// <summary>Gets the <see cref="PipesService"/> for pipes API operations.</summary>
+        public virtual PipesService Pipes => this.pipes ??= new PipesService(this);
 
         private OrganizationsIssuerTrustsService organizationsIssuerTrusts;
 
@@ -96,6 +91,11 @@ namespace WorkOS
 
         /// <summary>Gets the <see cref="AdminPortalService"/> for admin portal API operations.</summary>
         public virtual AdminPortalService AdminPortal => this.adminPortal ??= new AdminPortalService(this);
+
+        private ProtectedResourcesService protectedResources;
+
+        /// <summary>Gets the <see cref="ProtectedResourcesService"/> for protected resources API operations.</summary>
+        public virtual ProtectedResourcesService ProtectedResources => this.protectedResources ??= new ProtectedResourcesService(this);
 
         private RadarService radar;
 

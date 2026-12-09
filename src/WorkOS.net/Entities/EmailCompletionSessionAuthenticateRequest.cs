@@ -21,7 +21,7 @@ namespace WorkOS
         public string Email { get; set; } = default!;
 
         /// <summary>The IP address of the user's request. Required when Radar is in Decision mode.</summary>
-        public string? IpAddress { get; set; }
+        public string? IPAddress { get; set; }
 
         /// <summary>A unique identifier for the device.</summary>
         public string? DeviceId { get; set; }

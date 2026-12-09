@@ -20,8 +20,8 @@ namespace WorkOS
         /// <summary>The URL to which webhooks are sent.</summary>
         public string EndpointUrl { get; set; } = default!;
 
-        /// <summary>The secret used to sign webhook payloads.</summary>
-        public string Secret { get; set; } = default!;
+        /// <summary>The secret used to sign webhook payloads. A scoped API key receives it only in the response that creates the endpoint.</summary>
+        public string? Secret { get; set; }
 
         /// <summary>Whether the Webhook Endpoint is enabled or disabled.</summary>
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]

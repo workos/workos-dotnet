@@ -331,8 +331,13 @@ namespace WorkOSTests
         [Fact]
         public async Task TestRemoveOrganizationRolePermissionAsync()
         {
-            this.httpMock.MockResponse(HttpMethod.Delete, "/authorization/organizations/test_organizationId/roles/test_slug/permissions/test_permissionSlug", HttpStatusCode.NoContent, "");
-            await this.service.RemoveOrganizationRolePermissionAsync("test_organizationId", "test_slug", "test_permissionSlug");
+            var fixture = System.IO.File.ReadAllText("testdata/role.json");
+            this.httpMock.MockResponse(HttpMethod.Delete, "/authorization/organizations/test_organizationId/roles/test_slug/permissions/test_permissionSlug", HttpStatusCode.OK, fixture);
+            var result = await this.service.RemoveOrganizationRolePermissionAsync("test_organizationId", "test_slug", "test_permissionSlug");
+            Assert.NotNull(result);
+            Assert.Equal("role_01EHQMYV6MBK39QC5PZXHY59C3", result.Id);
+            Assert.Equal("admin", result.Slug);
+            Assert.Equal("Admin", result.Name);
             this.httpMock.AssertRequestWasMade(HttpMethod.Delete, "/authorization/organizations/test_organizationId/roles/test_slug/permissions/test_permissionSlug");
         }
 

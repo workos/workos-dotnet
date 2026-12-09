@@ -25,7 +25,7 @@ namespace WorkOS
         /// <summary>The organization membership of the delegating user; `null` for autonomous instances.</summary>
         public string? OrganizationMembershipId { get; set; }
 
-        /// <summary>Whether the instance acts on behalf of a specific user (`delegated`) or as itself (`autonomous`).</summary>
+        /// <summary>Whether the instance acts on behalf of a specific user (`delegated`), as itself (`autonomous`), or for no user through an unclaimed agent registration (`anonymous`).</summary>
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         [STJS.JsonIgnore(Condition = STJS.JsonIgnoreCondition.WhenWritingDefault)]
         public AgentBlueprintCreatedDataInvocableAsInstanceTypes Type { get; set; }

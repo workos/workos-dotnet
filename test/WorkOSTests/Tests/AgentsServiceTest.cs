@@ -130,7 +130,6 @@ namespace WorkOSTests
             var result = await this.service.UpdateAttemptsAsync(options);
             Assert.NotNull(result);
             Assert.Equal("agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY", result.Id);
-            Assert.Equal("BCDF-GHJK", result.UserCode);
             this.httpMock.AssertRequestWasMade(HttpMethod.Patch, "/agents/claims/attempts");
             await this.httpMock.AssertRequestBodyContainsAsync("claim_attempt_token", "test_claim_attempt_token");
         }

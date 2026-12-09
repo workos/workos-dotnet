@@ -18,5 +18,7 @@ namespace WorkOS
         RequestBody,
         [EnumMember(Value = "basic_auth_header")]
         BasicAuthHeader,
+        [EnumMember(Value = "none")]
+        None,
     }
 }

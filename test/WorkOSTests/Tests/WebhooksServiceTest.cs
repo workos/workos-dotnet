@@ -57,7 +57,6 @@ namespace WorkOSTests
             Assert.NotNull(result);
             Assert.Equal("we_0123456789", result.Id);
             Assert.Equal("https://example.com/webhooks", result.EndpointUrl);
-            Assert.Equal("whsec_0FWAiVGkEfGBqqsJH4aNAGBJ4", result.Secret);
             this.httpMock.AssertRequestWasMade(HttpMethod.Post, "/webhook_endpoints");
             await this.httpMock.AssertRequestBodyContainsAsync("endpoint_url", "test_endpoint_url");
         }
@@ -71,7 +70,6 @@ namespace WorkOSTests
             Assert.NotNull(result);
             Assert.Equal("we_0123456789", result.Id);
             Assert.Equal("https://example.com/webhooks", result.EndpointUrl);
-            Assert.Equal("whsec_0FWAiVGkEfGBqqsJH4aNAGBJ4", result.Secret);
             this.httpMock.AssertRequestWasMade(HttpMethod.Get, "/webhook_endpoints/test_id");
         }
 
@@ -84,7 +82,6 @@ namespace WorkOSTests
             Assert.NotNull(result);
             Assert.Equal("we_0123456789", result.Id);
             Assert.Equal("https://example.com/webhooks", result.EndpointUrl);
-            Assert.Equal("whsec_0FWAiVGkEfGBqqsJH4aNAGBJ4", result.Secret);
             this.httpMock.AssertRequestWasMade(HttpMethod.Patch, "/webhook_endpoints/test_id");
         }
 

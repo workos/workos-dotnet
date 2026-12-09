@@ -19,6 +19,12 @@ namespace WorkOS
         /// <summary>The ID of the organization the registration belongs to.</summary>
         public string? OrganizationId { get; set; }
 
+        /// <summary>The ID of the agent identity the registration belongs to after the claim.</summary>
+        public string? AgentIdentityId { get; set; }
+
+        /// <summary>Whether this claim merged the registration's agent identity into an existing identity that already owned the claim email. When `true`, an `agent.identity.merged` event is also emitted.</summary>
+        public bool? AgentIdentityMerged { get; set; }
+
         /// <summary>The ID of the claim attempt that completed the claim.</summary>
         public string CompletedByAttemptId { get; set; } = default!;
 
