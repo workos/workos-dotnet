@@ -586,9 +586,7 @@ namespace WorkOSTests
             // use the names that the JWT library also accepts for the ECDSA
             // algorithms.
             var key = EcKey(keyAlgorithm);
-            var hash = headerAlgorithm.EndsWith("256") ? HashAlgorithmName.SHA256
-                : headerAlgorithm.EndsWith("384") ? HashAlgorithmName.SHA384
-                : HashAlgorithmName.SHA512;
+            var hash = headerAlgorithm.EndsWith("256") ? HashAlgorithmName.SHA256 : headerAlgorithm.EndsWith("384") ? HashAlgorithmName.SHA384 : HashAlgorithmName.SHA512;
             var token = CreateToken(
                 headerAlgorithm,
                 Jwk(keyAlgorithm)["kid"].ToString(),
@@ -618,9 +616,7 @@ namespace WorkOSTests
             // not verify if the `alg` member is the first name or the second
             // name. The token with the first name verifies.
             var key = EcKey(keyAlgorithm);
-            var hash = keyAlgorithm == "ES256" ? HashAlgorithmName.SHA256
-                : keyAlgorithm == "ES384" ? HashAlgorithmName.SHA384
-                : HashAlgorithmName.SHA512;
+            var hash = keyAlgorithm == "ES256" ? HashAlgorithmName.SHA256 : keyAlgorithm == "ES384" ? HashAlgorithmName.SHA384 : HashAlgorithmName.SHA512;
             Func<Dictionary<string, object>> jwk = () => With(Jwk(keyAlgorithm), "crv", curveName);
             var kid = jwk()["kid"].ToString();
             var token = CreateToken(headerAlgorithm, kid, input => key.SignData(input, hash));
@@ -889,9 +885,7 @@ namespace WorkOSTests
             // with a correct `crv` member, the JWT library also rejects
             // each other form.
             var key = EcKey(algorithm);
-            var hash = algorithm == "ES256" ? HashAlgorithmName.SHA256
-                : algorithm == "ES384" ? HashAlgorithmName.SHA384
-                : HashAlgorithmName.SHA512;
+            var hash = algorithm == "ES256" ? HashAlgorithmName.SHA256 : algorithm == "ES384" ? HashAlgorithmName.SHA384 : HashAlgorithmName.SHA512;
             var kid = Jwk(algorithm)["kid"].ToString();
             var token = CreateToken(algorithm, kid, input =>
             {
@@ -947,9 +941,7 @@ namespace WorkOSTests
             // the runtime on Linux, cannot import the entry.
             var key = EcKey(pointAlgorithm);
             var algorithm = curve == "P-256" ? "ES256" : curve == "P-384" ? "ES384" : "ES512";
-            var hash = algorithm == "ES256" ? HashAlgorithmName.SHA256
-                : algorithm == "ES384" ? HashAlgorithmName.SHA384
-                : HashAlgorithmName.SHA512;
+            var hash = algorithm == "ES256" ? HashAlgorithmName.SHA256 : algorithm == "ES384" ? HashAlgorithmName.SHA384 : HashAlgorithmName.SHA512;
             var jwk = EcJwk(key, EcKid, curve, algorithm);
             if (!keyHasAlg)
             {
@@ -989,9 +981,7 @@ namespace WorkOSTests
             // a control. Its two keys are on the same curve. Its token
             // verifies only if the SDK uses the verifier of the test.
             var verifierKey = EcKey(verifierAlgorithm);
-            var hash = algorithm == "ES256" ? HashAlgorithmName.SHA256
-                : algorithm == "ES384" ? HashAlgorithmName.SHA384
-                : HashAlgorithmName.SHA512;
+            var hash = algorithm == "ES256" ? HashAlgorithmName.SHA256 : algorithm == "ES384" ? HashAlgorithmName.SHA384 : HashAlgorithmName.SHA512;
             var jwk = Without(algorithm == "ES256" ? EcJwk(OtherEc, EcKid) : Jwk(algorithm), "alg");
             var kid = jwk["kid"].ToString();
             var session = CreateSession(new JwksDocument(Jwks(jwk)));

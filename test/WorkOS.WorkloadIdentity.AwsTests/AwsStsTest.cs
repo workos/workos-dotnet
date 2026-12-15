@@ -129,11 +129,28 @@ namespace WorkOS.WorkloadIdentity.AwsTests
         }
 
         [Fact]
+        public async Task OneProviderCallIsOneStsRequestWhenTheConnectionResets()
+        {
+            // The AWS SDK sends a request again after a connection reset, and MaxErrorRetry
+            // does not stop these retries. The provider's configuration must stop them.
+            var sts = new ResettingSts();
+            var config = AwsSts.BuildConfig("us-east-1", () => null);
+            config.HttpClientFactory = new StubHttpClientFactory(sts);
+            using var client = new AmazonSecurityTokenServiceClient(TestCredentials(), config);
+
+            await Assert.ThrowsAnyAsync<Exception>(
+                () => AwsSts.Create(client).GetTokenAsync(Context, CancellationToken.None));
+
+            Assert.Equal(1, sts.Count);
+        }
+
+        [Fact]
         public void TheStsClientMakesOneAttemptAndAllowsTenSecondsToConnectAndTenForTheRequest()
         {
             var config = AwsSts.BuildConfig("us-east-1", () => null);
 
             Assert.Equal(0, config.MaxErrorRetry);
+            Assert.Equal(0, config.MaxStaleConnectionRetries);
             Assert.Equal(TimeSpan.FromSeconds(10), config.ConnectTimeout);
             Assert.Equal(TimeSpan.FromSeconds(10), config.Timeout);
         }
@@ -244,6 +261,21 @@ namespace WorkOS.WorkloadIdentity.AwsTests
                     Content = new StringContent(body, Encoding.UTF8, "text/xml"),
                     RequestMessage = request,
                 });
+            }
+        }
+
+        /// <summary>Fails every STS request with a connection reset and counts the requests.</summary>
+        private sealed class ResettingSts : HttpMessageHandler
+        {
+            private int count;
+
+            internal int Count => Volatile.Read(ref this.count);
+
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                Interlocked.Increment(ref this.count);
+                var reset = new SocketException((int)SocketError.ConnectionReset);
+                return Task.FromException<HttpResponseMessage>(new HttpRequestException("The connection was reset.", reset));
             }
         }
 
