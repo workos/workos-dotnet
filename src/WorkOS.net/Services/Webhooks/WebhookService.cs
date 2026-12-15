@@ -52,14 +52,14 @@ namespace WorkOS
         public void VerifyHeader(string payload, string sigHeader, string secret, long tolerance = DefaultTimeTolerance)
         {
             var timeAndSignature = this.GetTimestampAndSignature(sigHeader);
-            var timeStamp = timeAndSignature.Item1;
+            var timeStamp = timeAndSignature.TimeStamp;
 
             if (!this.VerifyTimeTolerance(timeStamp, tolerance))
             {
                 throw new WorkOSWebhookException("Timestamp outside of the tolerance zone");
             }
 
-            var signatureHash = timeAndSignature.Item2;
+            var signatureHash = timeAndSignature.SignatureHash;
             var expectedSig = this.ComputeSignature(timeStamp, payload, secret);
 
             if (!this.SecureCompare(expectedSig, signatureHash))

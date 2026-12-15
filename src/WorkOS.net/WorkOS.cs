@@ -26,7 +26,11 @@ namespace WorkOS
 
                 return _workOSClient;
             }
-            set => _workOSClient = value;
+
+            set
+            {
+                _workOSClient = value;
+            }
         }
 
         /// <summary>

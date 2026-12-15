@@ -90,6 +90,11 @@ namespace WorkOS.WorkloadIdentity
                 // calls the provider again on every exchange attempt.
                 MaxErrorRetry = 0,
 
+                // The AWS SDK also sends a request again after some socket errors, for example a
+                // connection reset. These retries are not part of MaxErrorRetry, and a timed-out
+                // request can cause one.
+                MaxStaleConnectionRetries = 0,
+
                 // The limit the other providers give their one HTTP request.
                 ConnectTimeout = HttpTimeout,
                 Timeout = HttpTimeout,

@@ -15,7 +15,7 @@ namespace WorkOSTests
             string sigHeader = "sig_header: 't=1634310434103, v1=a8cab83e055b343942570916202b2162eadb387f66f369938636d70cc7f540c0";
             var returnTuple = service.GetTimestampAndSignature(sigHeader);
 
-            Assert.Equal(timeStamp, returnTuple.Item1, true);
+            Assert.Equal(timeStamp, returnTuple.TimeStamp, true);
         }
 
         [Fact]
@@ -26,7 +26,7 @@ namespace WorkOSTests
             string sigHeader = "sig_header: 't=1634310434103, v1=a8cab83e055b343942570916202b2162eadb387f66f369938636d70cc7f540c0";
             var returnTuple = service.GetTimestampAndSignature(sigHeader);
 
-            Assert.Equal(signature, returnTuple.Item2, true);
+            Assert.Equal(signature, returnTuple.SignatureHash, true);
         }
 
         [Fact]
