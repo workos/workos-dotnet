@@ -23,6 +23,9 @@ namespace WorkOS
         [JsonProperty("oauth_resource")]
         [STJS.JsonPropertyName("oauth_resource")]
         public string? OAuthResource { get; set; }
+
+        /// <summary>The ID of the organization the user authorized the application for.</summary>
+        public string OrganizationId { get; set; } = default!;
         public ConnectApplication Application { get; set; } = default!;
 
         /// <summary>The ID of the user who authorized the application.</summary>

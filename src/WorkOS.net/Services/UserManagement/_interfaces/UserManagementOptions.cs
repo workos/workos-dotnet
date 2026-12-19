@@ -417,6 +417,9 @@ namespace WorkOS
     /// <summary>Request options for <see cref="UserManagementService.ListAuthorizedApplicationsAsync"/>: List authorized applications</summary>
     public class UserManagementListAuthorizedApplicationsOptions : ListOptions
     {
+        /// <summary>The ID of the organization to filter authorized applications by. When provided, only applications the user authorized for that organization are returned.</summary>
+        public string? OrganizationId { get; set; }
+
     }
 
     /// <summary>Request options for <see cref="UserManagementService.ListWaitlistEntriesAsync"/>: List waitlist entries</summary>

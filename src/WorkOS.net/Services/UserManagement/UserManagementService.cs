@@ -1308,10 +1308,10 @@ namespace WorkOS
 
         /// <summary>Delete an authorized application</summary>
         /// <remarks>
-        /// Delete an existing Authorized Connect Application.
+        /// Revoke an authorized Connect application for a user. Passing an authorized application ID (`authorized_connect_app_...`) revokes that authorization (along with any sibling authorizations sharing consent through the same OAuth resource template); passing an application ID or client ID revokes all authorizations for the user and application.
         /// </remarks>
         /// <param name="userId">The ID of the user.</param>
-        /// <param name="applicationId">The ID or client ID of the application.</param>
+        /// <param name="applicationId">The ID of the authorized application, or the ID or client ID of the application.</param>
         /// <param name="requestOptions">Per-request configuration overrides.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         public virtual async Task DeleteAuthorizedApplicationAsync(string userId, string applicationId, RequestOptions? requestOptions = null, CancellationToken cancellationToken = default)

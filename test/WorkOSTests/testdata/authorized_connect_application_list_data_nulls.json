@@ -7,6 +7,7 @@
     "email"
   ],
   "oauth_resource": null,
+  "organization_id": null,
   "application": {
     "object": "connect_application",
     "id": "conn_app_01HXYZ123456789ABCDEFGHIJ",
