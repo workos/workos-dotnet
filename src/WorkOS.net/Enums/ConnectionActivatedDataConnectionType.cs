@@ -52,6 +52,8 @@ namespace WorkOS
         GitLabOAuth,
         [EnumMember(Value = "GoogleOAuth")]
         GoogleOAuth,
+        [EnumMember(Value = "AuthentikOIDC")]
+        AuthentikOidc,
         [EnumMember(Value = "GoogleOIDC")]
         GoogleOidc,
         [EnumMember(Value = "GoogleSAML")]
@@ -60,6 +62,10 @@ namespace WorkOS
         IntuitOAuth,
         [EnumMember(Value = "JumpCloudSAML")]
         JumpCloudSaml,
+        [EnumMember(Value = "AuthentikSAML")]
+        AuthentikSaml,
+        [EnumMember(Value = "KeycloakOIDC")]
+        KeycloakOidc,
         [EnumMember(Value = "KeycloakSAML")]
         KeycloakSaml,
         [EnumMember(Value = "LastPassSAML")]

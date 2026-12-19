@@ -2,7 +2,7 @@
   "client_id": "client_01HXYZ123456789ABCDEFGHIJ",
   "client_name": "Example Agent",
   "client_kind": "dcr",
-  "protected_resource_id": "protected_resource_01JZ8X4N2R7Q9M3K5T6V8W0Y1A",
+  "protected_resource_id": null,
   "point": "authorize",
   "allowed_clients": "verified",
   "reason": "no_document_url",

@@ -3,6 +3,8 @@
 namespace WorkOS
 {
     using System;
+    using Newtonsoft.Json;
+    using STJS = System.Text.Json.Serialization;
 
     /// <summary>Represents an issuer trust.</summary>
     public class IssuerTrust
@@ -18,7 +20,9 @@ namespace WorkOS
         public string OrganizationId { get; set; } = default!;
 
         /// <summary>The type of issuer, which identifies who operates it.</summary>
-        public string Type { get; internal set; } = "claude";
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        [STJS.JsonIgnore(Condition = STJS.JsonIgnoreCondition.WhenWritingDefault)]
+        public IssuerTrustType Type { get; set; }
 
         /// <summary>The issuer URL. ID-JAGs whose `iss` claim equals this URL are exchanged for access tokens scoped to the Organization.</summary>
         public string Issuer { get; set; } = default!;

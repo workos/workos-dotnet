@@ -60,6 +60,9 @@ namespace WorkOS
                 case "application.token_exchange_succeeded": target = new ApplicationTokenExchangeSucceeded(); break;
                 case "authentication.email_verification_failed": target = new AuthenticationEmailVerificationFailed(); break;
                 case "authentication.email_verification_succeeded": target = new AuthenticationEmailVerificationSucceeded(); break;
+                case "authentication_factor.created": target = new AuthenticationFactorCreated(); break;
+                case "authentication_factor.deleted": target = new AuthenticationFactorDeleted(); break;
+                case "authentication_factor.verified": target = new AuthenticationFactorVerified(); break;
                 case "authentication.magic_auth_failed": target = new AuthenticationMagicAuthFailed(); break;
                 case "authentication.magic_auth_succeeded": target = new AuthenticationMagicAuthSucceeded(); break;
                 case "authentication.mfa_failed": target = new AuthenticationMfaFailed(); break;

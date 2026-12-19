@@ -68,7 +68,7 @@ namespace WorkOS
 
         /// <summary>Create a data key</summary>
         /// <remarks>
-        /// Generate an isolated encryption key for local encryption operations.
+        /// Generate a data key for local encryption based on the provided key context. Store the encrypted data key in your application; you can't retrieve it after generation. If the data key is wrapped by a WorkOS-managed key, only an API key from the environment that created it can decrypt the returned `encrypted_keys` value. See [Working across environments](https://workos.com/docs/vault/environments) for the customer-managed key exception.
         /// </remarks>
         /// <param name="options">Request options.</param>
         /// <param name="requestOptions">Per-request configuration overrides.</param>
@@ -87,7 +87,7 @@ namespace WorkOS
 
         /// <summary>Decrypt a data key</summary>
         /// <remarks>
-        /// Decrypt a previously encrypted data key from WorkOS Vault.
+        /// Decrypt a previously encrypted data key from WorkOS Vault. If the data key was wrapped by a WorkOS-managed key, use an API key from the environment that created it. If it was wrapped by a customer-managed key, the calling environment must have the same key configured. A `400` response has an `error` of `No valid key in metadata` or `Invalid request parameters`. See [decrypt errors and troubleshooting](https://workos.com/docs/vault/environments#troubleshoot-decryption).
         /// </remarks>
         /// <param name="options">Request options.</param>
         /// <param name="requestOptions">Per-request configuration overrides.</param>
@@ -123,9 +123,9 @@ namespace WorkOS
             return this.UpdateMetadataAsync(options, requestOptions, cancellationToken);
         }
 
-        /// <summary>Re-encrypt a data key</summary>
+        /// <summary>Rekey a data key</summary>
         /// <remarks>
-        /// Decrypt an existing data key and re-encrypt it under a new key context.
+        /// Re-encrypt an existing data key under a new key context without re-encrypting the underlying data. Rekey operates within the calling WorkOS environment; it can't transfer a data key between environments. If the encrypted data key has multiple key entries, Vault uses the first entry it can decrypt. If none can be decrypted, Vault returns `400` with `{"error": "No valid key in metadata"}`.
         /// </remarks>
         /// <param name="options">Request options.</param>
         /// <param name="requestOptions">Per-request configuration overrides.</param>

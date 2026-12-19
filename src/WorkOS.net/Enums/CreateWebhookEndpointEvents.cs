@@ -84,6 +84,12 @@ namespace WorkOS
         AuthenticationRadarRiskDetected,
         [EnumMember(Value = "authentication.reauthentication_succeeded")]
         AuthenticationReauthenticationSucceeded,
+        [EnumMember(Value = "authentication_factor.created")]
+        AuthenticationFactorCreated,
+        [EnumMember(Value = "authentication_factor.deleted")]
+        AuthenticationFactorDeleted,
+        [EnumMember(Value = "authentication_factor.verified")]
+        AuthenticationFactorVerified,
         [EnumMember(Value = "api_key.created")]
         ApiKeyCreated,
         [EnumMember(Value = "api_key.revoked")]

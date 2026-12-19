@@ -71,9 +71,10 @@ namespace WorkOS
         /// <summary>Why WorkOS put the connection in its current `state`, or `null` when there is no WorkOS-recorded reason:</summary>
         /// <remarks>
         /// - `establishing_member_membership_ended`: The member who established this organization-owned connection is no longer an active member of the organization, so its credentials were cleared. An organization admin must provide new credentials.
+        /// - `client_rejected`: The authorization server of an MCP server refused the connection's OAuth client while refreshing it, for example because the client was deleted. The user must reconnect.
         /// Additional values may be added; treat an unrecognized value as an unknown reason.
         /// </remarks>
-        public string? StateReason { get; set; }
+        public ConnectedAccountStateReason? StateReason { get; set; }
 
         /// <summary>The timestamp when the connection was created.</summary>
         public string CreatedAt { get; set; } = default!;

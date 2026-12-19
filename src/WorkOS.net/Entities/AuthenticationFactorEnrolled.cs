@@ -27,6 +27,9 @@ namespace WorkOS
         /// <summary>SMS-based authentication factor details.</summary>
         public AuthenticationFactorEnrolledSms? Sms { get; set; }
 
+        /// <summary>The timestamp when the authentication factor was last verified, or `null` if it has never been verified.</summary>
+        public DateTimeOffset? LastVerifiedAt { get; set; }
+
         /// <summary>TOTP-based authentication factor details. Includes enrollment secrets only available at creation time.</summary>
         public AuthenticationFactorEnrolledTotp? Totp { get; set; }
 

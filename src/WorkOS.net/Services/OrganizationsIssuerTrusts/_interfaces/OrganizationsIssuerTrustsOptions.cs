@@ -10,8 +10,10 @@ namespace WorkOS
     /// <summary>Request options for <see cref="OrganizationsIssuerTrustsService.CreateAsync"/>: Create an issuer trust</summary>
     public class OrganizationsIssuerTrustsCreateOptions : BaseOptions
     {
-        /// <summary>The type of issuer, which identifies who operates it.</summary>
-        public string Type { get; set; } = default!;
+        /// <summary>The type of issuer, which identifies who operates it. `openai` is accepted only when OpenAI-issued auth is enabled for your team.</summary>
+        [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
+        [STJS.JsonIgnore(Condition = STJS.JsonIgnoreCondition.WhenWritingDefault)]
+        public IssuerTrustType Type { get; set; }
 
         /// <summary>The issuer URL. WorkOS fetches the issuer's OpenID configuration to confirm it before creating the trust.</summary>
         public string Issuer { get; set; } = default!;
