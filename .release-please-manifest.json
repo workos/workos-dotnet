@@ -1,5 +1,5 @@
 {
-  ".": "7.0.0",
+  ".": "7.1.0",
   "src/WorkOS.WorkloadIdentity.GitHubActions": "0.1.0",
   "src/WorkOS.WorkloadIdentity.Gcp": "0.1.0",
   "src/WorkOS.WorkloadIdentity.Aws": "0.1.0"

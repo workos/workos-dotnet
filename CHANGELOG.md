@@ -1,5 +1,28 @@
 # Changelog
 
+## [7.1.0](https://github.com/workos/workos-dotnet/compare/v7.0.0...v7.1.0) (2026-12-19)
+
+
+### Features
+
+* **directory_sync:** Add directory sync API surface ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+* **events:** Add enum `IssuerTrustType` ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+* **multi_factor_auth:** Add MFA API surface ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+* **organizations:** Add organization API surface ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+* **pipes:** Add Pipes API surface ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+* **sso:** Add SSO API surface ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+* **user_management:** Update user management API surface ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+* **webhooks:** Add webhook API surface ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+
+
+### Bug Fixes
+
+* **events:** Update events API surface ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+* **organizations:** Update organization API surface ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+* **pipes:** Update Pipes API surface ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+* **user_management:** Update user management documentation ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+* **vault:** Update vault documentation ([#362](https://github.com/workos/workos-dotnet/issues/362)) ([fc61325](https://github.com/workos/workos-dotnet/commit/fc6132556e85c8c2fee18b6f05c3145105494ae4))
+
 ## [7.0.0](https://github.com/workos/workos-dotnet/compare/v6.8.0...v7.0.0) (2026-12-09)
 
 ### ⚠ BREAKING CHANGES
