@@ -274,6 +274,8 @@ namespace WorkOS
         NoPendingEmailChange,
         [EnumMember(Value = "not_claude_issuer")]
         NotClaudeIssuer,
+        [EnumMember(Value = "not_openai_issuer")]
+        NotOpenaiIssuer,
         [EnumMember(Value = "oidc_options_required")]
         OidcOptionsRequired,
         [EnumMember(Value = "one_time_code_expired")]
