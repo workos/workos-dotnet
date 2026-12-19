@@ -14,6 +14,8 @@ namespace WorkOS
         [EnumMember(Value = "unknown")]
         Unknown,
 
+        [EnumMember(Value = "authentik scim v2.0")]
+        AuthentikScimV20,
         [EnumMember(Value = "azure scim v2.0")]
         AzureScimV20,
         [EnumMember(Value = "bamboohr")]
