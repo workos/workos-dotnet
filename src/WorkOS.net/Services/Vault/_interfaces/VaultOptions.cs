@@ -39,7 +39,7 @@ namespace WorkOS
 
     }
 
-    /// <summary>Request options for <see cref="VaultService.CreateRekeyAsync"/>: Re-encrypt a data key</summary>
+    /// <summary>Request options for <see cref="VaultService.CreateRekeyAsync"/>: Rekey a data key</summary>
     public class VaultCreateRekeyOptions : BaseOptions
     {
         /// <summary>Map of values used to determine the new encryption key.</summary>
