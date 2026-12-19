@@ -57,8 +57,8 @@ namespace WorkOS
         /// <summary>The ID of the User whose authorization established the connected account, or null when it is developer-managed, its establisher is unknown, or the establishing member left the organization. Historical events may omit this field.</summary>
         public string? EstablishedByUserId { get; set; }
 
-        /// <summary>Why WorkOS put the connected account in its current state, or null when there is no WorkOS-recorded reason. `establishing_member_membership_ended` means the member who established an organization-owned connection is no longer an active member. Additional values may be added. Historical events may omit this field.</summary>
-        public string? StateReason { get; set; }
+        /// <summary>Why WorkOS put the connected account in its current state, or null when there is no WorkOS-recorded reason. `establishing_member_membership_ended` means the member who established an organization-owned connection is no longer an active member. `client_rejected` means the authorization server of an MCP server refused the OAuth client of the connection while refreshing it. Additional values may be added. Historical events may omit this field.</summary>
+        public ConnectedAccountStateReason? StateReason { get; set; }
 
         /// <summary>An ISO 8601 timestamp.</summary>
         public DateTimeOffset CreatedAt { get; set; }
